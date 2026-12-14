@@ -1,0 +1,33 @@
+[package]
+name = "kosmos"
+description = "Design system e componenti GPUI comuni alle app desktop (Athena, Riftgate, Iris)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+# Test accorpati in due binari (OPT-1): ogni binario linka gpui (~1 GB), 50 binari saturavano CPU e disco.
+autotests = false
+
+[dependencies]
+gpui-kit.workspace = true
+# Solo per gli esempi (ricarica dei token a caldo, M-02): le app non compilano toml.
+toml = { version = "0.8", optional = true }
+
+[features]
+dev-tokens = ["dep:toml"]
+
+
+[dev-dependencies]
+# Attiva dev-tokens per esempi e test senza `--features` (le app, che non hanno questa dev-dependency, no).
+kosmos = { path = ".", features = ["dev-tokens"] }
+gpui-kit = { workspace = true, features = ["test-support"] }
+# Solo per l'esempio fx_spike (S-10): costruire RenderImage da pixel calcolati. Stessa 0.25 di gpui, nessuna feature in più.
+image = { version = "0.25", default-features = false }
+
+[[test]]
+name = "integrazione"
+path = "tests/main.rs"
+
+[[test]]
+name = "guardie"
+path = "tests/guardie.rs"

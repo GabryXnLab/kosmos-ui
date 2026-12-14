@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Spike S-12: mockup della metà superiore della Dashboard (preset athena scuro), stessa composizione di
+     spikes/rune/src/main.rs. Aure a gradienti radiali, card con backdrop-filter: blur. Per scripts/fedelta.py. -->
+<html lang="it"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono&display=block" rel="stylesheet">
+<style>
+:root{--bg:#0E1117;--surface:#151922;--raised:#1C222E;--line:#FFFFFF12;--line2:#FFFFFF22;--fg:#EEF1F7;--fg2:#A7AEBD;--fg3:#7E8698;
+--primary:#86B8FF;--on-primary:#0B1730;--hl:#E2BC63;--ok:#5DD6A2;--s0:#86B8FF;--s1:#FF9F70;--s2:#6FD8C6;--s3:#E596DA;--s4:#E2BC63}
+*{box-sizing:border-box;margin:0}
+html,body{width:100vw;height:100vh;overflow:hidden;background:var(--bg);font-family:Geist,sans-serif;color:var(--fg)}
+.aura{position:absolute;border-radius:50%}
+.pg{position:relative;display:flex;flex-direction:column;gap:16px;padding:20px;height:100%}
+.eyebrow{font:600 11.5px/16px Geist;letter-spacing:.06em;text-transform:uppercase}
+.small{font:400 13px/18px Geist}.body{font:400 14.5px/22px Geist;letter-spacing:-.005em}
+.lead{font:400 16.5px/26px Geist;letter-spacing:-.01em;color:var(--fg2)}
+.title{font:600 19px/26px Geist}.heading{font:600 24px/30px Geist;letter-spacing:-.02em}
+.display{font:650 30px/36px Geist;letter-spacing:-.025em}.hero{font:700 38px/44px Geist;letter-spacing:-.03em}
+.row{display:flex;align-items:center;gap:8px}.col{display:flex;flex-direction:column}
+.pill{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;font:500 13px Geist;
+  background:var(--raised);color:var(--fg2);border:1px solid var(--line)}
+.pill.t{background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c);border-color:color-mix(in srgb,var(--c) 28%,transparent)}
+.btn{height:38px;padding:0 16px;border-radius:19px;font:600 14.5px Geist;display:inline-flex;align-items:center;border:1px solid var(--line2);color:var(--fg)}
+.btn.p{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.card{position:relative;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(180deg,#FFFFFF02,transparent),color-mix(in srgb,var(--surface) 62%,transparent);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 8px 28px #00000059}
+.ring{position:relative;display:grid;place-items:center}.ring svg{position:absolute;inset:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.icon{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font:600 14.5px Geist;
+  background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);color:var(--c)}
+</style></head><body>
+<div class="aura" style="left:-200px;top:-300px;width:840px;height:840px;background:radial-gradient(circle,#86B8FF38,#86B8FF00 70.7%)"></div>
+<div class="aura" style="left:740px;top:140px;width:760px;height:760px;background:radial-gradient(circle,#6FD8C62D,#6FD8C600 70.7%)"></div>
+<div class="aura" style="left:340px;top:460px;width:600px;height:600px;background:radial-gradient(circle,#E596DA22,#E596DA00 70.7%)"></div>
+<div class="pg">
+  <div class="col" style="gap:4px">
+    <div class="eyebrow" style="color:var(--primary)">Modulo</div><div class="display">Dashboard</div>
+    <div class="small" style="color:var(--fg2)">Hero, KPI, regioni principale e laterale: 3, 2 o 1 colonne secondo il contenitore</div>
+  </div>
+  <div class="row" style="gap:16px;justify-content:space-between">
+    <div class="col" style="gap:12px;flex:1;min-width:260px">
+      <div class="row"><span class="pill">Giovedì 12 novembre</span><span class="pill t" style="--c:var(--primary)">Analisi 1 · esame 9 dicembre</span></div>
+      <div class="hero">Buon pomeriggio, Marco.</div>
+      <div class="lead">Sei in anticipo sul piano: Analisi 1 è al 68% con il 67% del tempo trascorso. Oggi ti restano 1 h 35 di studio per restarci.</div>
+    </div>
+    <div class="col" style="align-items:center;gap:8px">
+      <div class="ring" style="width:176px;height:176px">
+        <svg viewBox="0 0 176 176" fill="none" stroke-width="10" stroke-linecap="round">
+          <circle cx="88" cy="88" r="80" stroke="#FFFFFF22"/><circle cx="88" cy="88" r="64" stroke="#FFFFFF22"/>
+          <circle cx="88" cy="88" r="80" stroke="#7E8698" pathLength="100" stroke-dasharray="67 100" transform="rotate(-90 88 88)"/>
+          <circle cx="88" cy="88" r="64" stroke="#86B8FF" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 88 88)"/>
+        </svg>
+        <div class="col" style="align-items:center"><div class="display">27</div><div class="small" style="color:var(--fg3)">giorni</div></div>
+      </div>
+      <div class="row"><span class="pill">Tempo trascorso 67%</span><span class="pill t" style="--c:var(--s0)">Padronanza 68%</span></div>
+    </div>
+  </div>
+  <div class="card"><div class="row" style="gap:16px;justify-content:space-between">
+    <div class="col" style="gap:8px;flex:1;min-width:260px;align-items:flex-start">
+      <div class="eyebrow" style="color:var(--fg3)">Riprendi da ieri, 18:40</div>
+      <div class="heading">Limiti notevoli e forme indeterminate</div>
+      <div class="body" style="font-family:'Geist Mono';color:var(--fg2)">lim x→0 (1 − cos x) / x² = ½</div>
+      <span class="pill t" style="--c:var(--hl)">Bramanti-Pagani-Salsa, p. 212</span>
+      <div class="small" style="color:var(--fg3)">Prossimo passo: 3 esercizi con forma 0/0, circa 25 min.</div>
+      <div class="row"><span class="btn p">Riprendi</span><span class="btn">Scegli un altro concetto</span></div>
+    </div>
+    <div class="col" style="align-items:center;gap:8px">
+      <div class="ring" style="width:88px;height:88px">
+        <svg viewBox="0 0 88 88" fill="none" stroke-width="10" stroke-linecap="round"><circle cx="44" cy="44" r="36" stroke="#FFFFFF22"/>
+          <circle cx="44" cy="44" r="36" stroke="#86B8FF" pathLength="100" stroke-dasharray="62 100" transform="rotate(-90 44 44)"/></svg>
+        <div class="title">62%</div></div>
+      <div class="small" style="color:var(--fg3)">padronanza del concetto</div>
+      <span class="pill t" style="--c:var(--ok)">+7 in 3 giorni</span>
+    </div>
+  </div></div>
+  <div class="kpis" id="kpis"></div>
+</div>
+<script>
+const K=[["Ripassi dovuti","14","stasera","+3","6 Analisi · 4 Fisica · 3 Geometria","--s0",[14,0,3],null,"≡"],
+["Serie","12","giorni",null,"ultimi 14 giorni, una pausa il 31 ott","--s4",null,.86,"▦"],
+["Esercizi giusti","87","%","+4","142 su 163 in 8 settimane","--s2",[14,1,5],null,"✓"],
+["Studio in settimana","8.2","h","+1.2","su 14 h di obiettivo · lun–gio","--s1",[7,2,4],null,"◷"]];
+function spark([n,ph,b]){const v=[...Array(n)].map((_,i)=>b+Math.sin(i*.7+ph)+Math.cos(i*.23)*.5),lo=Math.min(...v),hi=Math.max(...v);
+ return `<svg viewBox="0 0 240 34" preserveAspectRatio="none" style="width:100%;height:34px"><polyline fill="none" stroke="var(--c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" points="${v.map((x,i)=>`${240*i/(n-1)},${32-30*(x-lo)/(hi-lo)}`).join(" ")}"/></svg>`}
+document.getElementById("kpis").innerHTML=K.map(([l,v,u,d,c,s,t,bar,g])=>`<div class="card" style="--c:var(${s});gap:8px">
+ <div class="row" style="gap:10px"><div class="icon">${g}</div><div class="small" style="font-weight:500;color:var(--fg2)">${l}</div></div>
+ <div class="row" style="gap:6px;align-items:flex-end"><div class="display">${v}</div><div class="small" style="color:var(--fg3);padding-bottom:5px">${u}</div><div style="flex:1"></div>${d?`<span class="pill t" style="--c:var(--ok)">${d}</span>`:""}</div>
+ ${t?spark(t):`<div style="height:8px;border-radius:4px;background:var(--raised)"><div style="width:${bar*100}%;height:100%;border-radius:4px;background:var(--c)"></div></div>`}
+ <div class="small" style="color:var(--fg3)">${c}</div></div>`).join("");
+</script>
+</body></html>

@@ -1,0 +1,35 @@
+# Kosmos
+
+> Design system e componenti GPUI comuni alle app desktop (Athena, Riftgate, Iris): l'app dà un `Theme`, i componenti leggono solo i token. Catalogo generato dal codice da `scripts/catalogo.py`.
+
+## Catalogo
+
+- Un solo `use kosmos::prelude::*;` in testa a ogni schermata (componenti, moduli, primitive di layout, token, `Labels` e i nomi del renderer che una vista nomina); fuori per scelta `div`, `px`, `Styled`, `Hsla`, colori e `Animation`: `crates/kosmos/src/prelude.rs`
+- [Indice](docs/catalogo/INDICE.md): una riga per simbolo pubblico, da leggere per primo
+- [Icone](docs/catalogo/icone.md): varianti di `IconName`
+- [Non esiste → usa](docs/catalogo/non-esiste.md): nomi inventati dagli agenti e il nome giusto
+- [Guida d'uso](docs/CATALOGO.md): regole, esempi compilati, pattern
+- [Ricette](docs/ricette/): schemi di schermata
+- [Storia delle versioni](CHANGELOG.md)
+
+## Famiglie
+
+- [component_colors](docs/catalogo/component_colors.md): 1 simboli
+- [components](docs/catalogo/components.md): 232 simboli
+- [data](docs/catalogo/data.md): 18 simboli
+- [dev_tokens](docs/catalogo/dev_tokens.md): 3 simboli
+- [fonts](docs/catalogo/fonts.md): 1 simboli
+- [guard](docs/catalogo/guard.md): 8 simboli
+- [input_insert](docs/catalogo/input_insert.md): 1 simboli
+- [inspect](docs/catalogo/inspect.md): 10 simboli
+- [instruments](docs/catalogo/instruments.md): 25 simboli
+- [labels](docs/catalogo/labels.md): 21 simboli
+- [math_edit](docs/catalogo/math_edit.md): 24 simboli
+- [modules](docs/catalogo/modules.md): 164 simboli
+- [overlays](docs/catalogo/overlays.md): 31 simboli
+- [panels](docs/catalogo/panels.md): 33 simboli
+- [plot](docs/catalogo/plot.md): 227 simboli
+- [presets](docs/catalogo/presets.md): 2 simboli
+- [system](docs/catalogo/system.md): 4 simboli
+- [theme](docs/catalogo/theme.md): 7 simboli
+- [tokens](docs/catalogo/tokens.md): 34 simboli

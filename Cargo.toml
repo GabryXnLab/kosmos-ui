@@ -1,0 +1,27 @@
+[workspace]
+resolver = "3"
+members = ["crates/kosmos"]
+
+[workspace.package]
+version = "2.0.0-alpha.4"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# Versione esatta: Athena e Riftgate devono risolvere la stessa gpui-kit, o i tipi non combaciano.
+gpui-kit = { version = "=0.11.0", default-features = false, features = ["component", "assets", "x11"] }
+
+# Ciclo corto della vetrina (S-07, docs/MISURE.md): il link dell'esempio, non la sua compilazione, è metà del tempo
+# (binario da ~950 MB per i DWARF di gpui). Valgono solo per il pacchetto kosmos (esempi e test): le dipendenze e
+# le app che usano kosmos non cambiano. Per gdb o backtrace con righe:
+# CARGO_PROFILE_DEV_PACKAGE_KOSMOS_DEBUG=2 CARGO_PROFILE_DEV_PACKAGE_KOSMOS_STRIP=none cargo run --example vetrina
+[profile.dev.package.kosmos]
+debug = 0
+strip = "debuginfo"
+
+# Dipendenze (gpui-pre-*, gpui-component, gpui-kit, wgpu…) senza DWARF: sono la quasi totalità del debuginfo della target
+# e del link dei binari di test (docs/MISURE.md §OPT-2). Il debug di `kosmos` resta quello del profilo; per scendere in una
+# dipendenza: CARGO_PROFILE_DEV_PACKAGE_GPUI_PRE_DEBUG=2 (o il nome del crate).
+[profile.dev.package."*"]
+debug = 0

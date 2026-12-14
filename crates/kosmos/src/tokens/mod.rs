@@ -1,0 +1,62 @@
+//! Token del design system. I componenti leggono solo questi: un'app cambia aspetto dando un altro
+//! [`crate::Theme`], mai scrivendo colori, raggi o durate nelle viste.
+
+mod controls;
+mod motion;
+mod palette;
+mod shape;
+mod space;
+mod type_scale;
+
+pub use controls::{ConsequencesStyle, Controls, DangerStyle, DotHalo, ErrorStyle, HoverStyle, ListRowStyle, MetricStyle, PageHeaderStyle, ProgressFill, SegmentedStyle, SortCycle, ToastStyle};
+pub use motion::{Easing, Fonts, Motion, STAGGER_MAX};
+pub use palette::{BorderTone, Elevation, Level, Palette, StateScale};
+pub use shape::{RadiusStep, Shape};
+pub use space::{Space, Spacing};
+pub use type_scale::{TypeRole, TypeScale, TypeStyle};
+
+use gpui_kit::{Hsla, Rgba, rgb, rgba, transparent_black};
+
+
+/// `0xRRGGBB` → colore.
+pub fn hex(v: u32) -> Hsla {
+    rgb(v).into()
+}
+
+/// Moduli scuri e fondo chiaro di un codice QR: si legge solo così, in qualunque tema (una palette invertirebbe la polarità).
+pub fn qr_colors() -> (Hsla, Hsla) {
+    (hex(0x0a0a0a), hex(0xffffff))
+}
+
+/// `0xRRGGBBAA` → colore con trasparenza.
+pub fn hexa(v: u32) -> Hsla {
+    rgba(v).into()
+}
+
+/// Interpolazione `a`→`b` con `t` in 0-1 (fuori intervallo viene limitato), in RGBA premoltiplicato: un colore
+/// trasparente non trascina la tinta e svanisce senza passare da toni intermedi.
+pub fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
+    let t = t.clamp(0., 1.);
+    let (a, b) = (a.to_rgb(), b.to_rgb());
+    let alpha = a.a + (b.a - a.a) * t;
+    if alpha <= f32::EPSILON {
+        return transparent_black();
+    }
+    let ch = |x: f32, y: f32| ((x * a.a) * (1. - t) + (y * b.a) * t) / alpha;
+    Rgba { r: ch(a.r, b.r), g: ch(a.g, b.g), b: ch(a.b, b.b), a: alpha }.into()
+}
+
+fn luminance(c: Hsla) -> f32 {
+    let c = Rgba::from(c);
+    let ch = |v: f32| if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) };
+    0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b)
+}
+
+/// Rapporto di contrasto WCAG fra due colori opachi.
+pub fn contrast(a: Hsla, b: Hsla) -> f32 {
+    let (x, y) = (luminance(a), luminance(b));
+    (x.max(y) + 0.05) / (x.min(y) + 0.05)
+}
+
+#[cfg(test)]
+mod tests;

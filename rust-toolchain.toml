@@ -1,0 +1,5 @@
+# Versione unica per build-server (rustup) e desktop-pc (flake.nix, dal flake comune di build-kit): stesso clippy ovunque.
+[toolchain]
+channel = "1.99.0"
+profile = "minimal"
+components = ["clippy", "rust-src"]

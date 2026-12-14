@@ -1,0 +1,28 @@
+# Spike S-12 (docs/f0/SPIKE-C.md): metà della pagina Dashboard della vetrina con Rune.
+# Fuori dal workspace di Kosmos. Rune si clona in rune-src/ (ignorato da git), alla rev di docs/f0/SPIKE-C.md:
+#   git clone -b dev https://github.com/anomalyco/rune.git rune-src && git -C rune-src checkout ff8c5bfa
+[package]
+name = "rune-dashboard"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+exclude = ["rune-src"]
+
+[dependencies]
+rune = { path = "rune-src/crates/rune", features = ["tooling"] }
+wgpu = { version = "~30.0.1", default-features = false }
+
+# Come chiede il README di Rune («Depending on Rune»): le stesse patch della sua root.
+[patch.crates-io]
+wgpu-hal = { path = "rune-src/vendor/wgpu-hal" }
+winit = { path = "rune-src/vendor/winit" }
+sctk-adwaita = { path = "rune-src/vendor/sctk-adwaita" }
+parley_engine = { path = "rune-src/vendor/parley_engine" }
+accesskit_windows = { path = "rune-src/vendor/accesskit_windows" }
+accesskit_macos = { path = "rune-src/vendor/accesskit_macos" }
+
+[profile.release]
+codegen-units = 16
+incremental = true

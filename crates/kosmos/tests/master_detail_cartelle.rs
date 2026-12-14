@@ -1,0 +1,247 @@
+//! RQ-10: `MasterDetail` con cartelle: clic, tastiera, `MasterDetailToggle` e `MasterDetailMove` (Alt+frecce).
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use gpui_kit::prelude::*;
+use gpui_kit::{AppContext, Context, Entity, IntoElement, Modifiers, MouseButton, Render, TestAppContext, VisualTestContext, Window, div, px, size};
+use kosmos::inspect::{self, Role};
+use kosmos::{ListItem, MasterDetail, MasterDetailMove, MasterDetailSelection, MasterDetailToggle, install, presets};
+
+struct Vista(Entity<MasterDetail>);
+
+impl Render for Vista {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().child(self.0.clone())
+    }
+}
+
+fn draw(vcx: &mut VisualTestContext) {
+    inspect::clear();
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+}
+
+fn center(text: &str) -> gpui_kit::Point<gpui_kit::Pixels> {
+    inspect::nodes().iter().find(|n| n.probe.text.as_deref() == Some(text) && n.probe.role == Role::ListItem).unwrap_or_else(|| panic!("manca la riga {text}")).bounds.center()
+}
+
+fn visible() -> Vec<String> {
+    inspect::nodes().iter().filter(|n| n.probe.role == Role::ListItem).filter_map(|n| n.probe.text.as_ref().map(|t| t.to_string())).collect()
+}
+
+// Un solo test: l'ispettore è globale al processo.
+#[gpui_kit::test]
+fn cartelle_clic_tastiera_e_spostamenti(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        install(presets::athena(), true, cx);
+    });
+    let toggles: Rc<RefCell<Vec<MasterDetailToggle>>> = Rc::default();
+    let moves: Rc<RefCell<Vec<MasterDetailMove>>> = Rc::default();
+    let sels: Rc<RefCell<Vec<MasterDetailSelection>>> = Rc::default();
+    let (t, m, s) = (toggles.clone(), moves.clone(), sels.clone());
+    let window = cx.add_window(move |window, cx| {
+        let items = vec![ListItem::folder("F", "Cartella"), ListItem::new("a", "Alfa").parent("F"), ListItem::new("b", "Beta").parent("F"), ListItem::new("c", "Gamma")];
+        let md = cx.new(|cx| MasterDetail::new("md", items, None, |_, _, _| div().into_any_element(), window, cx).multi_select().reorder());
+        cx.subscribe(&md, move |_, _, ev: &MasterDetailToggle, _| t.borrow_mut().push(ev.clone())).detach();
+        cx.subscribe(&md, move |_, _, ev: &MasterDetailMove, _| m.borrow_mut().push(ev.clone())).detach();
+        cx.subscribe(&md, move |_, _, ev: &MasterDetailSelection, _| s.borrow_mut().push(ev.clone())).detach();
+        gpui_kit::base::Root::new(cx.new(|_| Vista(md)), window, cx)
+    });
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.simulate_resize(size(px(900.), px(500.)));
+    vcx.update(|w, _| w.activate_window());
+    draw(&mut vcx);
+    draw(&mut vcx);
+    inspect::set_active(true);
+    draw(&mut vcx);
+    assert_eq!(visible(), ["Cartella", "Alfa", "Beta", "Gamma"]);
+
+    // Clic sulla cartella: si chiude, nessuna selezione.
+    vcx.simulate_click(center("Cartella"), Modifiers::default());
+    draw(&mut vcx);
+    assert_eq!(visible(), ["Cartella", "Gamma"]);
+    assert_eq!(toggles.borrow().last(), Some(&MasterDetailToggle { id: "F".into(), open: false }));
+    assert!(sels.borrow().is_empty());
+    vcx.simulate_click(center("Cartella"), Modifiers::default());
+    draw(&mut vcx);
+    assert_eq!(visible(), ["Cartella", "Alfa", "Beta", "Gamma"]);
+
+    // Tastiera da una voce: Alt+↓ su Alfa la porta dopo Beta, cioè in coda a F.
+    vcx.simulate_click(center("Alfa"), Modifiers::default());
+    draw(&mut vcx);
+    vcx.simulate_keystrokes("alt-down");
+    assert_eq!(moves.borrow().last(), Some(&MasterDetailMove { ids: vec!["a".into()], into: Some("F".into()), before: None }));
+    // Alt+← la porta fuori dalla cartella, prima di Gamma.
+    vcx.simulate_keystrokes("alt-left");
+    assert_eq!(moves.borrow().last().map(|m| m.before.clone()), Some(Some("c".into())));
+    // ↑ da Alfa: il cursore va sulla cartella senza cambiare la selezione; ← la chiude, → la riapre.
+    let n = sels.borrow().len();
+    vcx.simulate_keystrokes("up");
+    assert_eq!(sels.borrow().len(), n, "su una cartella si sposta solo il cursore");
+    vcx.simulate_keystrokes("left");
+    draw(&mut vcx);
+    assert_eq!(visible(), ["Cartella", "Gamma"]);
+    vcx.simulate_keystrokes("right");
+    draw(&mut vcx);
+    assert_eq!(visible(), ["Cartella", "Alfa", "Beta", "Gamma"]);
+    inspect::set_active(false);
+}
+
+type Log<T> = Rc<RefCell<Vec<T>>>;
+
+/// Elenco F(a, b), c, d con `multi_select` e `reorder`; ispettore attivo.
+fn setup(cx: &mut TestAppContext) -> (VisualTestContext, Log<MasterDetailMove>, Log<MasterDetailToggle>) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        install(presets::athena(), true, cx);
+    });
+    let (moves, toggles): (Log<MasterDetailMove>, Log<MasterDetailToggle>) = Default::default();
+    let (m, t) = (moves.clone(), toggles.clone());
+    let window = cx.add_window(move |window, cx| {
+        let items = vec![
+            ListItem::folder("F", "Cartella"),
+            ListItem::new("a", "Alfa").parent("F"),
+            ListItem::new("b", "Beta").parent("F"),
+            ListItem::new("c", "Gamma"),
+            ListItem::new("d", "Delta"),
+        ];
+        let md = cx.new(|cx| MasterDetail::new("md", items, None, |_, _, _| div().into_any_element(), window, cx).multi_select().reorder());
+        cx.subscribe(&md, move |_, _, ev: &MasterDetailMove, _| m.borrow_mut().push(ev.clone())).detach();
+        cx.subscribe(&md, move |_, _, ev: &MasterDetailToggle, _| t.borrow_mut().push(ev.clone())).detach();
+        gpui_kit::base::Root::new(cx.new(|_| Vista(md)), window, cx)
+    });
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.simulate_resize(size(px(900.), px(500.)));
+    vcx.update(|w, _| w.activate_window());
+    draw(&mut vcx);
+    draw(&mut vcx);
+    inspect::set_active(true);
+    draw(&mut vcx);
+    (vcx, moves, toggles)
+}
+
+fn bounds(text: &str) -> gpui_kit::Bounds<gpui_kit::Pixels> {
+    inspect::nodes().iter().find(|n| n.probe.text.as_deref() == Some(text) && n.probe.role == Role::ListItem).unwrap_or_else(|| panic!("manca la riga {text}")).bounds
+}
+
+/// Punto della riga a frazione `frac` dell'altezza, al centro in orizzontale.
+fn at(text: &str, frac: f32) -> gpui_kit::Point<gpui_kit::Pixels> {
+    let b = bounds(text);
+    gpui_kit::point(b.center().x, b.origin.y + b.size.height * frac)
+}
+
+fn press(vcx: &mut VisualTestContext, from: gpui_kit::Point<gpui_kit::Pixels>) {
+    vcx.simulate_mouse_down(from, MouseButton::Left, Modifiers::default());
+    vcx.simulate_mouse_move(from + gpui_kit::point(px(0.), px(6.)), MouseButton::Left, Modifiers::default());
+}
+
+fn hover(vcx: &mut VisualTestContext, to: gpui_kit::Point<gpui_kit::Pixels>) {
+    vcx.simulate_mouse_move(to, MouseButton::Left, Modifiers::default());
+    draw(vcx);
+}
+
+fn release(vcx: &mut VisualTestContext, at: gpui_kit::Point<gpui_kit::Pixels>) {
+    vcx.simulate_mouse_up(at, MouseButton::Left, Modifiers::default());
+    vcx.run_until_parked();
+}
+
+#[gpui_kit::test]
+fn drag_su_cartella_e_su_quarto_alto(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    let (mut vcx, moves, _) = setup(cx);
+    // Metà centrale di una cartella: dentro.
+    press(&mut vcx, center("Gamma"));
+    let to = at("Cartella", 0.5);
+    hover(&mut vcx, to);
+    release(&mut vcx, to);
+    assert_eq!(*moves.borrow(), [MasterDetailMove { ids: vec!["c".into()], into: Some("F".into()), before: None }]);
+    moves.borrow_mut().clear();
+    draw(&mut vcx);
+    // Quarto alto di una voce: prima di quella.
+    press(&mut vcx, center("Gamma"));
+    let to = at("Delta", 0.1);
+    hover(&mut vcx, to);
+    release(&mut vcx, to);
+    assert_eq!(*moves.borrow(), [MasterDetailMove { ids: vec!["c".into()], into: None, before: Some("d".into()) }]);
+    inspect::set_active(false);
+}
+
+#[gpui_kit::test]
+fn drag_con_due_selezionate_esc_e_fuori(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    let (mut vcx, moves, _) = setup(cx);
+    // Ctrl+clic: Alfa e Gamma selezionate; si trascina Gamma, ids in ordine d'elenco.
+    let ctrl = Modifiers { control: true, ..Default::default() };
+    vcx.simulate_click(center("Alfa"), Modifiers::default());
+    vcx.simulate_click(center("Gamma"), ctrl);
+    draw(&mut vcx);
+    press(&mut vcx, center("Gamma"));
+    let to = at("Delta", 0.9);
+    hover(&mut vcx, to);
+    release(&mut vcx, to);
+    let m = moves.borrow().clone();
+    assert_eq!(m.len(), 1, "{m:?}");
+    assert_eq!(m[0].ids.iter().map(|i| i.to_string()).collect::<Vec<_>>(), ["a", "c"]);
+    moves.borrow_mut().clear();
+    draw(&mut vcx);
+
+    // Esc durante il trascinamento, poi rilascio sopra una voce: nessun evento.
+    press(&mut vcx, center("Delta"));
+    let to = at("Beta", 0.5);
+    hover(&mut vcx, to);
+    vcx.simulate_keystrokes("escape");
+    release(&mut vcx, to);
+    assert!(moves.borrow().is_empty(), "{:?}", moves.borrow());
+
+    // Rilascio fuori dall'elenco: nessun evento.
+    press(&mut vcx, center("Delta"));
+    hover(&mut vcx, at("Beta", 0.5));
+    let out = gpui_kit::point(px(890.), px(490.));
+    hover(&mut vcx, out);
+    release(&mut vcx, out);
+    assert!(moves.borrow().is_empty(), "{:?}", moves.borrow());
+    inspect::set_active(false);
+}
+
+#[gpui_kit::test]
+fn drag_apre_la_cartella_chiusa_dopo_hover_open(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    let (mut vcx, moves, toggles) = setup(cx);
+    vcx.simulate_click(center("Cartella"), Modifiers::default());
+    draw(&mut vcx);
+    toggles.borrow_mut().clear();
+    press(&mut vcx, center("Gamma"));
+    let to = at("Cartella", 0.5);
+    hover(&mut vcx, to);
+    assert!(toggles.borrow().is_empty(), "si apre subito");
+    let wait = presets::athena().motion.hover_open;
+    vcx.executor().advance_clock(wait + std::time::Duration::from_millis(50));
+    vcx.run_until_parked();
+    assert_eq!(*toggles.borrow(), [MasterDetailToggle { id: "F".into(), open: true }]);
+    release(&mut vcx, to);
+    assert!(moves.borrow().len() <= 1);
+    inspect::set_active(false);
+}
+
+fn folder_probe() -> kosmos::inspect::Probe {
+    inspect::nodes().iter().find(|n| n.probe.text.as_deref() == Some("Cartella") && n.probe.role == Role::ListItem).expect("la cartella").probe.clone()
+}
+
+// RQ-15 8.2: la cartella espone all'ispettore stato aperto/chiuso e conteggio nel nome accessibile (`text` resta il titolo).
+#[gpui_kit::test]
+fn la_cartella_dichiara_stato_e_conteggio(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    let (mut vcx, _moves, _toggles) = setup(cx);
+    let aperta = folder_probe();
+    assert_eq!(aperta.label.as_deref(), Some("Cartella, aperta, elementi: 2"));
+    assert_eq!(aperta.level, Some(1));
+    let semplice = inspect::nodes().iter().find(|n| n.probe.text.as_deref() == Some("Alfa")).expect("Alfa").probe.clone();
+    assert_eq!(semplice.label, None, "una riga semplice non cambia");
+    vcx.simulate_click(center("Cartella"), Modifiers::default());
+    draw(&mut vcx);
+    assert_eq!(folder_probe().label.as_deref(), Some("Cartella, chiusa, elementi: 2"));
+    inspect::set_active(false);
+}

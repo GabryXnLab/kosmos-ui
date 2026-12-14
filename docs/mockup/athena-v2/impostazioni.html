@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athena · Impostazioni · mockup v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+:root{--font:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace;
+--eyebrow:600 11.5px/16px var(--font);--eyebrow-ls:.06em;--small:400 13px/18px var(--font);--small-ls:0;--body:400 14.5px/22px var(--font);--body-ls:-.005em;
+--lead:400 16.5px/26px var(--font);--lead-ls:-.01em;--title:600 19px/26px var(--font);--title-ls:-.015em;--heading:600 24px/30px var(--font);--heading-ls:-.02em;
+--display:600 30px/36px var(--font);--display-ls:-.025em;--hero:700 38px/44px var(--font);--hero-ls:-.03em;--body-s:14px;--lead-s:16.5px;
+--r-xs:9px;--r-sm:12px;--r-md:16px;--r-lg:20px;--r-xl:24px;--r-win:30px;--tile-xs:7px;--tile-sm:10px;--tile-md:12px;--tile-lg:16px;
+--ctl-h:38px;--row-h:44px;--pad:20px;--gutter:16px;--gutter-w:20px;--page-pad:24px;
+--d-fast:120ms;--d-base:220ms;--d-slow:360ms;--stg-d:320ms;--count-ms:650;--lift:-2px;--ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.45,.5,1)}
+:root{--desk:#090B10;--bg:#0E1117;--surface:#151922;--raised:#1C222E;--float:#212836;--hover:#262E3E;--press:#2D3648;--line2:#FFFFFF22;--fg:#EEF1F7;--fg2:#A7AEBD;--fg3:#7E8698;--accent:#86B8FF;--gold:#E2BC63;--ok:#5DD6A2;--warn:#F2B65A;--err:#FF8080;--line:#FFFFFF12;--onacc:#0B1730;--s0:#86B8FF;--s1:#FF9F70;--s2:#6FD8C6;--s3:#E596DA;--s4:#E2BC63;--s5:#A99BFF;--s6:#FF8DA1;--s7:#9AD66C;--accent-soft:color-mix(in srgb,#86B8FF 14%,transparent);--soft:14%;--hl:rgba(255,255,255,.12);--card-bg:linear-gradient(180deg,#1D212A,#151922);--sh-card:0 1px 1px #00000040,0 6px 14px -6px #00000073;--sh-float:0 24px 64px -12px #000000A0;--sh-win:0 40px 100px -20px #000000C0;--sh-glow:0 8px 20px -6px color-mix(in srgb,var(--accent) 38%,transparent);color-scheme:dark;}
+:root[data-theme=light]{--desk:#DCE1EA;--bg:#F5F7FA;--surface:#FFFFFF;--raised:#EEF1F6;--float:#FFFFFF;--hover:#E6EAF2;--press:#DCE2ED;--line2:#10182824;--fg:#111520;--fg2:#4B5465;--fg3:#6B7384;--accent:#2F6BDB;--gold:#A87A16;--ok:#14935F;--warn:#B9740B;--err:#D33A3A;--line:#10182814;--onacc:#FFFFFF;--s0:#2F6BDB;--s1:#C8501A;--s2:#0C7F6D;--s3:#B03E97;--s4:#966C10;--s5:#6350DF;--s6:#CF365A;--s7:#3C8722;--accent-soft:color-mix(in srgb,#2F6BDB 11%,transparent);--soft:11%;--hl:rgba(255,255,255,.9);--card-bg:linear-gradient(180deg,#FFFFFF,#F9FAFC);--sh-card:0 1px 1px #1E28460D,0 6px 14px -6px #1E28461F;--sh-float:0 24px 60px -14px #1E284659;--sh-win:0 40px 100px -24px #1E284659;--sh-glow:0 8px 20px -6px color-mix(in srgb,var(--accent) 36%,transparent);color-scheme:light;}
+:root[data-preset=mono]{--font:var(--mono);--eyebrow:600 10.5px/14px var(--font);--eyebrow-ls:.04em;--small:400 12px/16px var(--font);--small-ls:0;--body:400 13px/19px var(--font);--body-ls:0;--lead:400 14.5px/22px var(--font);--lead-ls:-.005em;--title:600 16px/24px var(--font);--title-ls:-.01em;--heading:600 19px/26px var(--font);--heading-ls:-.015em;--display:600 22px/30px var(--font);--display-ls:-.02em;--hero:700 28px/34px var(--font);--hero-ls:-.025em;--body-s:13px;--lead-s:14.5px;--r-xs:4px;--r-sm:6px;--r-md:8px;--r-lg:10px;--r-xl:12px;--r-win:14px;--tile-xs:4px;--tile-sm:5px;--tile-md:6px;--tile-lg:8px;--ctl-h:30px;--row-h:36px;--pad:14px;--gutter:12px;--gutter-w:16px;--page-pad:16px;--d-fast:90ms;--d-base:150ms;--d-slow:240ms;--stg-d:200ms;--count-ms:450;--lift:0px;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.2,.8,.2,1);--desk:#050505;--bg:#0B0B0B;--surface:#111111;--raised:#181818;--float:#1F1F1F;--hover:#222222;--press:#2A2A2A;--line2:#FFFFFF26;--fg:#EDEDED;--fg2:#A1A1A1;--fg3:#7C7C7C;--accent:#38D9FF;--gold:#E5A50A;--ok:#3ECF6E;--warn:#F5C542;--err:#FF6B6B;--line:#FFFFFF13;--onacc:#04222B;--s0:#38D9FF;--s1:#E5E5E5;--s2:#A3A3A3;--s3:#5AA2FF;--s4:#3ECF6E;--s5:#E5A50A;--s6:#737373;--s7:#38D9FF8C;--accent-soft:color-mix(in srgb,#38D9FF 14%,transparent);--soft:14%;--hl:transparent;--card-bg:var(--surface);--sh-card:none;--sh-float:0 8px 24px -8px #000000B0;--sh-win:none;--sh-glow:none;}
+:root[data-preset=mono][data-theme=light]{--desk:#E4E4E4;--bg:#F2F2F2;--surface:#FAFAFA;--raised:#EFEFEF;--float:#FFFFFF;--hover:#E8E8E8;--press:#DEDEDE;--line2:#00000024;--fg:#111111;--fg2:#525252;--fg3:#6E6E6E;--accent:#0E7490;--gold:#A16207;--ok:#15803D;--warn:#B45309;--err:#B91C1C;--line:#00000014;--onacc:#FFFFFF;--s0:#0E7490;--s1:#262626;--s2:#595959;--s3:#2563EB;--s4:#15803D;--s5:#B45309;--s6:#737373;--s7:#0E7490B3;--accent-soft:color-mix(in srgb,#0E7490 11%,transparent);--soft:11%;--hl:transparent;--card-bg:var(--surface);--sh-card:none;--sh-float:0 8px 24px -8px #00000040;--sh-win:none;--sh-glow:none;color-scheme:light;}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--desk)}
+body{color:var(--fg);font:400 14.5px/1.5 var(--font);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+h1,h2,h3,h4,p{margin:0}
+.i{width:18px;height:18px;flex:none;stroke-width:1.75}.i.sm{width:15px;height:15px}
+.tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.mono{font-family:var(--mono)}
+.pa{display:inline}.pm{display:none}
+:root[data-preset=mono] .pa{display:none}:root[data-preset=mono] .pm{display:inline}
+
+/* ruoli tipografici: tutto da variabili, i due preset cambiano solo i valori */
+.t-eyebrow{font:var(--eyebrow);letter-spacing:var(--eyebrow-ls);text-transform:uppercase}
+.t-small{font:var(--small);letter-spacing:var(--small-ls)}
+.t-body{font:var(--body);letter-spacing:var(--body-ls)}
+.t-lead{font:var(--lead);letter-spacing:var(--lead-ls)}
+.t-title{font:var(--title);letter-spacing:var(--title-ls)}
+.t-heading{font:var(--heading);letter-spacing:var(--heading-ls)}
+.t-display{font:var(--display);letter-spacing:var(--display-ls)}
+.t-hero{font:var(--hero);letter-spacing:var(--hero-ls)}
+.fg1{color:var(--fg)}.fg2{color:var(--fg2)}.fg3{color:var(--fg3)}
+
+/* finestra dell'app */
+.page{max-width:1600px;margin:0 auto;padding:16px}
+.win{display:flex;flex-direction:column;height:min(860px,calc(100vh - 32px));min-height:640px;background:var(--bg);color:var(--fg);
+  border-radius:var(--r-win);overflow:hidden;border:1px solid var(--line2);box-shadow:var(--sh-win)}
+.titlebar{display:flex;align-items:center;gap:16px;height:46px;padding:0 14px 0 18px;border-bottom:1px solid var(--line);flex:none}
+.tb-brand{display:flex;align-items:center;gap:10px;font:600 14px/1 var(--font)}
+.owl{width:26px;height:26px;border-radius:var(--r-xs);display:grid;place-items:center;background:linear-gradient(145deg,var(--accent),var(--gold));color:var(--onacc)}
+.owl .i{width:15px;height:15px}
+.crumb{display:flex;align-items:center;gap:8px;color:var(--fg2);font:var(--small)}.crumb b{color:var(--fg);font-weight:500}
+.tb-right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:var(--r-sm);background:var(--raised);border:1px solid var(--line)}
+:root:not([data-preset=mono]) .seg{border-radius:999px}
+.seg button{padding:5px 12px;border-radius:calc(var(--r-sm) - 2px);color:var(--fg2);font:500 12.5px/1.2 var(--font);transition:background var(--d-fast),color var(--d-fast)}
+:root:not([data-preset=mono]) .seg button{border-radius:999px}
+.seg button:hover{color:var(--fg)}
+.seg button[aria-pressed=true]{background:var(--float);color:var(--fg);box-shadow:inset 0 1px 0 var(--hl),0 0 0 1px var(--line2)}
+.body{flex:1;min-height:0;display:flex}
+.rail{width:204px;flex:none;padding:14px 10px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;overflow:auto}
+.rail h6{margin:14px 10px 6px;font:var(--eyebrow);letter-spacing:var(--eyebrow-ls);text-transform:uppercase;color:var(--fg3)}
+.nav{display:flex;align-items:center;gap:10px;height:var(--ctl-h);padding:0 10px;border-radius:var(--r-sm);color:var(--fg2);font:500 var(--body-s)/1 var(--font);text-align:left;transition:background var(--d-fast),color var(--d-fast)}
+.nav:hover{background:var(--hover);color:var(--fg)}
+.nav[aria-current=page]{background:var(--accent-soft);color:var(--fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent)}
+.nav[aria-current=page] .i{color:var(--accent)}
+.sec-nav .nav[aria-current=true]{background:var(--accent-soft);color:var(--fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent)}.sec-nav .nav[aria-current=true] .i{color:var(--accent)}
+:root[data-theme=light] .seg{background:#E4E8EF;border-color:var(--line2)}:root[data-theme=light] .seg button[aria-pressed=true]{box-shadow:0 1px 3px #10182830,0 0 0 1px var(--line2)}
+.nav .n{margin-left:auto;color:var(--fg3);font:var(--small)}
+.main{flex:1;min-width:0;overflow:auto;container-type:inline-size;container-name:main;padding:var(--page-pad)}
+.inner{max-width:1600px;margin:0 auto;display:flex;flex-direction:column;gap:var(--gutter)}
+
+/* griglia a 12 colonne, breakpoint del contenitore (K-01) */
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gutter);align-items:stretch}
+.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}.c3{grid-column:span 3}
+@container main (max-width:1099px){.c8{grid-column:span 12}.c4,.c3{grid-column:span 6}}
+@container main (max-width:639px){.g12>*{grid-column:span 12!important}}
+.sec{display:none;flex-direction:column;gap:var(--gutter)}.sec.on{display:flex}
+.sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:4px}
+.sechead p{color:var(--fg2);max-width:68ch;margin-top:6px;font:var(--lead)}
+.sechead .tag{flex:none;display:flex;gap:6px}
+
+/* superfici: gradiente, bordo luminoso 1 px, ombra */
+.card{position:relative;background:var(--card-bg);border:1px solid var(--line);border-radius:var(--r-xl);padding:var(--pad);
+  box-shadow:inset 0 1px 0 var(--hl),var(--sh-card);display:flex;flex-direction:column;gap:14px;min-width:0}
+.card.tight{padding:calc(var(--pad) - 4px)}
+.card>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.card>header .sub{color:var(--fg3);font:var(--small)}
+.inset{background:var(--raised);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 12px/1 var(--font);background:var(--raised);color:var(--fg2);border:1px solid var(--line)}
+:root[data-preset=mono] .chip{border-radius:var(--r-xs)}
+.chip.acc{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.chip.gold{background:color-mix(in srgb,var(--gold) var(--soft),transparent);color:var(--gold);border-color:transparent}
+.chip.warn{background:color-mix(in srgb,var(--warn) var(--soft),transparent);color:var(--warn);border-color:transparent}
+.chip.ok{background:color-mix(in srgb,var(--ok) var(--soft),transparent);color:var(--ok);border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--ctl-h);padding:0 16px;border-radius:var(--r-sm);font:600 13.5px/1 var(--font);
+  background:var(--raised);color:var(--fg);border:1px solid var(--line2);transition:transform 90ms var(--ease),background var(--d-fast),box-shadow var(--d-fast)}
+:root:not([data-preset=mono]) .btn{border-radius:999px}
+.btn:hover{background:var(--hover)}.btn:active{transform:scale(.97);background:var(--press)}
+.btn.pri{background:var(--accent);color:var(--onacc);border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),var(--sh-glow)}
+.btn.pri:hover{background:color-mix(in srgb,var(--accent) 90%,#fff)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--fg2)}.btn.ghost:hover{background:var(--hover);color:var(--fg)}
+.btn:disabled{opacity:.45;pointer-events:none}
+
+/* IconTile: 4 taglie, tinta di materia */
+.tile{--c:var(--s0);flex:none;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) var(--soft),transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 20%,transparent)}
+.tile .i{stroke-width:1.75}
+.tile.xs{width:24px;height:24px;border-radius:var(--tile-xs)}.tile.xs .i{width:14px;height:14px}
+.tile.sm{width:32px;height:32px;border-radius:var(--tile-sm)}.tile.sm .i{width:16px;height:16px}
+.tile.md{width:40px;height:40px;border-radius:var(--tile-md)}.tile.md .i{width:20px;height:20px}
+.tile.lg{width:52px;height:52px;border-radius:var(--tile-lg)}.tile.lg .i{width:26px;height:26px}
+.t0{--c:var(--s0)}.t1{--c:var(--s1)}.t2{--c:var(--s2)}.t3{--c:var(--s3)}.t4{--c:var(--s4)}.t5{--c:var(--s5)}.t6{--c:var(--s6)}.t7{--c:var(--s7)}
+
+/* tabelle dei valori */
+.tbl{width:100%;border-collapse:collapse;font:400 12px/1.35 var(--mono);font-variant-numeric:tabular-nums}
+.tbl th{font:var(--eyebrow);letter-spacing:var(--eyebrow-ls);text-transform:uppercase;color:var(--fg3);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.tbl td{padding:5px 8px;border-bottom:1px solid var(--line);color:var(--fg2);white-space:nowrap;vertical-align:middle}
+.tbl td:first-child{color:var(--fg);font-family:var(--font);font-weight:500}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.wrap{white-space:normal;font-family:var(--font);color:var(--fg2)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
+.bad{color:var(--err)}.good{color:var(--ok)}
+.grp td{background:var(--raised);color:var(--fg3)!important;font:var(--eyebrow)!important;letter-spacing:var(--eyebrow-ls);text-transform:uppercase}
+.note{color:var(--fg3);font:var(--small)}
+.rules{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font:var(--body);color:var(--fg2)}
+.rules li{display:flex;gap:10px}.rules li::before{content:"";flex:none;width:6px;height:6px;margin-top:8px;border-radius:2px;background:var(--accent)}
+.rules b{color:var(--fg);font-weight:600}
+
+.fld{display:flex;flex-direction:column;gap:6px;position:relative}
+.fld label{display:flex;align-items:center;gap:6px;font:500 13px/1.2 var(--font);color:var(--fg2)}
+.info{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;color:var(--fg3);transition:color var(--d-fast)}
+.info:hover,.info:focus-visible{color:var(--accent)}
+.info .i{width:15px;height:15px}
+.inp{display:flex;align-items:center;height:calc(var(--ctl-h) + 2px);padding:0 12px;border-radius:var(--r-sm);background:var(--raised);border:1px solid var(--line2);gap:8px}
+.inp:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.inp input{flex:1;min-width:0;background:none;border:0;outline:0;font:500 14px/1 var(--mono);color:var(--fg)}
+.inp input::placeholder{color:var(--fg3);opacity:1}
+.inp span{color:var(--fg3);font:var(--small)}
+.hc{position:absolute;left:0;top:calc(100% + 6px);z-index:3;width:min(320px,100%);padding:14px;border-radius:var(--r-lg);background:var(--float);border:1px solid var(--line2);
+  box-shadow:inset 0 1px 0 var(--hl),var(--sh-float);display:flex;flex-direction:column;gap:8px;opacity:0;visibility:hidden;transform:translateY(-4px);
+  transition:opacity var(--d-fast) 300ms,transform var(--d-base) var(--ease) 300ms,visibility 0s 420ms}
+.fld:hover .hc,.fld:focus-within .hc,.fld.open .hc{opacity:1;visibility:visible;transform:none;transition-delay:700ms,700ms,700ms}
+.fld.open .hc{transition-delay:0s}
+.hc dl{margin:0;display:grid;grid-template-columns:62px 1fr;gap:4px 10px;font:var(--small)}.hc dt{color:var(--fg3)}.hc dd{margin:0;color:var(--fg)}
+.hero::before{content:"";position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 22%,transparent),transparent 100%);pointer-events:none}
+.hero{overflow:hidden;--pad:24px}.hero>*{position:relative}
+.heat{display:grid;grid-template-rows:repeat(7,11px);grid-auto-flow:column;grid-auto-columns:11px;gap:3px}
+.heat i{border-radius:3px;background:var(--raised)}
+.heat .h1{background:color-mix(in srgb,var(--accent) 22%,transparent)}.heat .h2{background:color-mix(in srgb,var(--accent) 42%,transparent)}
+.heat .h3{background:color-mix(in srgb,var(--accent) 68%,transparent)}.heat .h4{background:var(--accent)}
+.row{display:flex;align-items:center;gap:12px}
+.sp{flex:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}}
+.col{display:flex;flex-direction:column;gap:var(--gutter)}
+.u{display:inline-block;min-width:220px;max-width:340px;white-space:normal;font-family:var(--font);color:var(--fg2)}
+
+/* guscio comune */
+a.nav{text-decoration:none}
+.rail .sep{height:1px;background:var(--line);margin:10px 8px}
+.tbn{width:30px;height:30px;border-radius:var(--r-xs);display:grid;place-items:center;color:var(--fg2);transition:background var(--d-fast),color var(--d-fast),transform 90ms var(--ease)}
+.tbn:hover{background:var(--hover);color:var(--fg)}.tbn:active,.tbn.press{transform:scale(.92);background:var(--press);color:var(--fg)}
+.tbn.on{color:var(--accent);background:var(--accent-soft)}
+.tbn[disabled]{opacity:.35;pointer-events:none}
+.hist{display:flex;gap:2px}
+.search{display:flex;align-items:center;gap:8px;height:30px;padding:0 6px 0 10px;min-width:230px;border-radius:var(--r-sm);background:var(--raised);border:1px solid var(--line);color:var(--fg3);font:var(--small)}
+.search:hover{border-color:var(--line2);color:var(--fg2)}
+kbd,.kbd{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border-radius:6px;background:var(--surface);border:1px solid var(--line2);border-bottom-width:2px;color:var(--fg2);font:500 11px/1 var(--mono)}
+.search kbd{margin-left:auto}
+.kbd.flash{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 11.5px/1 var(--font);color:var(--onacc);background:linear-gradient(145deg,var(--s2),var(--accent))}
+.crumb a{color:var(--fg2);text-decoration:none}.crumb a:hover{color:var(--fg)}
+.win{position:relative;height:calc(100vh - 32px)}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding-bottom:4px}
+.ph p{color:var(--fg2);max-width:70ch;margin-top:6px;font:var(--lead)}
+.ph .acts2{display:flex;gap:8px;flex:none}
+.sw-t{position:relative;width:40px;height:24px;border-radius:999px;background:var(--press);border:1px solid var(--line2);flex:none;transition:background var(--d-base)}
+.sw-t::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #00000040;transition:transform var(--d-base) var(--spring)}
+.sw-t[aria-checked=true]{background:var(--accent);border-color:transparent}.sw-t[aria-checked=true]::after{transform:translateX(16px);background:var(--onacc)}
+.setrow{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.setrow:first-of-type{border-top:0}
+.setrow .lb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.setrow .lb b{font:500 14px/1.3 var(--font);display:flex;align-items:center;gap:6px}
+.setrow .lb span{font:var(--small);color:var(--fg3)}
+.ctrl{flex:none;display:flex;align-items:center;gap:8px}
+.ctrl .inp{width:220px}
+.tablist{margin:0;padding:0;list-style:none}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+@container main (max-width:1099px){.cols2{grid-template-columns:1fr}}
+.c9{grid-column:span 9}.c3x{grid-column:span 3}
+@container main (max-width:1099px){.c9{grid-column:span 12}.c3x{grid-column:span 12}}
+@media (max-width:860px){.rail{width:64px}.nav{font-size:0;gap:0;justify-content:center}.nav .i{margin:0}.rail h6{display:none}.search{min-width:0}.search span{display:none}.crumb{display:none}}
+
+
+.mini{height:8px;border-radius:999px;background:var(--press);position:relative}.mini i{position:absolute;top:0;bottom:0;border-radius:999px;background:var(--accent)}
+.mini::after{content:"";position:absolute;left:55%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--fg);box-shadow:var(--sh-glow)}
+.sec-nav{position:sticky;top:0;gap:2px;padding:10px}
+.sec-nav .nav{height:36px}
+.c3x{align-self:start}
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.card header h2{margin:0}
+.setrow .tile{margin-right:-2px}
+.setrow .lb span:empty{display:none}
+.setrow .fld .hc{left:-8px;right:auto;width:300px}
+.setrow .fld{display:inline-flex}.setrow .fld .info{width:18px}
+.cols2 .setrow{border-top:1px solid var(--line)}
+.cols2>.setrow:nth-child(-n+2){border-top:0}
+@container main (max-width:1099px){.sec-nav{position:static;flex-direction:row;flex-wrap:wrap}.sec-nav .nav{height:34px}.cols2>.setrow:nth-child(2){border-top:1px solid var(--line)}}
+@container main (max-width:699px){.setrow{flex-wrap:wrap}.ctrl .inp{width:100%}}
+
+.rail .nav .rbd{margin-left:auto;font:600 11px/1 var(--font);font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:99px;background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+/* guscio comune D-08: stesse misure in tutte le pagine */
+@media (min-width:1101px){.win{height:calc(100vh - 32px);min-height:640px}
+.titlebar .search,.titlebar .srch,.titlebar .tb-search{height:32px;width:264px;min-width:0;padding:0 6px 0 12px;gap:8px;border-radius:var(--r-sm);white-space:nowrap}
+.titlebar .search>span:not(.kbd):not(.sp),.titlebar .srch>span,.titlebar .tb-search>span:not(.kbd){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}}
+.titlebar .avatar{width:28px;height:28px;font:600 11.5px/1 var(--font);color:var(--onacc);background:linear-gradient(145deg,var(--s5),var(--s3))}
+</style></head>
+<body>
+<div class="page"><div class="win" id="win">
+ <div class="titlebar"><div class="tb-brand"><div class="owl"><i data-lucide="sparkles" class="i"></i></div>Athena</div>
+  <div class="hist" id="hist"><button class="tbn" id="back" title="Indietro (Alt+←)" aria-label="Indietro"><i data-lucide="arrow-left" class="i"></i></button><button class="tbn" id="fwd" title="Avanti (Alt+→)" aria-label="Avanti"><i data-lucide="arrow-right" class="i"></i></button></div>
+  <div class="crumb"><b>Impostazioni</b></div>
+  <div class="tb-right"><button class="search" id="srch"><i data-lucide="search" class="i sm"></i><span>Cerca o chiedi ad Athena</span><kbd>Ctrl K</kbd></button>
+   <button class="tbn" id="theme" title="Cambia tema" aria-label="Cambia tema"><i data-lucide="sun-moon" class="i"></i></button><div class="avatar" title="Marco Rossi">MR</div></div></div>
+ <div class="body"><nav class="rail" aria-label="Sezioni">
+ <a class="nav" id="nav-oggi" href="oggi.html"><i data-lucide="sun" class="i"></i>Oggi</a>
+ <a class="nav" id="nav-materie" href="materie.html"><i data-lucide="library" class="i"></i>Materie</a>
+ <a class="nav" id="nav-studio" href="studio.html"><i data-lucide="graduation-cap" class="i"></i>Studio</a>
+ <a class="nav" id="nav-ripasso" href="ripasso.html"><i data-lucide="layers" class="i"></i>Ripasso<span class="rbd">23</span></a>
+ <a class="nav" id="nav-calendario" href="calendario.html"><i data-lucide="calendar-days" class="i"></i>Calendario</a>
+ <a class="nav" id="nav-strumenti" href="strumenti.html"><i data-lucide="wrench" class="i"></i>Strumenti</a>
+ <div class="sep"></div>
+ <a class="nav" id="nav-profilo" href="profilo.html"><i data-lucide="user-round" class="i"></i>Profilo</a>
+ <a class="nav" id="nav-impostazioni" href="impostazioni.html" aria-current="page"><i data-lucide="settings" class="i"></i>Impostazioni</a>
+ </nav>
+ <main class="main" id="main"><div class="inner">
+
+<div class="ph"><div><h1 class="t-display">Impostazioni</h1><p>Poche scelte, spiegate in parole semplici. Le chiavi restano nel portachiavi del sistema: qui vedi solo se ci sono.</p></div></div>
+<div class="g12">
+ <aside class="c3x"><nav class="sec-nav card tight" aria-label="Sezioni delle impostazioni">
+  <a class="nav" href="#generale" data-s="generale" aria-current="true"><i data-lucide="sliders-horizontal" class="i"></i>Generale</a><a class="nav" href="#aspetto" data-s="aspetto"><i data-lucide="palette" class="i"></i>Aspetto</a><a class="nav" href="#modelli" data-s="modelli"><i data-lucide="cpu" class="i"></i>Modelli AI e chiavi</a><a class="nav" href="#calendario" data-s="calendario"><i data-lucide="calendar-sync" class="i"></i>Calendario Google</a><a class="nav" href="#dati" data-s="dati"><i data-lucide="database" class="i"></i>Dati e backup</a><a class="nav" href="#scorciatoie" data-s="scorciatoie"><i data-lucide="keyboard" class="i"></i>Scorciatoie</a></nav></aside>
+ <div class="c9 col">
+  <section class="card" id="generale"><header><h2 class="t-title">Generale</h2><span class="sub">come ti chiama e quando ti avvisa</span></header>
+   <div class="setrow"><div class="lb"><b>Come ti chiami<span class="fld"><button class="info" aria-label="Nome"><i data-lucide="info" class="i"></i></button><span class="hc"><b class="t-small fg1">Nome</b><span class="t-small fg2">Appare nel saluto di Oggi e nelle esportazioni. Non lascia questo computer.</span></span></span></b><span>Athena ti saluta con questo nome.</span></div><div class="ctrl"><div class="inp"><input value="Marco" placeholder=""></div></div></div>
+   <div class="setrow"><div class="lb"><b>Lingua dell'app</b><span>Cambia i testi dell'interfaccia, non le tue fonti.</span></div><div class="ctrl"><div class="seg" role="group" aria-label="Lingua"><button aria-pressed="true">Italiano</button><button aria-pressed="false">English</button></div></div></div>
+   <div class="setrow"><div class="lb"><b>Obiettivo di studio<span class="fld"><button class="info" aria-label="Ore al giorno"><i data-lucide="info" class="i"></i></button><span class="hc"><b class="t-small fg1">Ore al giorno</b><span class="t-small fg2">Un valore realistico rende i piani più credibili. Intervallo: da 0,5 a 10 ore. Esempio: 3,5.</span></span></span></b><span>Ore al giorno su cui Athena costruisce il piano.</span></div><div class="ctrl"><div class="inp"><input value="3,5" placeholder=""><span>ore al giorno</span></div></div></div>
+   <div class="setrow"><div class="lb"><b>Primo giorno della settimana</b><span>Per il calendario e per la settimana di Oggi.</span></div><div class="ctrl"><div class="seg" role="group" aria-label="Primo giorno"><button aria-pressed="true">Lunedì</button><button aria-pressed="false">Domenica</button></div></div></div>
+   <div class="setrow"><div class="lb"><b>Promemoria dei ripassi</b><span>Una notifica quando ci sono carte da ripassare.</span></div><div class="ctrl"><button class="sw-t" role="switch" aria-checked="true" aria-label="Promemoria"></button></div></div>
+   <div class="setrow"><div class="lb"><b>Apri Athena all'avvio del computer</b><span>Parte ridotta nella barra di sistema.</span></div><div class="ctrl"><button class="sw-t" role="switch" aria-checked="false" aria-label="Avvio"></button></div></div>
+  </section>
+  <section class="card" id="aspetto"><header><h2 class="t-title">Aspetto</h2><span class="sub">si applica subito</span></header>
+   <div class="setrow"><div class="lb"><b>Tema</b><span>«Sistema» segue quello del computer.</span></div><div class="ctrl"><div class="seg" role="group" aria-label="Tema" id="seg-tema"><button data-t="dark" aria-pressed="true">Scuro</button><button data-t="light" aria-pressed="false">Chiaro</button><button data-t="sys" aria-pressed="false">Sistema</button></div></div></div>
+   <div class="setrow"><div class="lb"><b>Densità</b><span>Più compatta mostra più righe nelle tabelle.</span></div><div class="ctrl"><div class="seg" role="group" aria-label="Densità"><button aria-pressed="true">Comoda</button><button aria-pressed="false">Compatta</button></div></div></div>
+   <div class="setrow"><div class="lb"><b>Dimensione del testo</b><span>Vale per tutta l'app, formule comprese.</span></div><div class="ctrl"><div class="ctrl" style="gap:12px"><span class="t-small fg3">A</span><div class="mini" style="width:160px"><i style="left:0;width:55%"></i></div><span class="t-body fg2">A</span></div></div></div>
+   <div class="setrow"><div class="lb"><b>Riduci i movimenti<span class="fld"><button class="info" aria-label="Riduci i movimenti"><i data-lucide="info" class="i"></i></button><span class="hc"><b class="t-small fg1">Riduci i movimenti</b><span class="t-small fg2">Segue anche l'impostazione di sistema «riduci animazioni».</span></span></span></b><span>Spegne animazioni e conteggi dei numeri.</span></div><div class="ctrl"><button class="sw-t" role="switch" aria-checked="false" aria-label="Movimento"></button></div></div>
+  </section>
+  <section class="card" id="modelli"><header><h2 class="t-title">Modelli AI e chiavi</h2><span class="sub">le chiavi non si mostrano mai</span></header>
+   <div class="setrow"><div class="tile md t0"><i data-lucide="key-round" class="i"></i></div><div class="lb"><b>DeepSeek</b><span>Il tutor e i ripassi. Salvata nel portachiavi di sistema.</span></div><div class="ctrl"><span class="chip ok"><i data-lucide="check" class="i sm"></i>Presente</span><button class="btn" style="height:32px;padding:0 12px;font-size:13px">Sostituisci</button><button class="btn" style="height:32px;padding:0 12px;font-size:13px">Rimuovi</button></div></div>
+   <div class="setrow"><div class="tile md t1"><i data-lucide="key-round" class="i"></i></div><div class="lb"><b>Mistral OCR</b><span>Legge appunti scansionati e PDF.</span></div><div class="ctrl"><span class="chip ok"><i data-lucide="check" class="i sm"></i>Presente</span><button class="btn" style="height:32px;padding:0 12px;font-size:13px">Sostituisci</button><button class="btn" style="height:32px;padding:0 12px;font-size:13px">Rimuovi</button></div></div>
+   <div class="setrow"><div class="tile md t2"><i data-lucide="key-round" class="i"></i></div><div class="lb"><b>Gemini Flash</b><span>Rilegge a mano i punti dove l'OCR è incerto.</span></div><div class="ctrl"><span class="chip warn"><i data-lucide="circle-alert" class="i sm"></i>Assente</span><button class="btn pri" style="height:32px;padding:0 12px;font-size:13px">Aggiungi la chiave</button></div></div>
+   <div class="setrow"><div class="tile md t4"><i data-lucide="key-round" class="i"></i></div><div class="lb"><b>Ricerca sul web</b><span>Serve a verificare le fonti. Inclusa nell'app.</span></div><div class="ctrl"><span class="chip"><i data-lucide="package" class="i sm"></i>Incorporata nell'app</span></div></div>
+   <div class="setrow"><div class="lb"><b>Tetto di spesa mensile<span class="fld"><button class="info" aria-label="Tetto di spesa"><i data-lucide="info" class="i"></i></button><span class="hc"><b class="t-small fg1">Tetto di spesa</b><span class="t-small fg2">Conta solo le chiamate fatte con le tue chiavi. Esempio: 5,00. Zero = nessuna chiamata a pagamento.</span></span></span></b><span>Oltre questa cifra Athena si ferma e te lo dice.</span></div><div class="ctrl"><div class="inp"><input value="5,00" placeholder=""><span>€ al mese</span></div></div></div>
+   <div class="setrow"><div class="lb"><b>Verifica sul web</b><span>Controlla le formule e i fatti dubbi prima di insegnarli.</span></div><div class="ctrl"><button class="sw-t" role="switch" aria-checked="true" aria-label="Verifica"></button></div></div>
+  </section>
+  <section class="card" id="calendario"><header><h2 class="t-title">Calendario Google</h2><span class="chip ok"><i data-lucide="check" class="i sm"></i>Collegato</span></header>
+   <div class="setrow"><div class="lb"><b>Account</b><span>Athena legge gli esami e scrive le sessioni di studio.</span></div><div class="ctrl"><span class="t-body fg2">marco.rossi@example.com</span><button class="btn ghost" style="height:32px;padding:0 12px;font-size:13px">Scollega</button></div></div>
+   <div class="setrow"><div class="lb"><b>Calendari da leggere</b><span>Gli altri non vengono nemmeno scaricati.</span></div><div class="ctrl"><div class="chips"><span class="chip acc"><i data-lucide="check" class="i sm"></i>Esami</span><span class="chip acc"><i data-lucide="check" class="i sm"></i>Lezioni</span><span class="chip">Personale</span></div></div></div>
+   <div class="setrow"><div class="lb"><b>Scrivi le sessioni di studio<span class="fld"><button class="info" aria-label="Scrittura"><i data-lucide="info" class="i"></i></button><span class="hc"><b class="t-small fg1">Scrittura</b><span class="t-small fg2">Athena crea e sposta solo i suoi blocchi, riconoscibili dal nome. Non tocca gli altri eventi.</span></span></span></b><span>Aggiunge i blocchi pianificati al calendario «Studio».</span></div><div class="ctrl"><button class="sw-t" role="switch" aria-checked="true" aria-label="Scrivi"></button></div></div>
+  </section>
+  <section class="card" id="dati"><header><h2 class="t-title">Dati e backup</h2><span class="sub">tutto resta sul tuo computer</span></header>
+   <div class="setrow"><div class="lb"><b>Cartella dei dati</b><span>Appunti, fonti e modelli dello studente.</span></div><div class="ctrl"><span class="t-small mono fg2">~/.local/share/athena</span><button class="btn" style="height:32px;padding:0 12px;font-size:13px">Cambia</button></div></div>
+   <div class="setrow"><div class="lb"><b>Backup automatico</b><span>Una copia cifrata ogni notte, ne tengo sette.</span></div><div class="ctrl"><button class="sw-t" role="switch" aria-checked="true" aria-label="Backup"></button></div></div>
+   <div class="setrow"><div class="lb"><b>Ultima copia</b><span>Ieri alle 03:12 · 412 MB · integra.</span></div><div class="ctrl"><button class="btn" style="height:32px;padding:0 12px;font-size:13px"><i data-lucide="hard-drive-download" class="i sm"></i>Fai un backup ora</button></div></div>
+   <div class="setrow"><div class="lb"><b>Esporta il quaderno</b><span>Un PDF per ogni materia, con formule e grafici.</span></div><div class="ctrl"><button class="btn" style="height:32px;padding:0 12px;font-size:13px"><i data-lucide="file-down" class="i sm"></i>Esporta in PDF</button></div></div>
+   <div class="setrow"><div class="lb"><b>Azzera il profilo</b><span>Athena dimentica come studi; fonti e materie restano.</span></div><div class="ctrl"><button class="btn" style="height:32px;padding:0 12px;font-size:13px;color:var(--err)"><i data-lucide="trash-2" class="i sm"></i>Azzera…</button></div></div>
+  </section>
+  <section class="card" id="scorciatoie"><header><h2 class="t-title">Scorciatoie</h2><span class="sub">da tastiera e mouse</span></header>
+   <div class="cols2">
+    <div class="setrow"><div class="lb"><b>Cerca o chiedi ad Athena</b><span></span></div><div class="ctrl"><kbd>Ctrl</kbd><kbd>K</kbd></div></div><div class="setrow"><div class="lb"><b>Indietro</b><span>Anche il tasto 4 del mouse.</span></div><div class="ctrl"><kbd data-kbd="ArrowLeft">Alt ←</kbd></div></div>
+    <div class="setrow"><div class="lb"><b>Cambia tema</b><span></span></div><div class="ctrl"><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>L</kbd></div></div><div class="setrow"><div class="lb"><b>Avanti</b><span>Anche il tasto 5 del mouse.</span></div><div class="ctrl"><kbd data-kbd="ArrowRight">Alt →</kbd></div></div>
+    <div class="setrow"><div class="lb"><b>Vai a Oggi</b><span></span></div><div class="ctrl"><kbd>Ctrl</kbd><kbd>1</kbd></div></div><div class="setrow"><div class="lb"><b>Vai a Materie</b><span></span></div><div class="ctrl"><kbd>Ctrl</kbd><kbd>2</kbd></div></div>
+    <div class="setrow"><div class="lb"><b>Nuova materia</b><span></span></div><div class="ctrl"><kbd>Ctrl</kbd><kbd>N</kbd></div></div><div class="setrow"><div class="lb"><b>Chiedi al tutor</b><span></span></div><div class="ctrl"><kbd>Ctrl</kbd><kbd>Invio</kbd></div></div>
+   </div></section>
+ </div>
+</div>
+<section class="card" id="componenti-kosmos"><header><h3 class="t-title">Componenti Kosmos</h3><span class="sub">ogni blocco della schermata e il componente che lo realizza</span></header><table class="tbl"><tr><th>Blocco</th><th>Componente Kosmos</th><th>Stato</th></tr><tr><td>Guscio: titlebar, indietro/avanti, rail</td><td class="wrap">AppShell + History + Rail</td><td class="">K-11</td></tr><tr><td>Elenco delle sezioni a sinistra (fisso)</td><td class="wrap">Sidebar (K-01) + NavItem; in stretto diventa Tabs</td><td class="">K-01</td></tr><tr><td>Pagina e form per sezioni</td><td class="wrap">SettingsForm con SettingRow (Switch, Choice, Text, Slider, Action)</td><td class="good">esiste</td></tr><tr><td>Campo con etichetta umana e ⓘ</td><td class="wrap">LabeledField + HoverCard (descrizione, intervallo, esempio)</td><td class="">K-10 / K-09</td></tr><tr><td>Interruttore</td><td class="wrap">Switch</td><td class="good">esiste</td></tr><tr><td>Scelta fra poche opzioni (lingua, tema, densità)</td><td class="wrap">Segmented</td><td class="good">esiste</td></tr><tr><td>Slider dimensione testo</td><td class="wrap">ControlledSlider</td><td class="good">esiste</td></tr><tr><td>Stato delle chiavi (presente / assente / incorporata)</td><td class="wrap">Pill(Tone Ok/Warn) + IconTile + Button</td><td class="good">esiste</td></tr><tr><td>Calendari da leggere</td><td class="wrap">ChipGroup (selezione multipla)</td><td class="good">esiste</td></tr><tr><td>Scorciatoie</td><td class="wrap">ListRow + Kbd</td><td class="good">esiste</td></tr><tr><td>Azzera il profilo (azione distruttiva)</td><td class="wrap">Button::danger + Dialog di conferma</td><td class="good">esiste</td></tr></table></section>
+ </div></main>
+ </div>
+ 
+</div></div>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)],root=document.documentElement;
+const icons=()=>{try{lucide.createIcons({attrs:{'stroke-width':1.75}})}catch(e){}};
+if(/chiaro/.test(location.hash))root.dataset.theme='light';
+$('#theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light'};
+$('#back').onclick=()=>history.back();$('#fwd').onclick=()=>history.forward();
+addEventListener('keydown',e=>{if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){const b=$(e.key==='ArrowLeft'?'#back':'#fwd');b.classList.add('press');setTimeout(()=>b.classList.remove('press'),180);
+ $$('[data-kbd="'+e.key+'"]').forEach(k=>{k.classList.add('flash');setTimeout(()=>k.classList.remove('flash'),400)})}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('#srch').focus()}});
+
+$$('.seg').forEach(s=>$$('button',s).forEach(b=>b.onclick=()=>{$$('button',s).forEach(x=>x.setAttribute('aria-pressed',x===b));if(b.dataset.t&&b.dataset.t!=='sys')root.dataset.theme=b.dataset.t}));
+$$('.sw-t').forEach(b=>b.onclick=()=>b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true'));
+$$('.sec-nav .nav').forEach(a=>a.onclick=e=>{e.preventDefault();const t=$(a.getAttribute('href'));$('#main').scrollTo({top:t.offsetTop-24,behavior:'smooth'});$$('.sec-nav .nav').forEach(x=>x.removeAttribute('aria-current'));a.setAttribute('aria-current','true')});
+$$('.info').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
+if(/info/.test(location.hash))$$('.info')[1].parentElement.classList.add('open');
+
+icons();
+})();
+</script></body></html>

@@ -1,0 +1,81 @@
+# Storia delle versioni
+
+Dai tag git (messaggio del tag, o i commit feat, fix e merge dal tag precedente); rotture di firma della v2 in `docs/MIGRAZIONE-2.md`. Si riscrive al rilascio con `python3 scripts/catalogo.py --changelog`.
+
+- **v2.0.0-alpha.17** (2026-12-13) MasterDetail a colonne (RQ-18), Card::radius ed Elevation::Flat, ruoli micro e nano (RQ-19), scheletro pagina-dashboard e alias Eyebrow (A-09b)
+- **v2.0.0-alpha.16** (2026-12-13) MasterDetail: elenco a una sola fermata di Tab con frecce a focus reale (A-18, FocusGroup::no_arrows, GroupArrows::None); NumberInput con nome accessibile e SettingsForm che gli passa l'etichetta della riga (C-05); test del titolo bilanciato senza tetto a tempo di parete (C-04)
+- **v2.0.0-alpha.15** (2026-12-10) correzioni ALTA della revisione agy-ui di RQ-10 e RQ-12: rilascio nell'albero di MasterDetail, selezione visibile, segreto mascherato nell'ispettore, IconButton::side al bersaglio minimo, Control::named/level (RQ-15)
+- **v2.0.0-alpha.14** (2026-12-10) Field::revealable: campo segreto con «mostra», rimascherato all'uscita dal fuoco (richiesta Riftgate HL-20)
+- **v2.0.0-alpha.13** (2026-12-10) MasterDetail ad albero: cartelle annidate, trascinamento, Alt+frecce (richiesta Riftgate RQ-10)
+- **v2.0.0-alpha.12** (2026-12-06) Text::leading(ratio) (richiesta Riftgate MIG-09)
+- **v2.0.0-alpha.11** (2026-12-05) richieste delle app RQ-01..RQ-08 (ruoli mono, MasterDetail dell'app, SettingsForm e SettingsSchema, DiffView, NetGraph Fixed e rotella)
+- **v2.0.0-alpha.10** (2026-11-27) feat(vetrina): pagina «Albero conoscenze» con NetGraph a livelli, frontiera, cammino, ricerca, minimappa e menu (VA-64)
+- **v2.0.0-alpha.9** (2026-11-27) SideDock, ChatPanel, CellGrid (Athena VA-30, VA-19)
+- **v2.0.0-alpha.8** (2026-11-26) NetGraph: i dischi dei nodi sono ostacoli per le etichette (mai una piastra su un nodo più pesante, del vicinato o selezionato)
+- **v2.0.0-alpha.7** (2026-11-26) etichette di NetGraph senza collisioni, con contrasto e testo pieno su hover e selezione
+- **v2.0.0-alpha.6** (2026-11-26) indent() sulle primitive di layout (A-14), strumenti degli agenti
+- **v2.0.0-alpha.5** (2026-11-25) layout A-02 (Row/Inset/Spacer/Stack/Cluster estesi), A-03, A-04, A-05 attriti d'API, A-06 stati, A-07a, A-14 codemod per catene .child() e fn -> Div, C-01/C-02 strumenti, correzioni AD-05 (CheckRow, MessageActions)
+- **v2.0.0-alpha.4** (2026-11-25) chiusura di F1 (P-22 Shape::text* tolti, P-17 Space a passo fisso, P-15 Controls a token, Markdown::inline_math, PIC-1 Picture, fix dashboard_plan)
+- **v2.0.0-alpha.3** (2026-11-24) P-12 layout animato, P-13e Board, P-15 Controls a 103 campi e HoverStyle, P-20 pressione e anello, A-01 catalogo generato, A-10 alias dei nomi inventati, OPT-1..4 (test in due binari, debug=0, compatta.sh)
+- **v2.0.0-alpha.2** (2026-11-24) F1 parziale (P-05 focus, P-06/P-21 accessibilità, P-07, P-09 scorrimento, P-13f, P-14, P-19)
+- **v2.0.0-alpha.1** (2026-11-23) chiusura di F0 (strumenti, gpui-kit 0.11.0, decisione sul renderer)
+- **v1.10.2** (2026-11-23) margine laterale dell'inquadratura proporzionale alla larghezza (22%, 48-84 px)
+- **v1.10.1** (2026-11-23) l'inquadratura lascia più margine ai lati per le etichette dei nodi di bordo (V-4A)
+- **v1.10.0** (2026-11-23) modi Radiale/Livelli/Tempo e gruppi di NetGraph (V-34); V-31 TreeView virtualizzata con tastiera e rinomina; V-33 vista NetGraph con LOD, zoom/pan e trascinamento; V-35 PreviewCard, TagField e ThreePane ridimensionabile; vault-v32-net (NetGraph geometria pura, Athena V-32) (e altri 1)
+- **v1.9.3** (2026-11-21) ObjectRow::actions_always, il pulsante ⋯ sempre visibile (default invariato)
+- **v1.9.2** (2026-11-21) dock sopra velo e cassetto, pillola d'apertura del pannello
+- **v1.9.1** (2026-11-21) MathField segnaposto, unità, «Usa l'esempio», altezza minima (1.9.1)
+- **v1.9.0** (2026-11-21) T-13, MathField (campo formula GPUI)
+- **v1.8.0** (2026-11-21) T-05, bersaglio della tastiera e KeyboardDock
+- **v1.7.0** (2026-11-21) CanvasWorkspace, area di lavoro con pannello ridimensionabile/cassetto, dock e stato (G-09); SymbolKeyboard (T-04); ObjectList (G-08); ToolBar (G-07); labels_guard, esenzione per nomi LaTeX greci e file tests_*
+- **v1.6.0** (2026-11-21) modulo math_edit, parte pura dell'editor di formule (T-11); CalendarEvent::Open nell'esempio del calendario; schermo intero degli overlay, open/close_fullscreen e Fullscreen (G-06); helper input_insert e test di inserimento al cursore (T-01)
+- **v1.5.1** (2026-11-20) CalendarEvent::Open nell'esempio del calendario
+- **v1.5.0** (2026-11-20) feat(v1.5.0): campi in alto del Workbench ridotti a striscia al lancio, passaggi a tutta larghezza
+- **v1.4.0** (2026-11-14) FlipCard, RatingRow, Callout::marked
+- **v1.3.3** (2026-11-14) fix(composer): invio spento neutro (cerchio hover, freccia fg3), leggibile nel tema chiaro (Athena S-16 rilievo 7)
+- **v1.3.2** (2026-11-14) fix(button): il bottone spento non primario usa il testo fg3, ghost spento distinguibile dall'acceso (Athena S-16)
+- **v1.3.1** (2026-11-13) rail compatta a sole icone (AppShell::rail_compact, Shape::rail_w_compact)
+- **v1.3.0** (2026-11-13) componenti di studio (S-12): ThreePane, CheckList, MessageActions, ActionTile, OutputList, vetrina Studio
+- **v1.2.4** (2026-11-13) SectionNav a capo, coachmark sopra il dock
+- **v1.2.3** (2026-11-13) fix(kosmos): GraphMap, etichette dei nodi su due righe invece di troncarsi (v1.2.3)
+- **v1.2.2** (2026-11-13) docs(k23): pagina «Lotto K-23 (c)», catture, catalogo v1.2.2 e REVISIONE-k23
+- **v1.2.1** (2026-11-13) fix(shell): nella finestra stretta i bottoni di cronologia restano visibili, si restringe la ricerca
+- **v1.2.0** (2026-11-13) feat(shell): ancore del tour misurate in AppShell (ricerca, cronologia, voci di rail e dock) (K-24)
+- **v1.1.9** (2026-11-13) lotto K-23 (b), correzioni di fedelta e piccole API per Athena
+- **v1.1.8** (2026-11-13) merge: K-23 componenti nuovi (RangeBar, SettingLine, SectionNav) (handoff ui-v2)
+- **v1.1.7** (2026-11-13) K-21 (BarChart con media e banda, AreaChart a più serie, RadialBar legend_below, week_grid a lista, Calendar con selezione e Canc/Esc, Field con anello di focus e field_radius, Kbd, ToolGrid hints, Card footer_swap, barra del Workbench stretta, GraphMap) e K-22 (Workbench coi campi in alto, guida a scomparsa)
+- **v1.1.6** (2026-11-12) BarChart con doppia etichetta, ListRow con tessera data, CardGrid grezzo
+- **v1.1.5** (2026-11-12) GraphMap, campi del banco, NumberLine
+- **v1.1.4** (2026-11-12) K-18a/K-18b (ToolGrid, LegendChip, Stat, heatmap, sparkline, RadialBar, Timeline::week_grid, Card::dashed)
+- **v1.1.3** (2026-11-12) RadialBar con molti anelli e legenda a lato, show_legend di Area/Line, ToolGrid e Timeline::plain dai mockup di Athena
+- **v1.1.2** (2026-11-12) Page::headless, Timeline done/now_line/plain, ListRow::below, AppShell logo/ThemeToggle/Section::separated, ToolGrid::set_tools
+- **v1.1.1** (2026-11-12) SectionHeader a capo, radar a due righe, CalendarHeatmap::fit_width, y_step/end_labels, Pill::dot
+- **v1.1.0** (2026-11-12) K-17 di ui-v2, libreria generica (Labels e set_labels con italiano e inglese, guardia dei testi cablati, MasterDetail sul contenitore, Guide::section, Step::badge, Workbench::console, Dashboard::split/kpi_max, pagina Monitor non di studio). Rotture: docs/GENERICITA.md §Migrazione da v1.0.0
+- **v1.0.0** (2026-11-12) chiusura di F2 di ui-v2 (layout 12 colonne, tipografia e colore v2, movimento, grafici, campo v2, navigazione, banco v2, launcher, calendario, agenda, tour; revisione agy 0 ALTA)
+- **v0.20.0** (2026-11-10) test(style_guard): tokens_tests.rs esente come tokens.rs (test di mix spostati per il tetto di righe)
+- **v0.19.0** (2026-11-10) feat(data): tabella a righe con celle a elemento, colonne non ordinabili, ordinamento a due stati, margine esterno e set_source_keep_selection (K7.1c)
+- **v0.18.5** (2026-11-10) fix(tooltip): spazi in px e non in rem
+- **v0.18.4** (2026-11-10) fix(kosmos): distanza fra i bottoni del Dialog in px per il preset mono (K7.1c)
+- **v0.18.3** (2026-11-10) fix(kosmos): PageHeader a capo senza justify_between (K7.1c)
+- **v0.18.2** (2026-11-10) fix(kosmos): PageHeader a capo azione per azione, Dialog con piede più basso e DialogAction::ghost (K7.1c)
+- **v0.18.1** (2026-11-10) docs(kosmos): vetrina e catalogo delle righe interattive, ricetta Riftgate per ds::table e confirm_dialog (K7.1c)
+- **v0.18.0** (2026-11-10) docs(kosmos): vetrina e catalogo delle righe interattive, ricetta Riftgate per ds::table e confirm_dialog (K7.1c)
+- **v0.17.1** (2026-11-10) feat(kosmos): TextArea::fill, altezza del contenitore invece di quella fissa
+- **v0.17.0** (2026-11-10) feat(kosmos): il Workbench non disegna la colonna dell'ispettore senza parametri
+- **v0.16.0** (2026-11-10) docs(kosmos): catalogo ed esempi di PageHeader e dialog, ricetta Riftgate (K7.1g)
+- **v0.15.0** (2026-11-10) feat(kosmos): Workbench::console_open e ParamSpec::choice_grouped (v0.15.0)
+- **v0.14.0** (2026-11-10) merge: Transport, ParamInspector replace_group/remove_group, letture testuali compatte (K6.2a, K6.1c)
+- **v0.13.0** (2026-11-10) merge: ispettore con righe testo/scelta/bool, Readout testuale, tabelle di stringhe (K6.1b, per Athena)
+- **v0.12.0** (2026-11-10) merge: menu con IconSource, token per stati e intestazione di pagina, Dialog::width (K7.1f, per Riftgate)
+- **v0.11.0** (2026-11-10) merge: token per le primitive di Riftgate, Segmented a capo senza raggio a pillola (K7.1e)
+- **v0.10.0** (2026-11-10) merge: token dei controlli per preset, install_tokens, IconSource (K7.1d, per Riftgate)
+- **v0.9.0** (2026-11-10) merge: Subhead, TextTone, MarkedText, plot::paint, Split a pixel (per K5.10 di Athena)
+- **v0.8.1** (2026-11-10) merge: CardGrid misura il contenitore, colonne uguali anche nell ultima riga
+- **v0.8.0** (2026-11-10) feat(components): Select, TourCard, QrCode, Field::clearable, EmptyState::hint dai pezzi di Riftgate
+- **v0.7.0** (2026-11-10) feat(components): ChipGroup, filtri a selezione multipla che vanno a capo
+- **v0.6.0** (2026-11-10) fix(overlays): alias di tipo per il gestore di Confirm (clippy type_complexity)
+- **v0.5.2** (2026-11-10) palette con comandi dalla query e voci disabilitate
+- **v0.5.1** (2026-11-10) la rotella sopra un Plot scorre la pagina, zoom con Ctrl
+- **v0.5.0** (2026-11-10) residui ALTA dell'anteprima, API coerenti (DataState in PageState, Workbench::command, id), register_fonts
+- **v0.4.0** (2026-11-09) K4 anteprima e K4b catalogo, ricette, skill usa-kosmos
+- **v0.3.0** (2026-11-09) K0-K3b: componenti, overlay, pannelli, dati, grafico, strumenti, moduli
