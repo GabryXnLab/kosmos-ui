@@ -20,6 +20,11 @@ tutte chiuse o assorbite qui) sta nella storia di git (`git log -- docs/PIANO.md
   qualità e dell'efficienza agentica di Kosmos. Sostituisce «durante F0-F3 i repo delle app non si toccano». Come ci
   si lavora: §Adozione continua e `scripts/agent/autopilota-nota.md` §APP. Rimisura che lo motiva:
   `docs/analisi-2026-11-24/`.
+- **2026-12-17** — Kosmos è la fonte di verità e si aggiorna per primo; le app (Riftgate, Athena, Iris, Atlas) lo
+  seguono. Nuova funzione: la **ricognizione** (modalità agentica: un agente analizza un progetto GPUI open source e
+  propone componenti e metodologie da portare in Kosmos, con le licenze rispettate; `handoff/ricognizione/`). Riftgate
+  si migra **per intero** con arrotondamenti ammessi (`riftgate:handoff/kosmos-2`, MIG-11..13); ordine in
+  `handoff/f3-agenti/README.md` «Ripianificazione del 2026-12-17».
 
 ## Da dove si parte (misure del 2026-11-23, in `docs/analisi-2026-11-23/`)
 
