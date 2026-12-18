@@ -1,6 +1,6 @@
 # Kosmos · components
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 232 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 236 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `Accordion`
 
@@ -1412,7 +1412,7 @@ pub fn initials(name: &str) -> String {
 
 `kosmos::Ink` · `crates/kosmos/src/components/text.rs`
 
-Colore del testo scelto fra i tre toni, mai un colore libero.
+Tono del testo, mai un colore libero.
 
 ```rust
 pub enum Ink {
@@ -1422,8 +1422,11 @@ pub enum Ink {
     Fg2,
     /// Occhielli, unità, timestamp, segnaposto, valore ignoto.
     Fg3,
+    /// Nessun colore: il testo prende quello del genitore (taglia e interlinea restano quelle del ruolo).
+    Inherit,
 }
-    pub fn color(self, p: &crate::Palette) -> Hsla {
+    // Il colore del tono; `None` per [`Ink::Inherit`].
+    pub fn color(self, p: &crate::Palette) -> Option<Hsla> {
 ```
 
 ### `InlineMath`
@@ -2793,6 +2796,57 @@ pub fn spring(t: f32, bounce: f32) -> f32 {
 pub fn stacks_below(available: Pixels, min: Pixels) -> bool {
 ```
 
+### `Stage`
+
+`kosmos::Stage` · `crates/kosmos/src/components/stages.rs`
+
+Tappa: codice mono («L2»), titolo, riepilogo e componenti; il nodo dice dove si è: pieno = tappa corrente (misurata), spuntato = raggiunta, vuoto = non raggiunta, trattino = non misurata (mai «non raggiunta»).
+
+```rust
+pub struct Stage {
+}  // campi non pub omessi
+    pub fn new(code: impl Into<SharedString>, title: impl Into<SharedString>) -> Self {
+    // Ciò che la tappa aggiunge.
+    pub fn summary(mut self, s: impl Into<SharedString>) -> Self {
+    // La macchina è arrivata qui (`Some(true)`), no (`Some(false)`) o il livello non è misurato (`None`, default).
+    pub fn reached(mut self, r: Option<bool>) -> Self {
+    // Tappa in cui ci si trova: nodo d'accento e marcatore «misurato».
+    pub fn current(mut self, on: bool) -> Self {
+    // Tappa voluta: marcatore «voluto».
+    pub fn desired(mut self, on: bool) -> Self {
+    // Tappa scelta dall'utente: fondo tenue e filo d'accento.
+    pub fn chosen(mut self, on: bool) -> Self {
+    pub fn component(mut self, c: StageComponent) -> Self {
+    // Perché la tappa non ha componenti.
+    pub fn note(mut self, n: impl Into<SharedString>) -> Self {
+```
+
+### `StageComponent`
+
+`kosmos::StageComponent` · `crates/kosmos/src/components/stages.rs`
+
+Componente di tappa; la parola dice lo stato senza il colore.
+
+```rust
+pub struct StageComponent {
+}  // campi non pub omessi
+    // `Tone::Unknown` = non letto (pallino spento).
+    pub fn new(label: impl Into<SharedString>, tone: Tone, word: impl Into<SharedString>) -> Self {
+```
+
+### `Stages`
+
+`kosmos::Stages` · `crates/kosmos/src/components/stages.rs`
+
+Tappe su guida verticale (i livelli L0-L4 di un host): la guida fra due tappe è accesa solo se entrambe sono raggiunte. Con `on_select` ogni tappa è un controllo (clic, Invio) che chiama con l'indice.
+
+```rust
+pub struct Stages {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<SharedString>, stages: impl IntoIterator<Item = Stage>) -> Self {
+    pub fn on_select(mut self, f: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+```
+
 ### `Stagger`
 
 `kosmos::Stagger` · `crates/kosmos/src/components/enter.rs`
@@ -2990,6 +3044,10 @@ Testo con una variante tipografica del tema. Accetta gli stili di layout di `div
 pub struct Text {
 }  // campi non pub omessi
     pub fn new(variant: TextVariant, text: impl Into<SharedString>) -> Self {
+    // Testo che eredita dal genitore taglia, interlinea e colore (una riga di lista, una cella, un'etichetta dentro un
+    pub fn inherit(text: impl Into<SharedString>) -> Self {
+    // Peso al posto di quello del ruolo (o ereditato).
+    pub fn weight(mut self, w: Weight) -> Self {
     // Selezione e copia al posto del default della variante (`false` in un'etichetta che si trascina).
     pub fn selectable(mut self, on: bool) -> Self {
     // A capo bilanciato al posto del default della variante.
@@ -3525,4 +3583,18 @@ Un campo mostra l'errore, con precedenza, e solo se manca l'errore il suggerimen
 
 ```rust
 pub fn visible_note(has_error: bool, hint: Option<&str>) -> Option<&str> {
+```
+
+### `Weight`
+
+`kosmos::Weight` · `crates/kosmos/src/components/text.rs`
+
+Peso di `Text::inherit`.
+
+```rust
+pub enum Weight {
+    Medium,
+    Semibold,
+}
+    pub fn font_weight(self) -> FontWeight {
 ```

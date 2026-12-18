@@ -3,6 +3,7 @@
 
 use gpui_kit::SharedString;
 
+use super::rate::LinkRate;
 use crate::Tone;
 
 /// Forme dei nodi disegnabili (l'indice `shape` si riduce modulo questo numero) e stili d'arco (idem).
@@ -145,15 +146,30 @@ pub struct NetEdge {
     /// Flusso animato da `from` a `to`: intensità 0..1 (1-3 impulsi in viaggio); `None` = arco fermo. Con il movimento
     /// ridotto gli impulsi restano fermi lungo l'arco.
     pub flow: Option<f32>,
+    /// Misura in byte/s: densità e velocità degli impulsi ne derivano (`LinkLook`). `None` = ignota, l'arco non si muove.
+    /// Ha la precedenza su `flow`.
+    pub rate: Option<LinkRate>,
+    /// Collegamento «giù»: tratteggiato, senza impulsi.
+    pub down: bool,
 }
 
 impl NetEdge {
     pub fn new(from: impl Into<SharedString>, to: impl Into<SharedString>) -> Self {
-        Self { from: from.into(), to: to.into(), style: 0, weight: 1., directed: false, flow: None }
+        Self { from: from.into(), to: to.into(), style: 0, weight: 1., directed: false, flow: None, rate: None, down: false }
     }
 
     pub fn flow(mut self, intensity: impl Into<Option<f32>>) -> Self {
         self.flow = intensity.into().filter(|v| v.is_finite()).map(|v| v.clamp(0., 1.));
+        self
+    }
+
+    pub fn rate(mut self, r: impl Into<Option<LinkRate>>) -> Self {
+        self.rate = r.into();
+        self
+    }
+
+    pub fn down(mut self, d: bool) -> Self {
+        self.down = d;
         self
     }
 

@@ -54,7 +54,7 @@ fn righe_proprie_selezione_multipla_gruppi_e_stati(cx: &mut TestAppContext) {
         });
         cx.subscribe(&md, move |_, _, ev: &MasterDetailSelection, _| p.borrow_mut().push(ev.clone())).detach();
         cx.subscribe(&md, move |_, _, ev: &MasterDetailEvent, _| {
-            let MasterDetailEvent::Selected(id) = ev;
+            let MasterDetailEvent::Selected(id) = ev else { return };
             s.borrow_mut().push(id.to_string());
         })
         .detach();

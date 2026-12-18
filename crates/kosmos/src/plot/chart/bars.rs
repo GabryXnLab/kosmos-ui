@@ -62,7 +62,7 @@ pub(super) struct Cache {
 type Fmt = Rc<dyn Fn(f64) -> String>;
 type LabelFmt = Rc<dyn Fn(usize, f64) -> String>;
 
-/// Vista con stato come `AreaChart`: `cx.new(|_| BarChart::new().categories([..]).series(vec![Bars::new(..)]))` in un
+/// Barre: vista con stato come `AreaChart`, `cx.new(|_| BarChart::new().categories([..]).series(vec![Bars::new(..)]))` in un
 /// contenitore con **altezza fissa**. Affiancate di default; `.stacked()`, `.horizontal()`.
 pub struct BarChart {
     cats: Vec<SharedString>,
@@ -78,6 +78,7 @@ pub struct BarChart {
     ref_tone: Tone,
     sub: Vec<SharedString>,
     zero_stub: bool,
+    unmeasured: bool,
     highlight: Option<usize>,
     empty: Option<Empty>,
     spans: Vec<Vec<Span>>,
@@ -118,6 +119,7 @@ impl BarChart {
             ref_tone: Tone::Highlight,
             sub: Vec::new(),
             zero_stub: false,
+            unmeasured: false,
             highlight: None,
             empty: None,
             spans: Vec::new(),
@@ -455,7 +457,7 @@ impl Render for BarChart {
         let ink = Ink { p: &p, font: font(k.theme.fonts.mono), size: k.theme.type_scale.small.size };
         let (ink_font, ink_size) = (ink.font.clone(), ink.size);
         let multi = self.series.len() > 1;
-        let items = self.series.iter().enumerate().map(|(i, ser)| (ser.name.clone(), self.color(i, &p), self.hidden[i]));
+        let items = (0..self.series.len()).map(|i| (self.legend_name(i), self.color(i, &p), self.hidden[i]));
         let legend = legend(items, 0.., id, &p, s.r_sm, window, cx, Self::toggle_series);
         div()
             .probe(|| super::shared::figure_probe(self.series.iter().map(|s| &s.name), cx))

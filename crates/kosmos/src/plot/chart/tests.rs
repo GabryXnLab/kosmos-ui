@@ -192,3 +192,26 @@ fn height_is_a_token_extent() {
     assert!(LineChart::new().height.is_none());
     assert!(matches!(LineChart::new().height(crate::Extent::Units(60)).height, Some(crate::Extent::Units(60))));
 }
+
+#[test]
+fn gaps_and_time_axis_are_opt_in() {
+    let n = f64::NAN;
+    let c = LineChart::new().series(vec![s("a", &[1., n, n, 4.])]).gaps().x_time();
+    assert!(c.gaps && c.x_time);
+    assert_eq!(c.x_text(3660., None, ','), "01:01");
+    assert_eq!(super::gaps::gap_spans(&c.series[0].xs, &c.series[0].ys), vec![(0., 3.)]);
+    assert!(!LineChart::new().gaps);
+}
+
+#[test]
+fn unmeasured_parts_are_marked_outside_the_bar() {
+    let n = f64::NAN;
+    let series = || vec![Bars::new("a", vec![60.]), Bars::new("b", vec![n]), Bars::new("c", vec![40.])];
+    let c = BarChart::new().categories(["t"]).stacked().series(series()).unmeasured();
+    assert_eq!(c.legend_name(1), "b —");
+    assert_eq!(c.legend_name(0), "a");
+    let st = super::bars_geom::stack(&[&[60.], &[n], &[40.]], &[], super::bars_geom::Mode::Stacked);
+    assert_eq!(st[1][0], (60., 60.), "nessun tratto nella barra");
+    let d = BarChart::new().categories(["t"]).stacked().series(series());
+    assert_eq!(d.legend_name(1), "b");
+}

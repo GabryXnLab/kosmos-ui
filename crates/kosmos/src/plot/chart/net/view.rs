@@ -184,8 +184,9 @@ impl NetGraph {
         // Un impulso percorre l'arco in due giri dello `Spinner`.
         let flowing = !self.st.flows.is_empty() && !cx.reduce_motion();
         let lap = Kosmos::get(cx).theme.motion.spin.as_secs_f32() * 2.;
-        let phase = if flowing && lap > 0. { self.born.elapsed().as_secs_f32() / lap } else { 0. };
-        paint(&Frame { st: &self.st, origin: b.origin, p, ink, phase }, w, cx);
+        let secs = if flowing { self.born.elapsed().as_secs_f32() } else { 0. };
+        let phase = if lap > 0. { secs / lap } else { 0. };
+        paint(&Frame { st: &self.st, origin: b.origin, p, ink, phase, secs }, w, cx);
         if animating || flowing {
             w.request_animation_frame();
         }

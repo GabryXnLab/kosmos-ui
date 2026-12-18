@@ -213,7 +213,7 @@ pub fn context_menu<E: InteractiveElement + ParentElement + Styled + IntoElement
         .interactivity()
         .element_id
         .clone()
-        .map(|id| ElementId::Name(format!("context-menu-{id:?}").into()))
+        .map(|id| super::context_menu::host_id(&id))
         .unwrap_or(ElementId::CodeLocation(*caller));
     super::context_menu::ContextMenuHost::new(id, element, Rc::new(build))
 }

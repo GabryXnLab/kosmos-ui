@@ -4,7 +4,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::logic::{next_item, now_line_index, visible_days};
-use super::{Timeline, TimelineDay, TimelineItem, week};
+use super::{Timeline, TimelineDay, TimelineItem, lanes, week};
 use crate::{Button, ButtonSize, EmptyState, EventKind, IconName, Kosmos, Palette, Pill, Tone, TypeStyled, icon, mix};
 
 const TIME_W: f32 = 84.;
@@ -27,6 +27,9 @@ impl RenderOnce for Timeline {
         let k = *Kosmos::get(cx);
         let sp = k.theme.space;
         let p = *k.palette();
+        if self.lanes.is_some() {
+            return lanes::render(self, cx);
+        }
         if self.week {
             return week::render(self, window, cx);
         }

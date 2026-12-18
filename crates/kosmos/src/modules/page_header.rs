@@ -94,7 +94,7 @@ impl RenderOnce for PageHeader {
                         d.child(div().type_style(k.theme.type_scale.eyebrow, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg3).child(e.to_uppercase()))
                     })
                     .child(div().type_style(k.theme.type_scale.display, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).probe(|| Probe::new(Role::Heading).text(title).level(1)).child(self.title))
-                    .when_some(self.subtitle, |d, t| d.child(div().type_style(if wrap { k.theme.type_scale.small } else { k.theme.type_scale.lead }, None).text_color(c.note_ink.color(&p)).child(t))),
+                    .when_some(self.subtitle, |d, t| d.child(div().type_style(if wrap { k.theme.type_scale.small } else { k.theme.type_scale.lead }, None).when_some(c.note_ink.color(&p), |d, c| d.text_color(c)).child(t))),
             )
             .map(|d| match (wrap, self.actions.is_empty()) {
                 (_, true) => d,

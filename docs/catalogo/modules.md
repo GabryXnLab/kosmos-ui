@@ -1,6 +1,6 @@
 # Kosmos · modules
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 164 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 165 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `apply_filters`
 
@@ -658,6 +658,25 @@ pub struct DataView {
     pub fn selected(&self) -> Option<usize> {
 ```
 
+### `DayLane`
+
+`kosmos::DayLane` · `crates/kosmos/src/modules/timeline/lanes.rs`
+
+Corsia.
+
+```rust
+pub struct DayLane {
+    pub label: SharedString,
+    pub today: bool,
+    pub windows: Vec<(f32, f32)>,
+    pub marks: Vec<(f32, bool)>,
+}  // campi non pub omessi
+    pub fn new(label: impl Into<SharedString>) -> Self {
+    pub fn today(mut self, t: bool) -> Self {
+    pub fn window(mut self, from: f32, to: f32) -> Self {
+    pub fn mark(mut self, at: f32, start: bool) -> Self {
+```
+
 ### `DEFAULT_DEPTH`
 
 `kosmos::DEFAULT_DEPTH` · `crates/kosmos/src/modules/history.rs`
@@ -1042,6 +1061,8 @@ pub enum ListCell {
     Data(Cell),
     /// Contenuto dell'app (icona + nome, barra di carico…), disegnato a ogni fotogramma.
     Element(ElementFn),
+    /// Cella dati con un tooltip suo al posto di quello predefinito (vedi [`ListCell::detail`]).
+    Described(Cell, SharedString),
 }
     // Testo: ellissi e, se non ci sta, tooltip col testo intero.
     pub fn text(s: impl Into<SharedString>) -> Self {
@@ -1051,6 +1072,8 @@ pub enum ListCell {
     pub fn number_unit(value: impl Into<Option<f64>>, unit: impl Into<SharedString>) -> Self {
     // Stato con etichetta: punto del tono e testo (`StatusDot`); `Tone::Unknown` resta `fg3`.
     pub fn status(label: impl Into<SharedString>, tone: Tone) -> Self {
+    // Tooltip della cella, separato dall'etichetta (per `status`: perché è in quello stato, da quando). Non vale per
+    pub fn detail(self, text: impl Into<SharedString>) -> Self {
     // Cella vuota.
     pub fn empty() -> Self {
     // Contenuto disegnato dall'app.
@@ -1059,7 +1082,7 @@ pub enum ListCell {
 
 ### `ListItem`
 
-`kosmos::ListItem` · `crates/kosmos/src/modules/master_detail.rs`
+`kosmos::ListItem` · `crates/kosmos/src/modules/master_detail_item.rs`
 
 Voce dell'elenco.  `id` è stabile e identifica la voce negli eventi.
 
@@ -1084,6 +1107,10 @@ pub struct ListItem {
     pub fn subtitle(mut self, s: impl Into<SharedString>) -> Self {
     pub fn trailing(mut self, label: impl Into<SharedString>, tone: Tone) -> Self {
     pub fn icon(mut self, name: IconName) -> Self {
+    // Colore dell'icona della cartella: un tono di `Palette` (vale anche per le voci con icona, ma solo sulle cartelle
+    pub fn icon_tone(mut self, tone: Tone) -> Self {
+    // Colore dell'icona della cartella scelto dall'utente: un dato dell'app (come l'etichetta di una cartella), non uno
+    pub fn icon_color(mut self, color: Hsla) -> Self {
     // Celle per colonna dell'elenco a colonne; la prima colonna porta rientro, chevron e icona della voce.
     pub fn cells(mut self, cells: Vec<ListCell>) -> Self {
 ```
@@ -1135,6 +1162,8 @@ pub struct MasterDetail {
     pub fn on_ratio_change(mut self, f: impl Fn(f32, &mut Window, &mut App) + 'static) -> Self {
     // Azioni di riga a destra.
     pub fn row_actions(mut self, f: impl Fn(&ListItem, MasterRowState, &mut Window, &mut App) -> AnyElement + 'static) -> Self {
+    // Fissa la larghezza dello slot delle azioni di riga, uguale per tutte le righe. Senza, Kosmos riserva quella della
+    pub fn row_actions_width(mut self, width: impl Into<crate::Extent>) -> Self {
     // Livello su cui poggia il componente (default `Bg`): il velo delle liste che scorrono sfuma verso questo colore;
     pub fn over(mut self, level: VeilLevel) -> Self {
     // Selezione multipla: clic, Ctrl+clic (aggiunge o toglie), Maiusc+clic (intervallo). Il dettaglio mostra la voce
@@ -1164,10 +1193,14 @@ pub struct MasterDetail {
 
 `kosmos::MasterDetailEvent` · `crates/kosmos/src/modules/master_detail.rs`
 
+Eventi dell'elenco. `#[non_exhaustive]`: ascoltali con un `match` con braccio `_`.
+
 ```rust
 pub enum MasterDetailEvent {
     /// Id della voce scelta dall'utente (clic o frecce).
     Selected(SharedString),
+    /// Id della voce attivata: doppio clic o Invio sulla riga (mai una cartella o un gruppo: si aprono e si chiudono).
+    Activated(SharedString),
 }
 ```
 
@@ -2273,6 +2306,8 @@ pub struct Timeline {
     pub fn plain(mut self) -> Self {
     // Briefing a colonne: un giorno per colonna, affiancate (di solito 7), con l'intestazione (numero grande in `label`,
     pub fn week_grid(mut self) -> Self {
+    // Corsie orarie per giorno; `now_line` è la linea del momento. Ignora giorni e voci.
+    pub fn hour_lanes(mut self, lanes: Vec<DayLane>) -> Self {
     // Stato vuoto (nessun giorno o nessuna voce) senza azione.
     pub fn empty(mut self, title: impl Into<SharedString>) -> Self {
     // Stato vuoto con un'azione (un `Button`).

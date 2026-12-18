@@ -183,6 +183,11 @@ impl MasterDetail {
                     self.toggle(c, None, cx);
                 }
             }
+            "enter" if !m.modified() => {
+                if let Some(ix) = self.sel.primary().filter(|_| cursor_folder.is_none()) {
+                    self.activate(ix, cx);
+                }
+            }
             _ => {}
         }
         if matches!(key, "up" | "down" | "left" | "right") {

@@ -51,7 +51,7 @@ pub trait TypeStyled: Styled + Sized {
 
 impl<T: Styled + Sized> TypeStyled for T {}
 
-/// Colore del testo scelto fra i tre toni, mai un colore libero.
+/// Tono del testo, mai un colore libero.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Ink {
     /// Titoli, corpo, valori.
@@ -60,14 +60,34 @@ pub enum Ink {
     Fg2,
     /// Occhielli, unità, timestamp, segnaposto, valore ignoto.
     Fg3,
+    /// Nessun colore: il testo prende quello del genitore (taglia e interlinea restano quelle del ruolo).
+    Inherit,
 }
 
 impl Ink {
-    pub fn color(self, p: &crate::Palette) -> Hsla {
+    /// Il colore del tono; `None` per [`Ink::Inherit`].
+    pub fn color(self, p: &crate::Palette) -> Option<Hsla> {
         match self {
-            Ink::Fg => p.fg,
-            Ink::Fg2 => p.fg2,
-            Ink::Fg3 => p.fg3,
+            Ink::Fg => Some(p.fg),
+            Ink::Fg2 => Some(p.fg2),
+            Ink::Fg3 => Some(p.fg3),
+            Ink::Inherit => None,
+        }
+    }
+}
+
+/// Peso di `Text::inherit`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Weight {
+    Medium,
+    Semibold,
+}
+
+impl Weight {
+    pub fn font_weight(self) -> FontWeight {
+        match self {
+            Weight::Medium => FontWeight::MEDIUM,
+            Weight::Semibold => FontWeight::SEMIBOLD,
         }
     }
 }
@@ -175,6 +195,8 @@ pub struct Text {
     variant: TextVariant,
     ink: Option<Ink>,
     tone: Option<Tone>,
+    inherit: bool,
+    weight: Option<Weight>,
     selectable: Option<bool>,
     balanced: Option<bool>,
     lines: Option<usize>,
@@ -193,7 +215,20 @@ macro_rules! variants {
 impl Text {
     #[track_caller]
     pub fn new(variant: TextVariant, text: impl Into<SharedString>) -> Self {
-        Self { text: text.into(), variant, ink: None, tone: None, selectable: None, balanced: None, lines: None, leading: None, id: None, caller: std::panic::Location::caller(), style: StyleRefinement::default() }
+        Self { text: text.into(), variant, ink: None, tone: None, inherit: false, weight: None, selectable: None, balanced: None, lines: None, leading: None, id: None, caller: std::panic::Location::caller(), style: StyleRefinement::default() }
+    }
+
+    /// Testo che eredita dal genitore taglia, interlinea e colore (una riga di lista, una cella, un'etichetta dentro un
+    /// controllo che già li fissa). Con `.ink(..)`/`.tone(..)` il colore si imposta; `.weight(..)` dà il peso.
+    #[track_caller]
+    pub fn inherit(text: impl Into<SharedString>) -> Self {
+        Self { inherit: true, ..Self::new(TextVariant::Body, text) }
+    }
+
+    /// Peso al posto di quello del ruolo (o ereditato).
+    pub fn weight(mut self, w: Weight) -> Self {
+        self.weight = Some(w);
+        self
     }
 
     /// Selezione e copia al posto del default della variante (`false` in un'etichetta che si trascina).
@@ -258,14 +293,45 @@ impl Styled for Text {
     }
 }
 
+impl Text {
+    /// Lo stile del testo senza contenuto: ciò che non è impostato qui (taglia, interlinea, colore di un testo
+    /// ereditato) resta vuoto e viene dal genitore.
+    fn frame(&self, theme: &crate::Theme, p: &crate::Palette) -> Div {
+        let spec = self.variant.spec();
+        let mut d = div();
+        if !self.inherit {
+            d = d.type_style(theme.type_scale.style(spec.role), None);
+        }
+        let color = match (self.tone, self.ink) {
+            (Some(t), _) => Some(t.color(p)),
+            (None, Some(i)) => i.color(p),
+            (None, None) if self.inherit => None,
+            (None, None) => spec.ink.color(p),
+        };
+        if let Some(c) = color {
+            d = d.text_color(c);
+        }
+        if let Some(r) = self.leading {
+            d = d.line_height(relative(r));
+        }
+        if let Some(w) = self.weight.map(Weight::font_weight).or(spec.weight.filter(|_| !self.inherit)) {
+            d = d.font_weight(w);
+        }
+        if spec.mono && !self.inherit {
+            d = d.font_family(theme.fonts.mono);
+        }
+        if spec.tabular && !self.inherit {
+            d = d.tabular();
+        }
+        d
+    }
+}
+
 impl RenderOnce for Text {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let k = *Kosmos::get(cx);
         let (p, spec) = (*k.palette(), self.variant.spec());
-        let color = match (self.tone, self.ink.unwrap_or(spec.ink)) {
-            (Some(t), _) => t.color(&p),
-            (None, i) => i.color(&p),
-        };
+        let frame = self.frame(&k.theme, &p);
         let selectable = self.selectable.unwrap_or(self.variant.selectable());
         let balanced = self.balanced.unwrap_or(self.variant.balanced());
         let id = if selectable { Some(self.id.clone().unwrap_or_else(|| self.default_id())) } else { None };
@@ -276,25 +342,13 @@ impl RenderOnce for Text {
             None if balanced => BalancedText::new(text).into_any_element(),
             None => text.into_any_element(),
         };
-        let mut d = div().role(spec.role, cx).text_color(color).child(content); // componente: TypeStyled::role (stile del testo, non accessibilità)
+        let mut d = frame.child(content);
         if let Some(level) = self.variant.heading_level() {
             let title = text_for_probe.clone();
             d = d.probe(|| Probe::new(Role::Heading).text(title).level(level));
         }
-        if let Some(r) = self.leading {
-            d = d.line_height(relative(r));
-        }
         if let Some(n) = self.lines {
             d = d.text_ellipsis().line_clamp(n);
-        }
-        if let Some(w) = spec.weight {
-            d = d.font_weight(w);
-        }
-        if spec.mono {
-            d = d.font_family(k.theme.fonts.mono);
-        }
-        if spec.tabular {
-            d = d.tabular();
         }
         d.style().refine(&self.style);
         d
@@ -304,6 +358,7 @@ impl RenderOnce for Text {
 #[cfg(test)]
 mod tests {
     use super::{Ink, TextVariant};
+    use gpui_kit::Styled;
     use crate::tokens::TypeRole;
     use crate::presets;
 
@@ -344,6 +399,21 @@ mod tests {
         assert_eq!(TextVariant::Micro.spec().role, TypeRole::Micro);
         assert_eq!(TextVariant::Nano.spec().role, TypeRole::Nano);
         assert_eq!(m.style(TypeRole::Nano), m.nano);
+    }
+
+    #[test]
+    fn inherit_leaves_size_color_and_leading_empty() {
+        for t in [presets::athena(), presets::riftgate_mono()] {
+            let p = t.palette(true);
+            let st = |x: super::Text| x.frame(&t, p).style().clone();
+            let a = st(super::Text::inherit("x"));
+            assert!(a.text.font_size.is_none() && a.text.line_height.is_none() && a.text.color.is_none() && a.text.font_weight.is_none());
+            assert_eq!(st(super::Text::inherit("x").weight(super::Weight::Semibold)).text.font_weight, Some(gpui_kit::FontWeight::SEMIBOLD));
+            assert!(st(super::Text::inherit("x").ink(Ink::Fg2)).text.color.is_some());
+            let r = st(super::Text::detail("x").ink(Ink::Inherit));
+            assert!(r.text.font_size.is_some() && r.text.line_height.is_some() && r.text.color.is_none());
+            assert!(st(super::Text::detail("x")).text.color.is_some());
+        }
     }
 
     #[test]

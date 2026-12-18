@@ -236,7 +236,7 @@ impl RenderOnce for MetricTile {
                     .items_center()
                     .gap_2()
                     .children(self.icon)
-                    .child(div().min_w_0().type_style(k.theme.type_scale.small, None).text_color(c.note_ink.color(&p)).child(self.label)),
+                    .child(div().min_w_0().type_style(k.theme.type_scale.small, None).when_some(c.note_ink.color(&p), |d, c| d.text_color(c)).child(self.label)),
             )
             .child(
                 div()

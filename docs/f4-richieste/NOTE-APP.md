@@ -1,3 +1,7 @@
+# Note per le app: rilascio `v2.0.0-alpha.18` (K-RG-01, 02, 03a, 03b, 03c)
+
+- **Athena e Riftgate**: `tag = "v2.0.0-alpha.18"`, `cargo update -p kosmos`. `Ink::color` restituisce `Option<Hsla>` (con `Ink::Inherit`); `Text::inherit`, `MasterDetail` rifinito, `Chart`/`Sparkline` con buchi, `Timeline::hour_lanes`, `Stages`, `PipelineFlow`, `LinkDiagram`, `LinkRate`. Dettagli: `docs/CATALOGO.md`.
+
 # Note per le app: rilascio `v2.0.0-alpha.17` (RQ-18, RQ-19, A-09b)
 
 - **Riftgate (MIG-03)**: `tag = "v2.0.0-alpha.17"`, solo `cargo update -p kosmos`. `MasterDetail::columns`, `ListCell`, `row_actions`, `ratio`/`min`/`on_ratio_change` (RQ-18); `Card::radius`, `Elevation::Flat`, `Text::micro`/`nano` (RQ-19). Scheletro pagina-dashboard e alias `TextVariant::Eyebrow` (A-09b). Nessuna rottura di firma. Dettagli: `docs/CATALOGO.md`.

@@ -85,7 +85,7 @@ impl RenderOnce for EmptyState {
         centered(&p, &sp)
             .child(tile(&c, &s, &p, p.raised).child(icon(self.icon).size(tile_icon(&s)).color(p.fg3)))
             .child(title(&c, &k.theme.type_scale, self.title))
-            .children(self.detail.map(|d| div().max_w(s.rail_w * 2.).type_style(k.theme.type_scale.small, None).text_color(c.note_ink.color(&p)).child(d)))
+            .children(self.detail.map(|d| div().max_w(s.rail_w * 2.).type_style(k.theme.type_scale.small, None).when_some(c.note_ink.color(&p), |d, c| d.text_color(c)).child(d)))
             .children(self.hint.map(|h| div().max_w(s.rail_w * 2.).type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(h)))
             .children(self.action.map(|a| div().pt(sp.s2).child(a)))
     }

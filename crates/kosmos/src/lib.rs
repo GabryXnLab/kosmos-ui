@@ -31,7 +31,7 @@ pub use system::{SystemOptions, SystemPrefs, follow_window_appearance, install_s
 pub use theme::{Kosmos, Theme, install, install_tokens, set_accessibility, set_dark, window_size};
 pub use tokens::{BorderTone, ConsequencesStyle, Controls, DangerStyle, DotHalo, Easing, ErrorStyle, HoverStyle, ListRowStyle, MetricStyle, PageHeaderStyle, ProgressFill, SegmentedStyle, SortCycle, ToastStyle, Elevation, Fonts, Level, Motion, Palette, RadiusStep, Shape, Space, Spacing, StateScale, TypeRole, TypeScale, TypeStyle};
 pub use components::*;
-pub use data::{Cell, Column, ColumnKind, DataTable, DataTableEvent, RowActions, RowBackground, RowOptions, Selection, SelectionChanged, StringRows, TableSource, Variable, VariableSelected, VariablesPanel, format_number, format_number_in, sort_order};
+pub use data::{Cell, Column, ColumnKind, ColumnSize, DataTable, DataTableEvent, RowActions, RowBackground, RowOptions, Selection, SelectionChanged, StringRows, TableSource, Variable, VariableSelected, VariablesPanel, format_number, format_number_in, sort_order};
 pub use instruments::*;
 pub use panels::*;
 pub use modules::*;

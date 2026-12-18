@@ -25,6 +25,7 @@ mod tabs;
 pub use detached::{DetachedRoot, detach_to_window};
 pub use floating::{FloatingPanel, clamp_position};
 pub use menu::{MenuBuilder, MenuLabel, MenuTrigger, PopupMenu, PopupMenuItem, context_menu, menu_button, menu_button_open, menu_dropdown, menu_item, menu_item_danger, menu_separator};
+pub(crate) use context_menu::is_open as context_menu_is_open;
 pub use menu_entries::{MenuEntry, MenuItemSpec, menu_from_entries, ordered_entries};
 pub use hover_card::HoverCard;
 pub use gpui_kit::base::{Align, Placement};

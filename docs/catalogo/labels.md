@@ -292,6 +292,10 @@ pub fn set_labels(labels: Labels, cx: &mut App) {
         show_more_one: "Mostra altro (1 giorno)", "Show more (1 day)";
         /// Contiene `{n}`.
         show_more: "Mostra altro ({n} giorni)", "Show more ({n} days)";
+        /// Legenda delle corsie orarie: tratto, pallino pieno, pallino vuoto.
+        lane_on: "Attivo", "Active";
+        lane_start: "Inizio", "Start";
+        lane_end: "Fine", "End";
     }
 ```
 

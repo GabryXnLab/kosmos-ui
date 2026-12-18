@@ -75,7 +75,7 @@ pub struct NetState {
     /// Archi aggregati: (indice in `scene.topo.links`, conteggio scritto).
     pub agg: Vec<(u32, SharedString)>,
     /// Archi con flusso animato: (indice in `scene.topo.links`, intensità 0..1).
-    pub flows: Vec<(u32, f32)>,
+    pub flows: Vec<super::rate::Flow>,
     pub scene: Scene,
     pub cam: Camera,
     pub size: [f32; 2],
@@ -221,13 +221,13 @@ impl NetState {
                 continue;
             }
             let style = e.style.min(STYLES - 1);
+            // «Giù»: tratteggiato (stile 1); la lunghezza a riposo resta quella dello stile chiesto.
+            let shown = if e.down { 1 } else { style };
             if count > 1 {
                 agg.push((links.len() as u32, SharedString::from(count.to_string())));
             }
-            if let Some(f) = e.flow {
-                flows.push((links.len() as u32, f));
-            }
-            links.push(Link { from: a as u32, to: b as u32, style, directed: e.directed });
+            flows.extend(super::rate::Flow::of(links.len() as u32, e));
+            links.push(Link { from: a as u32, to: b as u32, style: shown, directed: e.directed });
             specs.push(EdgeSpec {
                 from: a as u32,
                 to: b as u32,

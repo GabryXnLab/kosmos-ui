@@ -16,6 +16,7 @@ mod navigation;
 mod master_detail;
 mod master_detail_columns;
 mod master_detail_dnd;
+mod master_detail_item;
 mod master_detail_list;
 mod master_detail_tree;
 #[cfg(test)]
@@ -64,7 +65,7 @@ pub use settings_form::{SettingChanged, SettingControl, SettingRow, SettingValue
 pub use settings_schema::{Gesture, HistoryEntry, Risk, RiskLevel, SchemaEvent, SchemaLabels, SchemaSection, SettingScope, SettingSpec, SettingsSchema, ValueOrigin};
 pub use shell::{AppShell, Section};
 pub use side_dock::{SIDE_DOCK_MAX, SIDE_DOCK_MIN, SIDE_DOCK_W, SideDock, ToggleSideDock, bind_side_dock_key, clamp_dock_width, on_toggle_side_dock};
-pub use timeline::{Timeline, TimelineDay, TimelineItem, next_item, now_line_index, visible_days};
+pub use timeline::{DayLane, Timeline, TimelineDay, TimelineItem, next_item, now_line_index, visible_days};
 pub use three_pane::{COLLAPSED_W, LEFT_W, PaneEdge, RIGHT_W, SidePane, ThreePane, pane_width};
 pub use three_pane_resize::{CENTER_MIN as PANE_CENTER_MIN, SideSize, fit_sides};
 pub use tool_grid::{ToolCategory, ToolEntry, ToolGrid, chip_counts, filter_tools, remap_category};

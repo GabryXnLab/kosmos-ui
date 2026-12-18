@@ -15,10 +15,12 @@ fn items() -> Vec<ListItem> {
             ListCell::text(access.to_string()),
         ])
     };
+    let mut beta = row("beta", "beta-con-un-nome-molto-lungo.lab", ("Non raggiungibile", Tone::Err), None, "Linux", "Password").parent("lab");
+    beta.cells[1] = ListCell::status("Non raggiungibile", Tone::Err).detail("Nessuna risposta da 12 minuti");
     vec![
-        ListItem::folder("lab", "Laboratorio"),
+        ListItem::folder("lab", "Laboratorio").icon_tone(Tone::Info),
         row("alfa", "alfa.lab", ("In linea", Tone::Ok), Some(82.), "Linux", "Chiave").parent("lab"),
-        row("beta", "beta-con-un-nome-molto-lungo.lab", ("Non raggiungibile", Tone::Err), None, "Linux", "Password").parent("lab"),
+        beta,
         ListItem::folder("rack", "Rack 2").parent("lab"),
         row("gamma", "gamma.lab", ("In linea", Tone::Ok), Some(47.), "BSD", "Chiave").parent("rack"),
         row("delta", "delta.lab", ("Misura non riuscita", Tone::Unknown), None, "—", "Chiave").parent("rack"),
@@ -30,7 +32,7 @@ pub fn build(window: &mut Window, cx: &mut App) -> Entity<MasterDetail> {
     let detail = |it: &ListItem, _: &mut Window, _: &mut App| div().child(format!("Dettaglio di {}", it.title)).into_any_element();
     let cols = vec![
         Column::text("Nome").grow().min(px(100.)),
-        Column::status("Stato").width(px(150.)).priority(5),
+        Column::status("Stato").width(Extent::Units(38)).priority(5),
         Column::number("Carico", 0).width(px(80.)).priority(4),
         Column::text("Sistema").width(px(90.)).priority(2),
         Column::text("Accesso").width(px(90.)).priority(3),

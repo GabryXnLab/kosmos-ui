@@ -11,6 +11,8 @@ use kosmos::*;
 
 #[path = "grafo_mappa.rs"]
 mod mappa;
+#[path = "grafo_catena.rs"]
+mod catena;
 
 pub struct GrafoRetePage {
     net: Entity<NetGraph>,
@@ -19,6 +21,7 @@ pub struct GrafoRetePage {
     wheel: usize,
     focus: SharedString,
     mappa: Entity<mappa::Mappa>,
+    catena: Entity<catena::Catena>,
     _sub: Subscription,
 }
 
@@ -89,7 +92,7 @@ impl GrafoRetePage {
             };
             cx.notify();
         });
-        Self { net, last: "nessun evento".into(), mode: 0, wheel: 0, focus: "o0".into(), mappa: cx.new(mappa::Mappa::new), _sub: sub }
+        Self { net, last: "nessun evento".into(), mode: 0, wheel: 0, focus: "o0".into(), mappa: cx.new(mappa::Mappa::new), catena: cx.new(|_| catena::Catena::new()), _sub: sub }
     }
 }
 
@@ -125,7 +128,7 @@ impl Render for GrafoRetePage {
             let label = if closed { format!("Apri {name}") } else { format!("Chiudi {name}") };
             Button::new(("net-grp", k), label).ghost().on_click(move |_, _, cx| net.update(cx, |g, cx| g.set_collapsed(k as u32, !g.is_collapsed(k as u32), cx)))
         });
-        div().flex().flex_col().gap_4().child(self.mappa.clone()).child(
+        div().flex().flex_col().gap_4().child(self.mappa.clone()).child(self.catena.clone()).child(
             Card::new()
                 .fill()
                 .child(SectionHeader::new(format!("NetGraph: {N} oggetti")).action(Pill::new(self.last.clone())))

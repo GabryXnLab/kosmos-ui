@@ -7,6 +7,18 @@ use super::super::shared::{card, floating};
 use crate::{Labels, Palette};
 
 impl BarChart {
+    /// Parti non misurate: «—» fuori barra.
+    pub fn unmeasured(mut self) -> Self {
+        self.unmeasured = true;
+        self
+    }
+
+    /// Nome in legenda: con `unmeasured` una serie senza alcun valore finito porta «—».
+    pub(in crate::plot::chart) fn legend_name(&self, i: usize) -> SharedString {
+        let s = &self.series[i];
+        if self.unmeasured && !s.values.iter().any(|v| v.is_finite()) { format!("{} —", s.name).into() } else { s.name.clone() }
+    }
+
     pub(super) fn tooltip(&self, p: &Palette, mono: &'static str, cx: &App) -> Option<AnyElement> {
         let (c, frame) = (self.hover?, self.frame?);
         let area = inner_area(frame, self.vertical, self.reference.is_some(), !self.sub.is_empty());
@@ -16,8 +28,8 @@ impl BarChart {
             .series
             .iter()
             .enumerate()
-            .filter(|(i, s)| !self.hidden[*i] && s.values.get(c).is_some_and(|v| v.is_finite()))
-            .map(|(i, s)| (self.color(i, p), s.name.clone(), self.v_text(s.values[c], None, dec)))
+            .filter(|(i, s)| !self.hidden[*i] && s.values.get(c).is_some_and(|v| v.is_finite() || self.unmeasured))
+            .map(|(i, s)| (self.color(i, p), s.name.clone(), if s.values[c].is_finite() { self.v_text(s.values[c], None, dec) } else { "—".to_string() }))
             .collect();
         if rows.is_empty() {
             return None;

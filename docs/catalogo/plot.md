@@ -1,6 +1,6 @@
 # Kosmos · plot
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 227 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 236 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `angle`
 
@@ -164,7 +164,7 @@ pub struct BandRun {
 
 `kosmos::BarChart` · `crates/kosmos/src/plot/chart/bars.rs`
 
-Vista con stato come `AreaChart`: `cx.new(|_| BarChart::new().categories([..]).series(vec![Bars::new(..)]))` in un contenitore con **altezza fissa**. Affiancate di default; `.stacked()`, `.horizontal()`.
+Barre: vista con stato come `AreaChart`, `cx.new(|_| BarChart::new().categories([..]).series(vec![Bars::new(..)]))` in un contenitore con **altezza fissa**. Affiancate di default; `.stacked()`, `.horizontal()`.
 
 ```rust
 pub struct BarChart {
@@ -349,6 +349,10 @@ pub struct Chart<K: Kind> {
     pub fn series(mut self, series: Vec<Series>) -> Self {
     // Testo di una tacca o di un valore dell'asse x (date, nomi): senza, numeri all'italiana.
     pub fn x_format(mut self, f: impl Fn(f64) -> String + 'static) -> Self {
+    // Asse x in secondi, tacche su ore e minuti.
+    pub fn x_time(mut self) -> Self {
+    // Fascia dove manca la misura (NaN).
+    pub fn gaps(mut self) -> Self {
     // Come `x_format`, per l'asse y e per i valori della scheda.
     pub fn y_format(mut self, f: impl Fn(f64) -> String + 'static) -> Self {
     // Intervallo fisso dell'asse y (es. 0..100 per le percentuali) invece di quello dei dati.
@@ -638,6 +642,22 @@ Estremi dei dati finiti delle serie visibili: `(x, y)`, con `pad_y` come frazion
 
 ```rust
 pub fn fit_ranges(series: &[Series], hidden: &[bool], pad_y: f64) -> Option<(Range, Range)> {
+```
+
+### `Flow`
+
+`kosmos::plot::chart::net::rate::Flow` · `crates/kosmos/src/plot/chart/net/rate.rs`
+
+Impulsi in viaggio su un arco di `NetGraph`: quanti e, se la velocità viene da una misura, quanto corrono.
+
+```rust
+pub struct Flow {
+    pub link: u32,
+    pub pulses: usize,
+    pub speed: Option<f32>,
+}  // campi non pub omessi
+    // Il flusso che un arco chiede: nessuno se è «giù», o se la misura è ignota o senza traffico.
+    pub fn of(link: u32, e: &super::model::NetEdge) -> Option<Self> {
 ```
 
 ### `ForceLayout`
@@ -1252,6 +1272,76 @@ pub struct Link {
 }  // campi non pub omessi
 ```
 
+### `LinkDiagram`
+
+`kosmos::LinkDiagram` · `crates/kosmos/src/plot/chart/net/link_diagram.rs`
+
+```rust
+pub struct LinkDiagram {
+}  // campi non pub omessi
+    // I dati entrano da sinistra e escono a destra; collegamento attivo, nessuna misura.
+    pub fn new(id: impl Into<ElementId>, left: LinkEnd, right: LinkEnd) -> Self {
+    // `false`: i dati vanno da destra a sinistra.
+    pub fn forward(mut self, f: bool) -> Self {
+    // Una parola sopra la freccia.
+    pub fn caption(mut self, c: impl Into<SharedString>) -> Self {
+    pub fn tone(mut self, t: Tone) -> Self {
+    // Attivo = linea piena; altrimenti tratteggiata e senza particelle.
+    pub fn active(mut self, a: bool) -> Self {
+    // `None` = non misurato: nessuna particella, linea di spessore fisso.
+    pub fn traffic(mut self, r: impl Into<Option<LinkRate>>) -> Self {
+```
+
+### `LinkEnd`
+
+`kosmos::LinkEnd` · `crates/kosmos/src/plot/chart/net/link_diagram.rs`
+
+Un estremo: il nome in evidenza e, sotto, cosa vi succede (porta in ascolto, destinazione).
+
+```rust
+pub struct LinkEnd {
+    pub title: SharedString,
+    pub detail: SharedString,
+    pub icon: SharedString,
+}  // campi non pub omessi
+    // `icon`: nome di un'icona Lucide.
+    pub fn new(title: impl Into<SharedString>, detail: impl Into<SharedString>, icon: impl Into<SharedString>) -> Self {
+```
+
+### `LinkLook`
+
+`kosmos::LinkLook` · `crates/kosmos/src/plot/chart/net/rate.rs`
+
+Aspetto di un collegamento misurato.
+
+```rust
+pub struct LinkLook {
+    pub width: f32,
+    pub particles: usize,
+    pub speed: f32,
+}  // campi non pub omessi
+    // Dalla misura: `None` o nessun traffico = ferma; altrimenti densità, velocità e spessore crescono con il logaritmo.
+    pub fn of(rate: Option<LinkRate>) -> Self {
+    // Posizioni (0 = partenza, 1 = arrivo) delle particelle al tempo `t` secondi: equidistanti. Con `t` = 0 (movimento
+    pub fn offsets(&self, t: f32) -> impl Iterator<Item = f32> + '_ {
+```
+
+### `LinkRate`
+
+`kosmos::LinkRate` · `crates/kosmos/src/plot/chart/net/rate.rs`
+
+Byte al secondo misurati nei due versi (`rx` verso chi riceve, `tx` verso chi trasmette).
+
+```rust
+pub struct LinkRate {
+    pub rx_bps: f64,
+    pub tx_bps: f64,
+}  // campi non pub omessi
+    pub fn new(rx_bps: f64, tx_bps: f64) -> Self {
+    // Somma dei due versi; un valore non finito o negativo vale 0.
+    pub fn total(&self) -> f64 {
+```
+
 ### `localize`
 
 `kosmos::localize` · `crates/kosmos/src/plot/ticks.rs`
@@ -1353,6 +1443,16 @@ Tetto alle etichette di un fotogramma (la composizione del testo è la parte car
 
 ```rust
 pub const MAX_LABELS: usize = 160;
+```
+
+### `MAX_PARTICLES`
+
+`kosmos::plot::chart::net::rate::MAX_PARTICLES` · `crates/kosmos/src/plot/chart/net/rate.rs`
+
+Particelle al più su un collegamento: oltre, sembra una linea piena e costa senza dire di più.
+
+```rust
+pub const MAX_PARTICLES: usize = 6;
 ```
 
 ### `metric_text`
@@ -1553,9 +1653,13 @@ pub struct NetEdge {
     pub weight: f32,
     pub directed: bool,
     pub flow: Option<f32>,
+    pub rate: Option<LinkRate>,
+    pub down: bool,
 }  // campi non pub omessi
     pub fn new(from: impl Into<SharedString>, to: impl Into<SharedString>) -> Self {
     pub fn flow(mut self, intensity: impl Into<Option<f32>>) -> Self {
+    pub fn rate(mut self, r: impl Into<Option<LinkRate>>) -> Self {
+    pub fn down(mut self, d: bool) -> Self {
     pub fn style(mut self, s: u8) -> Self {
     pub fn weight(mut self, w: f32) -> Self {
     pub fn directed(mut self, d: bool) -> Self {
@@ -1721,7 +1825,7 @@ pub struct NetState {
     pub minimap: bool,
     pub sup: Vec<bool>,
     pub agg: Vec<(u32, SharedString)>,
-    pub flows: Vec<(u32, f32)>,
+    pub flows: Vec<super::rate::Flow>,
     pub scene: Scene,
     pub cam: Camera,
     pub size: [f32; 2],
@@ -1963,6 +2067,58 @@ L'indice del primo bersaglio sotto il punto `(dx, dy)` dal centro.
 
 ```rust
 pub fn pick(targets: &[Target], dx: f32, dy: f32) -> Option<usize> {
+```
+
+### `PipelineEnd`
+
+`kosmos::PipelineEnd` · `crates/kosmos/src/plot/chart/net/pipeline.rs`
+
+Come finisce il percorso.
+
+```rust
+pub enum PipelineEnd {
+    /// Arriva in fondo.
+    #[default]
+    Completed,
+    /// Si ferma sull'ultima fase, con la staffa nel tono (es. `Tone::Danger` per uno scarto).
+    Stopped(Tone),
+    /// Non valutabile: staffa `fg3` sull'ultima fase.
+    Unknown,
+}
+```
+
+### `PipelineFlow`
+
+`kosmos::PipelineFlow` · `crates/kosmos/src/plot/chart/net/pipeline.rs`
+
+Diagramma di una catena di fasi con il percorso di un pacchetto.
+
+```rust
+pub struct PipelineFlow {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, stages: Vec<PipelineStage>) -> Self {
+    // Arco dello scheletro: ciò che la catena può fare, accanto a ciò che il pacchetto ha fatto.
+    pub fn link(mut self, from: usize, to: usize) -> Self {
+    // Indici delle fasi attraversate, in ordine. Vuoto: solo lo scheletro, fermo.
+    pub fn path(mut self, stages: impl IntoIterator<Item = usize>) -> Self {
+    pub fn end(mut self, e: PipelineEnd) -> Self {
+    // Cambia a ogni nuova prova: il punto riparte.
+    pub fn run(mut self, n: u64) -> Self {
+```
+
+### `PipelineStage`
+
+`kosmos::PipelineStage` · `crates/kosmos/src/plot/chart/net/pipeline.rs`
+
+Una fase: nome e cella di griglia (`col` verso destra, `row` verso il basso).
+
+```rust
+pub struct PipelineStage {
+    pub label: SharedString,
+    pub col: u8,
+    pub row: u8,
+}  // campi non pub omessi
+    pub fn new(label: impl Into<SharedString>, col: u8, row: u8) -> Self {
 ```
 
 ### `Plan`
@@ -2637,6 +2793,10 @@ pub struct SparkBars {
 pub struct Sparkline {
 }  // campi non pub omessi
     pub fn new(values: Arc<[f64]>) -> Self {
+    // `None` = misura mancante, non zero.
+    pub fn from_options(values: impl IntoIterator<Item = Option<f64>>) -> Self {
+    // Fascia dove manca la misura.
+    pub fn gaps(mut self) -> Self {
     pub fn tone(mut self, t: Tone) -> Self {
     // Tinta `series(i)` della palette (categoria, serie) al posto del tono.
     pub fn series(mut self, i: usize) -> Self {

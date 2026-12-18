@@ -6,71 +6,8 @@ use std::rc::Rc;
 use crate::data::{Column, Selection};
 use crate::labels::Labels;
 use crate::panels::MenuEntry;
-use crate::{Button, EmptyState, IconName, InputState, Kosmos, ScrollArea, Split, Tone, VeilLevel};
+use crate::{Button, EmptyState, IconName, InputState, Kosmos, ScrollArea, Split, VeilLevel};
 use gpui_kit::component::input::InputEvent;
-
-/// Voce dell'elenco.
-///
-/// `id` è stabile e identifica la voce negli eventi.
-#[derive(Clone, Debug)]
-pub struct ListItem {
-    pub id: SharedString,
-    pub title: SharedString,
-    pub subtitle: Option<SharedString>,
-    pub trailing: Option<(SharedString, Tone)>,
-    pub icon: Option<IconName>,
-    /// Riga di gruppo (cartella, sezione): non si seleziona, non è un passo delle frecce, non apre il dettaglio.
-    pub group: bool,
-    /// Cartella che lo contiene (id di una voce `folder`); ordine fra fratelli = ordine del vettore. Ignorato dai `group`.
-    pub parent: Option<SharedString>,
-    /// Cartella: si apre e si chiude, non si seleziona, non apre il dettaglio.
-    pub folder: bool,
-    /// Celle dell'elenco a colonne ([`MasterDetail::columns`]), una per colonna; senza, la prima è il titolo.
-    pub cells: Vec<ListCell>,
-}
-
-impl ListItem {
-    pub fn new(id: impl Into<SharedString>, title: impl Into<SharedString>) -> Self {
-        Self { id: id.into(), title: title.into(), subtitle: None, trailing: None, icon: None, group: false, parent: None, folder: false, cells: Vec::new() }
-    }
-
-    /// Riga di gruppo: la disegna l'app (o, senza disegno proprio, un titolo di sezione). Con una ricerca attiva resta
-    /// finché ne resta una voce che la soddisfa fra questa e il gruppo successivo.
-    pub fn group(id: impl Into<SharedString>, title: impl Into<SharedString>) -> Self {
-        Self { group: true, ..Self::new(id, title) }
-    }
-
-    /// Cartella: clic = apri/chiudi, non si seleziona.
-    pub fn folder(id: impl Into<SharedString>, title: impl Into<SharedString>) -> Self {
-        Self { folder: true, ..Self::new(id, title) }
-    }
-
-    pub fn parent(mut self, id: impl Into<SharedString>) -> Self {
-        self.parent = Some(id.into());
-        self
-    }
-
-    pub fn subtitle(mut self, s: impl Into<SharedString>) -> Self {
-        self.subtitle = Some(s.into());
-        self
-    }
-
-    pub fn trailing(mut self, label: impl Into<SharedString>, tone: Tone) -> Self {
-        self.trailing = Some((label.into(), tone));
-        self
-    }
-
-    pub fn icon(mut self, name: IconName) -> Self {
-        self.icon = Some(name);
-        self
-    }
-
-    /// Celle per colonna dell'elenco a colonne; la prima colonna porta rientro, chevron e icona della voce.
-    pub fn cells(mut self, cells: Vec<ListCell>) -> Self {
-        self.cells = cells;
-        self
-    }
-}
 
 /// Indici delle voci il cui titolo o sottotitolo contiene `query` (senza distinguere le maiuscole);
 /// query vuota = tutte, nell'ordine dato.
@@ -111,10 +48,14 @@ pub(crate) fn step_position(current: Option<usize>, delta: isize, len: usize) ->
     })
 }
 
+/// Eventi dell'elenco. `#[non_exhaustive]`: ascoltali con un `match` con braccio `_`.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum MasterDetailEvent {
     /// Id della voce scelta dall'utente (clic o frecce).
     Selected(SharedString),
+    /// Id della voce attivata: doppio clic o Invio sulla riga (mai una cartella o un gruppo: si aprono e si chiudono).
+    Activated(SharedString),
 }
 
 /// Selezione.
@@ -127,7 +68,7 @@ pub struct MasterDetailSelection {
     pub active: Option<SharedString>,
 }
 
-use super::master_detail_columns::ListCell;
+pub use super::master_detail_item::ListItem;
 use super::master_detail_list::{ListStatus, MasterRowState};
 use super::master_detail_tree::{DropAt, MasterDetailMove, MasterDetailToggle, TreeRow, has_tree, visible_rows};
 type DetailFn = Box<dyn Fn(&ListItem, &mut Window, &mut App) -> AnyElement>;
@@ -172,7 +113,9 @@ pub struct MasterDetail {
     pub(super) columns: Vec<Column>,
     pub(super) actions: Option<RowFn>,
     /// Ingombro dello slot delle azioni di riga, misurato al disegno e letto dall'intestazione.
-    pub(super) actions_w: Rc<std::cell::Cell<f32>>,
+    pub(super) actions_w: super::master_detail_columns::ActionsWidth,
+    /// Larghezza fissata dall'app per lo slot delle azioni (`None` = la più larga fra le righe).
+    pub(super) actions_fixed: Option<crate::Extent>,
     ratio: f32,
     min: (f32, f32),
     on_ratio: Option<RatioFn>,
@@ -233,7 +176,8 @@ impl MasterDetail {
             veil: VeilLevel::Bg,
             columns: Vec::new(),
             actions: None,
-            actions_w: Rc::default(),
+            actions_w: Default::default(),
+            actions_fixed: None,
             ratio: 0.34,
             min: (220., 320.),
             on_ratio: None,
@@ -288,6 +232,13 @@ impl MasterDetail {
     /// colonne, l'intestazione lascia loro lo spazio.
     pub fn row_actions(mut self, f: impl Fn(&ListItem, MasterRowState, &mut Window, &mut App) -> AnyElement + 'static) -> Self {
         self.actions = Some(Rc::new(f));
+        self
+    }
+
+    /// Fissa la larghezza dello slot delle azioni di riga, uguale per tutte le righe. Senza, Kosmos riserva quella della
+    /// riga con più azioni; serve se le azioni compaiono solo al passaggio e si vuole lo spazio subito.
+    pub fn row_actions_width(mut self, width: impl Into<crate::Extent>) -> Self {
+        self.actions_fixed = Some(width.into());
         self
     }
 
@@ -405,6 +356,13 @@ impl MasterDetail {
             cx.emit(MasterDetailSelection { ids: self.selected_ids(), active: self.selected().map(|it| it.id.clone()) });
         }
         cx.notify();
+    }
+
+    /// Attiva la voce `ix` (doppio clic, Invio): evento `Activated`, mai per cartelle e gruppi.
+    pub(super) fn activate(&mut self, ix: usize, cx: &mut Context<Self>) {
+        if let Some(it) = self.items.get(ix).filter(|it| !it.group && !it.folder) {
+            cx.emit(MasterDetailEvent::Activated(it.id.clone()));
+        }
     }
 
     /// Un passo delle frecce su/giù fra le righe visibili (cartelle comprese, gruppi esclusi): su una cartella si sposta
