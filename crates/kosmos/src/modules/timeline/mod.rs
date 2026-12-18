@@ -2,6 +2,7 @@
 //! Generica: l'app dà giorni, voci, tinte (`Palette::series`) e azioni; la voce «adesso/prossima» la indica con
 //! [`Timeline::now`] o la fa scegliere da [`Timeline::upcoming`] (minuto del giorno). Logica pura in `logic`.
 
+mod lanes;
 mod logic;
 mod view;
 mod week;
@@ -11,6 +12,7 @@ use std::rc::Rc;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+pub use lanes::DayLane;
 pub use logic::{next_item, now_line_index, visible_days};
 
 use crate::{EventKind, IconSource};
@@ -130,11 +132,12 @@ pub struct Timeline {
     pub(crate) day_headers: bool,
     pub(crate) plain: bool,
     pub(crate) week: bool,
+    pub(crate) lanes: Option<Vec<DayLane>>,
 }
 
 impl Timeline {
     pub fn new(days: Vec<TimelineDay>) -> Self {
-        Self { id: "timeline".into(), days, now: None, upcoming: None, max_days: None, empty: None, now_line: None, day_headers: true, plain: false, week: false }
+        Self { id: "timeline".into(), days, now: None, upcoming: None, max_days: None, empty: None, now_line: None, day_headers: true, plain: false, week: false, lanes: None }
     }
 
     /// Serve solo con più timeline nella stessa vista (stato di «mostra altro»).
@@ -188,6 +191,12 @@ impl Timeline {
     /// Ignora `max_days`, `now`, `now_line`, `plain`, `no_day_headers`.
     pub fn week_grid(mut self) -> Self {
         self.week = true;
+        self
+    }
+
+    /// Corsie orarie per giorno; `now_line` è la linea del momento. Ignora giorni e voci.
+    pub fn hour_lanes(mut self, lanes: Vec<DayLane>) -> Self {
+        self.lanes = Some(lanes);
         self
     }
 

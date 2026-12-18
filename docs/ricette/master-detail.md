@@ -19,7 +19,7 @@ impl Materie {
         };
         let list = cx.new(|cx| MasterDetail::new("materie", items, Some("Cerca una materia"), detail, window, cx));
         let sub = cx.subscribe(&list, |_, _, ev: &MasterDetailEvent, _| {
-            let MasterDetailEvent::Selected(id) = ev;   // id della ListItem
+            let MasterDetailEvent::Selected(id) = ev else { return };   // id della ListItem
         });
         Self { list, _sub: sub }
     }
@@ -78,7 +78,7 @@ impl Scheletro {
         let elenco = cx.new(|cx| MasterDetail::new("elementi", items, Some("Cerca un elemento"), detail, window, cx).columns(colonne));
         elenco.update(cx, |l, cx| l.select("alfa", cx));
         let _sub = cx.subscribe(&elenco, |_, _, ev: &MasterDetailEvent, _| {
-            let MasterDetailEvent::Selected(_id) = ev; // la scelta, se l'app la deve ricordare
+            let MasterDetailEvent::Selected(_id) = ev else { return }; // la scelta, se l'app la deve ricordare
         });
         Self { elenco, _sub }
     }

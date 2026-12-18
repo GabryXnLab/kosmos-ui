@@ -49,6 +49,7 @@ pub const RATCHET: &[(&str, u32, u32, u32)] = &[
     ("modules/calendar/geom.rs", 0, 0, 5),
     ("modules/calendar/month.rs", 0, 0, 1),
     ("modules/calendar/week.rs", 0, 0, 3),
+    ("modules/timeline/lanes.rs", 0, 0, 8), // misure della corsia (altezza, pallino, linea, tratto): geometria di disegno, non spaziatura
     ("modules/timeline/view.rs", 0, 0, 10),
     ("modules/timeline/week.rs", 0, 0, 2),
     //

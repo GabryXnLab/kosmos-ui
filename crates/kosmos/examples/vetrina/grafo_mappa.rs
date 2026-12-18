@@ -1,5 +1,5 @@
 //! Sezione «mappa» della pagina Grafo di rete: `NetMode::Fixed` con coordinate date dall'app, archi con flusso animato
-//! (`NetEdge::flow`) e distintivi sui nodi (`NetNode::badge`). «Aggiungi» mette un nodo nuovo senza spostare gli altri.
+//! (`NetEdge::flow`, `NetEdge::rate` da byte/s, `NetEdge::down`) e distintivi sui nodi (`NetNode::badge`). «Aggiungi» mette un nodo nuovo senza spostare gli altri.
 
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -39,6 +39,11 @@ fn data(extra: usize) -> (Vec<NetNode>, Vec<NetEdge>) {
         })
         .collect();
     let mut edges: Vec<NetEdge> = ARCHI.iter().map(|(a, b, f)| NetEdge::new(format!("p{a}"), format!("p{b}")).directed(true).flow(*f)).collect();
+    // Misura vera: un arco giù (tratteggiato), uno lento e uno veloce (particelle più fitte e rapide), uno ignoto (fermo).
+    edges[2] = edges[2].clone().down(true);
+    edges[4] = edges[4].clone().rate(LinkRate::new(2_000_000., 400_000.));
+    edges[6] = edges[6].clone().rate(LinkRate::new(1_500., 0.));
+    edges[8] = edges[8].clone().rate(None);
     for k in 0..extra {
         nodes.push(NetNode::new(format!("x{k}"), format!("Nuovo {}", k + 1)).pos([880., -150. + 100. * k as f32]).tone(Tone::Highlight).size(9.).badge(NetBadge::new("1")));
         edges.push(NetEdge::new("p6", format!("x{k}")).directed(true).flow(0.5));

@@ -35,6 +35,8 @@ pub struct Frame<'a> {
     pub ink: &'a Ink<'a>,
     /// Giri compiuti dagli impulsi dei flussi (`paint_flow`); fermo con il movimento ridotto.
     pub phase: f32,
+    /// Secondi dall'avvio mentre i flussi si muovono (0 con il movimento ridotto): per quelli con velocità misurata.
+    pub secs: f32,
 }
 
 pub(super) fn at(origin: Point<Pixels>, v: [f32; 2]) -> Point<Pixels> {

@@ -1,6 +1,6 @@
 # Kosmos · data
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 18 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 19 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `Cell`
 
@@ -40,11 +40,12 @@ pub struct Column {
     pub fn text(title: impl Into<SharedString>) -> Self {
     pub fn number(title: impl Into<SharedString>, decimals: usize) -> Self {
     pub fn status(title: impl Into<SharedString>) -> Self {
-    pub fn width(mut self, width: Pixels) -> Self {
+    // Larghezza in pixel o con la scala dei token: `.width(Extent::Units(30))` o `.width(Spacing::S12)`. La scala è
+    pub fn width(mut self, width: impl Into<ColumnSize>) -> Self {
     pub fn grow(mut self) -> Self {
     pub fn sortable(mut self, sortable: bool) -> Self {
     // Larghezza minima: la colonna `grow` non si restringe oltre, prima si nascondono colonne per priorità.
-    pub fn min(mut self, min: Pixels) -> Self {
+    pub fn min(mut self, min: impl Into<ColumnSize>) -> Self {
     // Priorità di permanenza: le più basse si nascondono per prime quando l'elenco si stringe.
     pub fn priority(mut self, priority: u8) -> Self {
 ```
@@ -58,6 +59,19 @@ pub enum ColumnKind {
     Text,
     Number { decimals: usize },
     Status,
+}
+```
+
+### `ColumnSize`
+
+`kosmos::ColumnSize` · `crates/kosmos/src/data/mod.rs`
+
+Misura di una colonna: pixel, oppure la scala dei token ([`Extent`], o un [`Spacing`] direttamente).
+
+```rust
+pub enum ColumnSize {
+    Px(Pixels),
+    Scale(Extent),
 }
 ```
 

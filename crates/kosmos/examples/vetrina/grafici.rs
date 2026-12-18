@@ -16,6 +16,8 @@ pub struct GraficiPage {
     area: Entity<AreaChart>,
     area_chips: Entity<AreaChart>,
     line: Entity<LineChart>,
+    gaps: Entity<LineChart>,
+    parts: Entity<BarChart>,
     empty: Entity<AreaChart>,
     trend: Arc<[f64]>,
     b: grafici_b::GraficiB,
@@ -73,10 +75,16 @@ impl GraficiPage {
                 Series::new("Latenza p99", days.clone(), (0..=56).map(|t| 90. + (f64::from(t) * 0.2).cos() * 18. + f64::from(t) * 0.4).collect::<Vec<_>>()),
             ]).crosshair(30.)
         });
+        let hours: Arc<[f64]> = (0..=96).map(|i| f64::from(i) * 900.).collect();
+        let rate: Vec<f64> = (0..=96).map(|i| if (30..44).contains(&i) || i > 90 { f64::NAN } else { 40. + (f64::from(i) * 0.25).sin() * 15. }).collect();
+        let gaps = cx.new(|_| LineChart::new().x_time().gaps().x_step(21600.).y_format(|v| format!("{} Mb/s", v as i64)).series(vec![Series::new("Traffico", hours, rate)]));
+        let parts = cx.new(|_| {
+            BarChart::new().categories(["Traffico"]).stacked().horizontal().unmeasured().value_format(|v| format!("{} %", v as i64)).series(vec![Bars::new("Web", vec![62.]), Bars::new("Video", vec![f64::NAN]), Bars::new("Altro", vec![38.])])
+        });
         let empty = cx.new(|_| {
             AreaChart::new().empty_state("Nessun dato ancora", "Studia un concetto: l'andamento compare dopo la prima sessione.", "Inizia a studiare", |_, _| eprintln!("[grafici] azione dello stato vuoto"))
         });
-        Self { plot, area, area_chips, line, empty, trend, b: grafici_b::GraficiB::new(cx), c: grafici_c::GraficiC::new(cx) }
+        Self { plot, area, area_chips, line, gaps, parts, empty, trend, b: grafici_b::GraficiB::new(cx), c: grafici_c::GraficiC::new(cx) }
     }
 }
 
@@ -102,6 +110,8 @@ impl Render for GraficiPage {
             .child(Card::new().fill().child(SectionHeader::new("AreaChart: padronanza nel tempo")).child(div().h(px(300.)).mt_3().child(self.area.clone())))
             .child(Card::new().fill().child(SectionHeader::new("AreaChart senza legenda interna: i chip stanno nell'intestazione").action(div().flex().gap_1p5().children([Pill::new("Analisi 1").dot(0), Pill::new("Fisica 1").dot(1)]))).child(div().h(px(220.)).mt_3().child(self.area_chips.clone())))
             .child(Card::new().fill().child(SectionHeader::new("LineChart: mirino e scheda al passaggio")).child(div().h(px(240.)).mt_3().child(self.line.clone())))
+            .child(Card::new().fill().child(SectionHeader::new("LineChart: asse in tempo e misure mancanti in fascia")).child(div().h(px(220.)).mt_3().child(self.gaps.clone())))
+            .child(Card::new().fill().child(SectionHeader::new("BarChart impilato: parte non misurata «—» fuori barra")).child(div().h(px(110.)).mt_3().child(self.parts.clone())))
             .child(self.b.cards())
             .child(self.c.cards())
             .child(Card::new().fill().child(SectionHeader::new("Stato vuoto")).child(div().h(px(200.)).mt_3().child(self.empty.clone())))
@@ -141,6 +151,7 @@ impl Render for GraficiPage {
                         div().w(px(160.)).child(Sparkline::new(self.trend.clone())).into_any_element(),
                         div().w(px(160.)).child(Sparkline::new(self.trend.clone()).tone(Tone::Ok)).into_any_element(),
                         div().w(px(160.)).child(Sparkline::new(self.trend.clone()).tone(Tone::Err)).into_any_element(),
+                        div().w(px(160.)).child(Sparkline::from_options((0..40).map(|i| (!(14..22).contains(&i)).then(|| 20. + (f64::from(i) * 0.4).sin() * 6.))).gaps()).into_any_element(),
                     ])),
             )
     }

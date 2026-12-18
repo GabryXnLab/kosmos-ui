@@ -124,7 +124,7 @@ fn item(i: MenuItemSpec) -> PopupMenuItem {
         let k = *Kosmos::get(cx);
         let sp = k.theme.space;
         let (p, c) = (*k.palette(), k.theme.controls);
-        let base = c.menu_ink.color(&p);
+        let base = c.menu_ink.color(&p).unwrap_or(p.fg);
         let tone = if !enabled { p.fg3 } else if i.danger { p.err } else { base };
         let right = i.disabled.clone().or(i.shortcut.clone());
         div()

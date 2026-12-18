@@ -461,7 +461,7 @@ impl Materie {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let list = master_detail(window, cx);
         let sub = cx.subscribe(&list, |_, _, ev: &MasterDetailEvent, _| {
-            let MasterDetailEvent::Selected(id) = ev;
+            let MasterDetailEvent::Selected(id) = ev else { return };
             eprintln!("scelta {id}");
         });
         Self { list, _sub: sub }

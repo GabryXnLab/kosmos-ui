@@ -23,6 +23,8 @@ pub enum ListCell {
     Data(Cell),
     /// Contenuto dell'app (icona + nome, barra di carico…), disegnato a ogni fotogramma.
     Element(ElementFn),
+    /// Cella dati con un tooltip suo al posto di quello predefinito (vedi [`ListCell::detail`]).
+    Described(Cell, SharedString),
 }
 
 impl std::fmt::Debug for ListCell {
@@ -30,6 +32,7 @@ impl std::fmt::Debug for ListCell {
         match self {
             Self::Data(c) => c.fmt(f),
             Self::Element(_) => f.write_str(std::any::type_name::<ElementFn>()),
+            Self::Described(c, _) => c.fmt(f),
         }
     }
 }
@@ -55,6 +58,24 @@ impl ListCell {
         Self::Data(Cell::Status(tone, label.into()))
     }
 
+    /// Tooltip della cella, separato dall'etichetta (per `status`: perché è in quello stato, da quando). Non vale per
+    /// `element`, che disegna e annuncia da sé.
+    pub fn detail(self, text: impl Into<SharedString>) -> Self {
+        match self {
+            Self::Data(c) | Self::Described(c, _) => Self::Described(c, text.into()),
+            e => e,
+        }
+    }
+
+    /// Testo del tooltip di una cella dati: quello dato con `detail`, altrimenti l'etichetta o il testo.
+    pub(crate) fn tip(&self) -> Option<SharedString> {
+        match self {
+            Self::Described(_, t) => Some(t.clone()),
+            Self::Data(Cell::Text(t)) | Self::Data(Cell::Status(_, t)) => Some(t.clone()),
+            _ => None,
+        }
+    }
+
     /// Cella vuota.
     pub fn empty() -> Self {
         Self::Data(Cell::Empty)
@@ -64,6 +85,11 @@ impl ListCell {
     pub fn element(f: impl Fn(&mut Window, &mut App) -> AnyElement + 'static) -> Self {
         Self::Element(Rc::new(f))
     }
+}
+
+/// Testo del tooltip di una cella, nessuno mentre su quella riga è aperto il menu del tasto destro (resterebbe sopra il menu).
+fn tip_text(cell: &ListCell, menu_open: bool) -> Option<SharedString> {
+    cell.tip().filter(|_| !menu_open)
 }
 
 /// Dati di una colonna per il piano, in px.
@@ -127,10 +153,11 @@ pub(super) struct ColsCtx {
 
 impl ColsCtx {
     /// `avail`: larghezza per le colonne, già tolti i margini della riga e lo slot delle azioni.
-    pub fn new(cols: &[Column], avail: Pixels, gap: Pixels) -> Self {
+    pub fn new(cols: &[Column], avail: Pixels, gap: Pixels, sp: &crate::Space) -> Self {
+        let cols: Vec<Column> = cols.iter().cloned().map(|c| c.resolved(sp)).collect();
         let specs: Vec<ColSpec> = cols.iter().map(ColSpec::from).collect();
         let widths = column_plan(f32::from(avail), f32::from(gap), &specs).into_iter().map(|w| w.map(px)).collect();
-        Self { cols: cols.to_vec(), widths }
+        Self { cols, widths }
     }
 
     /// Colonne visibili con la loro larghezza.
@@ -169,7 +196,7 @@ pub(super) fn header(ctx: &ColsCtx, actions_w: Pixels, cx: &App) -> Div {
 }
 
 /// Le celle di una riga, nelle colonne visibili. Rientro, chevron e icona stanno solo nella prima colonna.
-pub(super) fn row_cells(it: &ListItem, ctx: &ColsCtx, row: &TreeRow, on: bool, id: &str, window: &mut Window, cx: &mut App) -> Vec<AnyElement> {
+pub(super) fn row_cells(it: &ListItem, ctx: &ColsCtx, row: &TreeRow, (on, menu_open): (bool, bool), id: &str, window: &mut Window, cx: &mut App) -> Vec<AnyElement> {
     let k = *Kosmos::get(cx);
     let sp = k.theme.space;
     let decimal = Labels::get(cx).decimal;
@@ -178,7 +205,7 @@ pub(super) fn row_cells(it: &ListItem, ctx: &ColsCtx, row: &TreeRow, on: bool, i
     for (i, col, w) in widths {
         let fallback = (i == 0).then(|| ListCell::text(it.title.clone()));
         let cell = it.cells.get(i).cloned().or(fallback).unwrap_or_else(ListCell::empty);
-        let body = cell_body(&cell, &col, it.folder && i == 0, &k, decimal, (id, i), window, cx);
+        let body = cell_body(&cell, &col, it.folder && i == 0, menu_open, &k, decimal, (id, i), window, cx);
         let mut d = aligned(div().flex().items_center().flex_none().w(w).min_w_0().overflow_hidden(), col.align);
         if i == 0 {
             let lead = icon_lead(it, row.open, on, &k);
@@ -199,22 +226,30 @@ fn icon_lead(it: &ListItem, open: Option<bool>, on: bool, k: &Kosmos) -> Vec<Any
         v.push(icon(if o { IconName::ChevronDown } else { IconName::ChevronRight }).size(s.icon_xs).color(p.fg3).into_any_element());
     }
     let name = if it.folder { Some(if open == Some(true) { IconName::FolderOpen } else { IconName::Folder }) } else { it.icon };
-    v.extend(name.map(|n| icon(n).color(if on && !it.folder { p.accent } else { p.fg3 }).into_any_element()));
+    v.extend(name.map(|n| icon(n).color(it.folder_ink(&p, if on && !it.folder { p.accent } else { p.fg3 })).into_any_element()));
     v
 }
 
 #[allow(clippy::too_many_arguments)]
-fn cell_body(cell: &ListCell, col: &Column, bold: bool, k: &Kosmos, decimal: char, id: (&str, usize), window: &mut Window, cx: &mut App) -> AnyElement {
+fn cell_body(cell: &ListCell, col: &Column, bold: bool, menu_open: bool, k: &Kosmos, decimal: char, id: (&str, usize), window: &mut Window, cx: &mut App) -> AnyElement {
     let p = *k.palette();
     let mono = k.theme.fonts.mono;
     let base = || div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis();
     let id = ElementId::NamedChild(Arc::new(ElementId::Name(SharedString::from(id.0.to_owned()))), SharedString::from(format!("c{}", id.1)));
-    let tip = |d: gpui_kit::Stateful<Div>, text: SharedString| d.tooltip_show_delay(k.theme.motion.hover_open).tooltip(tooltip(text, None));
+    let tip_on = |d: gpui_kit::Stateful<Div>, text: SharedString| d.tooltip_show_delay(k.theme.motion.hover_open).tooltip(tooltip(text, None));
+    let text = cell.tip();
+    let shown = tip_text(cell, menu_open).is_some() || text.is_none();
+    let tip = |d: gpui_kit::Stateful<Div>, text: SharedString| if shown { tip_on(d, text) } else { d };
+    let cell = match cell {
+        ListCell::Described(c, _) => &ListCell::Data(c.clone()),
+        c => c,
+    };
     match cell {
         ListCell::Element(f) => f(window, cx),
+        ListCell::Described(..) => div().into_any_element(),
         ListCell::Data(Cell::Text(t)) => {
             let d = base().id(id).type_style(k.theme.type_scale.body, None).text_color(p.fg).when(bold, |d| d.font_weight(FontWeight::MEDIUM)).child(t.clone());
-            tip(d, t.clone()).into_any_element()
+            tip(d, text.unwrap_or_else(|| t.clone())).into_any_element()
         }
         ListCell::Data(Cell::Number { value: Some(v), unit }) if v.is_finite() => {
             let decimals = if let ColumnKind::Number { decimals } = col.kind { decimals } else { 3 };
@@ -222,43 +257,81 @@ fn cell_body(cell: &ListCell, col: &Column, bold: bool, k: &Kosmos, decimal: cha
             base().type_style(k.theme.type_scale.small, None).font_family(mono).text_color(p.fg2).child(t).into_any_element()
         }
         ListCell::Data(Cell::Number { .. }) => base().type_style(k.theme.type_scale.small, None).font_family(mono).text_color(p.fg3).child("—").into_any_element(),
-        ListCell::Data(Cell::Status(tone, label)) => tip(base().id(id).child(StatusDot::new(label.clone(), *tone)), label.clone()).into_any_element(),
+        ListCell::Data(Cell::Status(tone, label)) => tip(base().id(id).child(StatusDot::new(label.clone(), *tone)), text.unwrap_or_else(|| label.clone())).into_any_element(),
         ListCell::Data(Cell::Empty) => div().into_any_element(),
     }
 }
 
-/// Slot delle azioni di riga: occupa sempre il suo posto (le celle non si spostano), si vede al passaggio, sulla riga
-/// selezionata e sul fuoco; il clic non arriva alla riga. Il suo ingombro va all'intestazione con `width`.
-pub(super) fn actions_slot(content: AnyElement, shown: f32, width: Rc<std::cell::Cell<f32>>, gap: Pixels) -> Div {
+/// Larghezza riservata alle azioni di riga: la stessa per tutte le righe, dalla più larga vista nel fotogramma
+/// precedente (o fissata dall'app), letta dall'intestazione.
+#[derive(Clone, Default)]
+pub(super) struct ActionsWidth {
+    reserved: Rc<std::cell::Cell<f32>>,
+    seen: Rc<std::cell::Cell<f32>>,
+}
+
+impl ActionsWidth {
+    /// Inizio di un fotogramma: la riserva segue la riga più larga del precedente (anche se si restringe).
+    pub fn begin_frame(&self, fixed: Option<Pixels>) -> Pixels {
+        let seen = self.seen.replace(0.);
+        match fixed {
+            Some(w) => self.reserved.set(f32::from(w)),
+            None if seen > 0. => self.reserved.set(seen),
+            None => {}
+        }
+        px(self.reserved.get())
+    }
+}
+
+/// Slot delle azioni di riga: occupa sempre il suo posto, largo quanto la riserva comune (le celle e le azioni di righe
+/// diverse restano allineate), si vede al passaggio, sulla riga selezionata e sul fuoco; il clic non arriva alla riga.
+/// Il contenuto misura la sua larghezza naturale e la propone alla riserva (`fixed`: l'app l'ha fissata, non si misura).
+pub(super) fn actions_slot(content: AnyElement, shown: f32, width: ActionsWidth, fixed: bool, gap: Pixels) -> Div {
+    let reserved = px(width.reserved.get());
+    let measure = (!fixed).then(|| {
+        canvas(
+            move |b, window, _| {
+                let w = f32::from(b.size.width);
+                if w > width.seen.get() {
+                    width.seen.set(w);
+                }
+                if width.seen.get() > width.reserved.get() + 0.5 {
+                    width.reserved.set(width.seen.get());
+                    window.refresh();
+                }
+            },
+            |_, _, _, _| {},
+        )
+        .absolute()
+        .size_full()
+    });
     div()
-        .relative()
         .flex_none()
-        .flex()
-        .items_center()
-        .gap(gap)
-        .opacity(shown)
+        .when(reserved > Pixels::ZERO, |d| d.w(reserved))
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-        .child(
-            canvas(
-                move |b, window, _| {
-                    let w = f32::from(b.size.width);
-                    if (width.get() - w).abs() > 0.5 {
-                        width.set(w);
-                        window.refresh();
-                    }
-                },
-                |_, _, _, _| {},
-            )
-            .absolute()
-            .size_full(),
-        )
-        .child(content)
+        .child(div().relative().flex().items_center().gap(gap).opacity(shown).children(measure).child(content))
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{ColSpec, column_plan};
+    use super::{ColSpec, ListCell, column_plan};
+    use crate::Tone;
+
+    #[test]
+    fn the_tooltip_follows_the_cell_text_until_a_menu_is_open() {
+        assert_eq!(ListCell::text("Alfa").tip().as_deref(), Some("Alfa"));
+        assert_eq!(super::tip_text(&ListCell::text("Alfa"), true), None);
+        assert_eq!(super::tip_text(&ListCell::text("Alfa"), false).as_deref(), Some("Alfa"));
+    }
+
+    #[test]
+    fn the_status_tooltip_is_the_detail_when_given_else_the_label() {
+        assert_eq!(ListCell::status("Irraggiungibile", Tone::Err).tip().as_deref(), Some("Irraggiungibile"));
+        let c = ListCell::status("Irraggiungibile", Tone::Err).detail("Nessuna risposta da 12 min");
+        assert_eq!(c.tip().as_deref(), Some("Nessuna risposta da 12 min"));
+        assert_eq!(ListCell::text("Alfa").detail("Nota").detail("Altra").tip().as_deref(), Some("Altra"));
+    }
 
     fn c(width: f32, min: f32, grow: bool, priority: u8) -> ColSpec {
         ColSpec { width, min, grow, priority }

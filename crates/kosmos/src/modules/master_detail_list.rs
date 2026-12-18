@@ -130,7 +130,9 @@ impl MasterDetail {
         let (view, from) = (cx.entity_id(), ix);
         let custom = self.row.clone().map(|f| f(it, state, window, cx));
         let cols = cols.filter(|_| custom.is_none() && !it.group);
-        let cells = cols.map(|c| columns::row_cells(it, c, &row, on, &format!("{}-{}", self.id, it.id), window, cx));
+        let host = child_id(self.id, format!("menu-{}", it.id));
+        let menu_open = self.menu.is_some() && crate::panels::context_menu_is_open(&host, window, cx);
+        let cells = cols.map(|c| columns::row_cells(it, c, &row, (on, menu_open), &format!("{}-{}", self.id, it.id), window, cx));
         let actions = cols.and_then(|_| self.actions.clone()).map(|f| f(it, state, window, cx));
         let kbd = self.cursor == Some(ix);
         let eid = child_id(self.id, it.id.clone());
@@ -152,6 +154,9 @@ impl MasterDetail {
                     t.toggle(ix, None, cx);
                 } else {
                     t.pick(ix, m.control || m.platform, m.shift, cx);
+                    if !ev.is_keyboard() && ev.click_count() >= 2 {
+                        t.activate(ix, cx);
+                    }
                 }
             }));
             let t_ghost = this.clone();
@@ -185,7 +190,7 @@ impl MasterDetail {
                                 .px(sp.s3)
                                 .py(sp.s1_5)
                                 .children(cells.into_iter().flatten())
-                                .children(actions.map(|a| columns::actions_slot(a, shown, self.actions_w.clone(), sp.s1)))
+                                .children(actions.map(|a| columns::actions_slot(a, shown, self.actions_w.clone(), self.actions_fixed.is_some(), sp.s1)))
                         }
                         Some(c) => d.gap(sp.s2).children(chevron).child(div().flex_1().min_w_0().child(c)),
                         None if it.folder => d
@@ -193,7 +198,7 @@ impl MasterDetail {
                             .px(sp.s3)
                             .py(sp.s1_5)
                             .children(chevron)
-                            .child(icon(if row.open == Some(true) { IconName::FolderOpen } else { IconName::Folder }).color(p.fg3))
+                            .child(icon(if row.open == Some(true) { IconName::FolderOpen } else { IconName::Folder }).color(it.folder_ink(&p, p.fg3)))
                             .child(div().flex_1().min_w_0().truncate().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).child(it.title.clone()))
                             .child(div().type_style(k.theme.type_scale.small, None).tabular().text_color(p.fg3).child(row.count.to_string())),
                         None => d
@@ -247,7 +252,7 @@ impl MasterDetail {
             div().w_full().pl(indent).child(el).into_any_element()
         };
         let Some(menu) = self.menu.clone() else { return el };
-        let host = div().id(child_id(self.id, format!("menu-{}", it.id))).w_full().child(el);
+        let host = div().id(host).w_full().child(el);
         context_menu(host, move |pm, w, cx| {
             let t = this.read(cx);
             let Some(item) = t.items.get(ix).cloned() else { return pm };
@@ -328,9 +333,9 @@ impl MasterDetail {
     /// Elenco a colonne: il piano nasce dalla larghezza del contenitore (container query), intestazione e righe lo condividono.
     fn columns_body(&self, width: Pixels, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let sp = Kosmos::get(cx).theme.space;
-        let aw = self.actions_w.get();
+        let aw = f32::from(self.actions_w.begin_frame(self.actions_fixed.map(|e| e.pixels(&sp))));
         let slot = if aw > 0. { px(aw) + sp.s3 } else { Pixels::ZERO };
-        let ctx = ColsCtx::new(&self.columns, width - sp.s3 * 2. - slot, sp.s3);
+        let ctx = ColsCtx::new(&self.columns, width - sp.s3 * 2. - slot, sp.s3, &sp);
         div()
             .flex()
             .flex_col()

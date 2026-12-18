@@ -30,6 +30,16 @@ impl<E: InteractiveElement + ParentElement + Styled + IntoElement + 'static> Con
     }
 }
 
+/// Identificatore del menu contestuale di un elemento con id (lo stesso che `context_menu` ne ricava).
+pub(crate) fn host_id(element: &ElementId) -> ElementId {
+    ElementId::Name(format!("context-menu-{element:?}").into())
+}
+
+/// Il menu contestuale dell'elemento con id `element` è aperto (compresa l'uscita animata, no).
+pub(crate) fn is_open(element: &ElementId, window: &mut Window, cx: &mut App) -> bool {
+    window.use_keyed_state(host_id(element), cx, |_, _| Slot::default()).read(cx).open
+}
+
 fn close(slot: &Entity<Slot>, parent: EntityId, window: &mut Window, cx: &mut App) {
     let focus = slot.update(cx, |s, _| {
         s.open = false;

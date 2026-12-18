@@ -17,7 +17,7 @@ pub use chart::band::{Band, BandChart};
 pub use chart::bars::{BarChart, Bars};
 pub use chart::graph::{GraphEdge, GraphMap, GraphMapEvent, GraphNode};
 pub use chart::heat::CalendarHeatmap;
-pub use chart::net::{LegendItem, NetBadge, NetEdge, NetEvent, NetGraph, NetLegend, NetMode, NetNode, NetWheel};
+pub use chart::net::{LegendItem, LinkDiagram, LinkEnd, LinkLook, LinkRate, PipelineEnd, PipelineFlow, PipelineStage, NetBadge, NetEdge, NetEvent, NetGraph, NetLegend, NetMode, NetNode, NetWheel};
 pub use chart::radar::{Radar, RadarChart};
 pub use chart::rounds::{Donut, Gauge, RadialBar, Ring, Slice};
 pub use chart::{AreaChart, Chart, LineChart};

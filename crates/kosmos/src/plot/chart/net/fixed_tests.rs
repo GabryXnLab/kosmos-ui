@@ -64,9 +64,9 @@ fn flows_follow_the_edges_that_ask_for_them_even_across_a_rebuild() {
     let st = fixed(nodes, &edges);
     assert_eq!(st.flows.len(), 2);
     let links = &st.scene.topo.links;
-    let ends: Vec<(u32, u32)> = st.flows.iter().map(|(l, _)| (links[*l as usize].from, links[*l as usize].to)).collect();
+    let ends: Vec<(u32, u32)> = st.flows.iter().map(|f| (links[f.link as usize].from, links[f.link as usize].to)).collect();
     assert_eq!(ends, vec![(0, 1), (1, 2)]);
-    assert_eq!(st.flows[0].1, 1.);
+    assert_eq!(st.flows[0].pulses, 3);
     assert_eq!(NetEdge::new("a", "b").flow(f32::NAN).flow, None);
     assert_eq!(NetEdge::new("a", "b").flow(4.).flow, Some(1.));
 }

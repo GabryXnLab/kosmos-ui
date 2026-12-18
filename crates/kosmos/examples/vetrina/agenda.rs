@@ -56,6 +56,16 @@ fn chiave() -> Vec<TimelineDay> {
     ])]
 }
 
+fn lane_demo() -> Timeline {
+    let on = |d: DayLane| d.window(0.30, 0.42).window(0.70, 0.83).mark(0.30, true).mark(0.42, false).mark(0.70, true).mark(0.83, false);
+    Timeline::new(Vec::new()).id("agenda-corsie").now_line(ORA, "10:42").hour_lanes(vec![
+        on(DayLane::new("Lun 14").today(true)),
+        DayLane::new("Mar 15").window(0.25, 0.50).mark(0.25, true).mark(0.50, false),
+        DayLane::new("Mer 16"),
+        on(DayLane::new("Gio 17")),
+    ])
+}
+
 impl AgendaPage {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let steps = vec![
@@ -105,6 +115,7 @@ impl Render for AgendaPage {
                             .child(tour_anchor("agenda-vuoto", Card::new().child(SectionHeader::new("Stato vuoto")).child(div().pt_3().child(vuota)))),
                     ),
             )
+            .child(Card::new().child(SectionHeader::new("Corsie orarie")).child(div().pt_3().child(lane_demo())))
             .child(self.tour.clone())
     }
 }

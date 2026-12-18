@@ -19,7 +19,7 @@ import non_esiste  # noqa: E402  (tabella «non esiste → usa», A-10)
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SRC = api.SRC
 OUT = os.path.join(REPO, "docs", "catalogo")
-SUMMARY = 42  # caratteri del riassunto dei tipi nell'indice
+SUMMARY = 36  # caratteri del riassunto dei tipi nell'indice
 MAX_TOKENS = 6000
 KIND = {"action": "a", "macro": "S", "struct": "S", "enum": "E", "trait": "T", "fn": "f", "type": "ty", "const": "c", "static": "c"}
 MOD = re.compile(r"^(pub(?:\(crate\))?\s+)?mod\s+(\w+)\s*;")
@@ -241,10 +241,10 @@ def render():
     files = {}
     n_sym = sum(len(v) for v in fams.values())
     idx = ["# Indice del catalogo di Kosmos", "",
-           "Generato da `scripts/catalogo.py` dai sorgenti: non modificarlo a mano. Una riga per simbolo pubblico (%d): "
+           "Generato da `scripts/catalogo.py`: non modificarlo. Una riga per simbolo pubblico (%d): "
            "nome, tipo (S struct, E enum, T trait, ty type, f fn, c const, a azione gpui, re ri-esportato da gpui-kit) e, per i tipi, "
-           "l'inizio della doc. Firme, doc intera e metodi nel file della famiglia o con `scripts/api.sh <Simbolo>`; "
-           "icone in [icone.md](icone.md); nomi che non esistono (Trash2, Text::caption su gpui_kit…) in [non-esiste.md](non-esiste.md); guida d'uso e pattern in `docs/CATALOGO.md`." % n_sym, ""]
+           "l'inizio della doc. Firme e metodi nel file della famiglia o con `scripts/api.sh <Simbolo>`; "
+           "icone in [icone.md](icone.md); nomi che non esistono (Trash2, Text::caption su gpui_kit…) in [non-esiste.md](non-esiste.md); guida e pattern in `docs/CATALOGO.md`." % n_sym, ""]
     for fam in sorted(fams):
         items = sorted(fams[fam], key=lambda x: x[0].rsplit("::", 1)[1].lower())
         idx += ["## %s · [%s.md](%s.md)" % (fam, fam, fam), "", "```text"]

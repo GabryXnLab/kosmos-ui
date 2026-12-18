@@ -179,7 +179,7 @@ impl OverlayRoot {
                         .flex_col()
                         .when(!dot, |d| d.gap(sp.s1))
                         .child(div().type_style(k.theme.type_scale.body, None).font_weight(c.strong_weight).text_color(p.fg).child(it.toast.title.clone()))
-                        .children(it.toast.detail.clone().map(|d| div().type_style(k.theme.type_scale.small, None).text_color(c.note_ink.color(&p)).child(d)))
+                        .children(it.toast.detail.clone().map(|d| div().type_style(k.theme.type_scale.small, None).when_some(c.note_ink.color(&p), |d, c| d.text_color(c)).child(d)))
                         .children(action.map(|a| div().pt(sp.s1).flex().child(a))),
                 )
                 .child(if dot {

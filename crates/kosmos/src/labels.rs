@@ -157,6 +157,10 @@ labels! {
         show_more_one: "Mostra altro (1 giorno)", "Show more (1 day)";
         /// Contiene `{n}`.
         show_more: "Mostra altro ({n} giorni)", "Show more ({n} days)";
+        /// Legenda delle corsie orarie: tratto, pallino pieno, pallino vuoto.
+        lane_on: "Attivo", "Active";
+        lane_start: "Inizio", "Start";
+        lane_end: "Fine", "End";
     }
 }
 
@@ -223,7 +227,7 @@ labels! {
 }
 
 labels! {
-    /// `Pagination` e `Stepper`.
+    /// `Pagination`, `Stepper` e `Stages`.
     NavigationLabels {
         prev_page: "Pagina precedente", "Previous page";
         next_page: "Pagina successiva", "Next page";
@@ -231,6 +235,10 @@ labels! {
         page: "Pagina {n}", "Page {n}";
         /// Contiene `{n}` e `{label}`: etichetta accessibile di un passo.
         step: "Passo {n}: {label}", "Step {n}: {label}";
+        /// Etichetta della tappa in cui ci si trova (misurata).
+        stage_measured: "misurato", "measured";
+        /// Etichetta della tappa voluta.
+        stage_desired: "voluto", "desired";
     }
 }
 

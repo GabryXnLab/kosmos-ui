@@ -10,6 +10,7 @@ pub struct NavigazionePage {
     history: NavHistory<&'static str>,
     page: usize,
     step: usize,
+    stage: usize,
     vuota: Entity<DataView>,
 }
 
@@ -47,7 +48,7 @@ impl NavigazionePage {
             DataView::new("nv-vuota", vec![Column::text("Fonte")], SenzaRighe, window, cx)
                 .empty_action(|_, _| Button::new("nv-add", "Aggiungi una fonte").into_any_element())
         });
-        Self { history, page: 3, step: 1, vuota }
+        Self { history, page: 3, step: 1, stage: 2, vuota }
     }
 }
 
@@ -100,11 +101,24 @@ impl Render for NavigazionePage {
         let pages = Pagination::new("nv-pag", self.page, 12).on_change(move |p, _, cx| t5.update(cx, |t, cx| { t.page = p; cx.notify(); }));
         let steps = Stepper::new("nv-steps", ["Account", "Dati", "Conferma", "Fine"], self.step)
             .on_select(move |i, _, cx| t6.update(cx, |t, cx| { t.step = i; cx.notify(); }));
+        let t7 = this.clone();
+        let tappe = Stages::new("nv-stages", [
+            Stage::new("L0", "Base").chosen(self.stage == 0).summary("Accesso e rete").reached(Some(true))
+                .component(StageComponent::new("ssh", Tone::Ok, "installato")).component(StageComponent::new("agente", Tone::Ok, "installato")),
+            Stage::new("L1", "Misura").chosen(self.stage == 1).summary("Legge risorse e servizi").reached(Some(true)).current(true).desired(true)
+                .component(StageComponent::new("sensori", Tone::Ok, "installato")).component(StageComponent::new("log", Tone::Info, "assente")),
+            Stage::new("L2", "Controllo").chosen(self.stage == 2).summary("Esegue azioni sull'host").reached(Some(false))
+                .component(StageComponent::new("servizio", Tone::Unknown, "non letto")),
+            Stage::new("L3", "Rete").chosen(self.stage == 3).summary("Livello non misurato").note("Serve un agente più recente."),
+            Stage::new("L4", "Gestione").chosen(self.stage == 4).summary("Configura l'host da remoto").reached(Some(false)),
+        ]).on_select(move |i, _, cx| t7.update(cx, |t, cx| { t.stage = i; cx.notify(); }));
+        let tappe = div().w(px(420.)).max_w_full().child(tappe);
         div().flex().flex_col().gap_4()
             .child(group("Breadcrumb: accorciato in mezzo quando manca spazio", div().flex().flex_col().gap_3().children(widths)))
             .child(group("Indietro e avanti sulla cronologia (pagine finte)", bar))
             .child(group("Pagination: frecce, Home e Fine cambiano pagina; salti con «…»", pages))
             .child(group("Stepper: i passi fatti si riaprono, le frecce chiedono il vicino", steps))
+            .child(group("Stages: tappe su una guida verticale, componenti misurati con parola di stato", tappe))
             .child(group("DataView senza righe: solo lo stato vuoto con la sua azione", div().h(px(190.)).child(self.vuota.clone())))
             .child(group("PageHeader con indietro", PageHeader::new("Analisi 1").eyebrow("Materia").subtitle("Il dettaglio torna all'elenco")
                 .back("Materie", move |_, cx| t4.update(cx, |t, cx| { t.history.back(); cx.notify(); }))))

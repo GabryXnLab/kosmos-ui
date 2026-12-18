@@ -4,6 +4,7 @@
 pub mod camera;
 pub mod group;
 mod label_place;
+pub mod link_diagram;
 pub mod minimap;
 pub mod layout;
 pub mod legend;
@@ -14,7 +15,10 @@ mod obstacles;
 mod paint;
 mod paint_extra;
 mod paint_flow;
+pub mod pipeline;
+mod pipeline_geom;
 mod quad;
+pub mod rate;
 pub mod scene;
 mod seed;
 pub mod state;
@@ -23,6 +27,9 @@ pub mod view;
 
 pub use layout::{EdgeSpec, ForceLayout, GOLDEN_ANGLE, NodeSpec, Params};
 pub use model::{LegendItem, NetBadge, NetEdge, NetEvent, NetLegend, NetMode, NetNode, NetWheel};
+pub use link_diagram::{LinkDiagram, LinkEnd};
+pub use pipeline::{PipelineEnd, PipelineFlow, PipelineStage};
+pub use rate::{LinkLook, LinkRate};
 pub use seed::{group_center, id_hash};
 pub use view::NetGraph;
 
@@ -36,3 +43,5 @@ mod view_tests;
 mod mode_tests;
 #[cfg(test)]
 mod fixed_tests;
+#[cfg(test)]
+mod rest_tests;

@@ -67,6 +67,14 @@ impl Render for TipografiaPage {
             .child(Text::body("Tono fg").ink(Ink::Fg))
             .child(Text::body("Tono fg2").ink(Ink::Fg2))
             .child(Text::body("Tono fg3").ink(Ink::Fg3));
+        let ereditato = div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(div().role(TypeRole::Lead, cx).text_color(Kosmos::get(cx).palette().accent).child(Text::inherit("Eredita taglia e colore dal genitore")))
+            .child(div().role(TypeRole::Lead, cx).text_color(Kosmos::get(cx).palette().fg2).child(Text::inherit("Peso semibold sul genitore").weight(Weight::Semibold)))
+            .child(div().text_color(Kosmos::get(cx).palette().ok).child(Text::detail("Ruolo detail con Ink::Inherit: taglia propria, colore del genitore").ink(Ink::Inherit)))
+            .child(Text::inherit("Colore proprio con ink").ink(Ink::Fg3));
         let numeri = div()
             .flex()
             .flex_col()
@@ -98,6 +106,7 @@ impl Render for TipografiaPage {
             .gap_4()
             .child(Card::new().child(SectionHeader::new("Ruoli")).child(div().pt_3().child(ruoli)))
             .child(Card::new().child(SectionHeader::new("Toni")).child(div().pt_3().child(toni)))
+            .child(Card::new().child(SectionHeader::new("Testo ereditato")).child(div().pt_3().child(ereditato)))
             .child(Card::new().child(SectionHeader::new("Cifre tabulari")).child(div().pt_3().child(numeri)))
             .child(Card::new().child(SectionHeader::new("Paragrafi selezionabili")).child(div().pt_3().child(paragrafi)))
             .child(Card::new().child(SectionHeader::new("Titoli bilanciati")).child(div().pt_3().child(titoli)))

@@ -1,5 +1,6 @@
 //! Sparkline: andamento piccolo, senza assi. Di base area tenue piatta sotto la linea; `.area()` la fa a gradiente
-//! (.30 → 0) e `.end_dot()` evidenzia l'ultimo punto. Un NaN interrompe la linea. Con molti punti si riduce a
+//! (.30 → 0) e `.end_dot()` evidenzia l'ultimo punto. Un NaN interrompe la linea (`from_options`: `None` = NaN) e
+//! `.gaps()` ne fa una fascia tenue. Con molti punti si riduce a
 //! minimo e massimo per colonna di pixel (`chart::spark_geom`), quindi il costo dipende dalla larghezza.
 
 use std::sync::Arc;
@@ -7,6 +8,7 @@ use std::sync::Arc;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use super::chart::gaps::{GAP_ALPHA, gap_spans_of};
 use super::chart::spark_geom::{reduce, smooth};
 use crate::{Kosmos, Tone};
 
@@ -35,11 +37,23 @@ pub struct Sparkline {
     height: Pixels,
     gradient: bool,
     end_dot: bool,
+    gaps: bool,
 }
 
 impl Sparkline {
     pub fn new(values: Arc<[f64]>) -> Self {
-        Self { values, tone: Tone::Accent, series: None, height: px(36.), gradient: false, end_dot: false }
+        Self { values, tone: Tone::Accent, series: None, height: px(36.), gradient: false, end_dot: false, gaps: false }
+    }
+
+    /// `None` = misura mancante, non zero.
+    pub fn from_options(values: impl IntoIterator<Item = Option<f64>>) -> Self {
+        Self::new(values.into_iter().map(|v| v.unwrap_or(f64::NAN)).collect())
+    }
+
+    /// Fascia dove manca la misura.
+    pub fn gaps(mut self) -> Self {
+        self.gaps = true;
+        self
     }
 
     pub fn tone(mut self, t: Tone) -> Self {
@@ -76,7 +90,7 @@ impl RenderOnce for Sparkline {
         let p = *Kosmos::get(cx).palette();
         let color = self.series.map_or_else(|| self.tone.color(&p), |i| p.series(i));
         let soft = p.soft(color);
-        let (values, gradient, end_dot) = (self.values, self.gradient, self.end_dot);
+        let (values, gradient, end_dot, gaps) = (self.values, self.gradient, self.end_dot, self.gaps);
         canvas(
             |_, _, _| (),
             move |b, _, w, _| {
@@ -90,6 +104,13 @@ impl RenderOnce for Sparkline {
                     let fx = if n > 1 { i as f32 / (n - 1) as f32 } else { 0.5 };
                     (f32::from(b.origin.x + pad_x + iw * fx), f32::from(b.origin.y + pad_y + ih * (1. - level(v, ext))))
                 };
+                if gaps {
+                    let n1 = values.len().saturating_sub(1).max(1) as f32;
+                    for (a, z) in gap_spans_of(values.iter().enumerate().map(|(i, &v)| (i as f64, v))) {
+                        let (x0, x1) = (b.origin.x + pad_x + iw * (a as f32 / n1), b.origin.x + pad_x + iw * (z as f32 / n1));
+                        w.paint_quad(fill(Bounds::new(point(x0, b.origin.y), size((x1 - x0).max(px(1.)), b.size.height)), p.fg3.opacity(GAP_ALPHA)));
+                    }
+                }
                 // Riempimento fino al fondo del riquadro, sfumato in verticale fino al trasparente.
                 let base = f32::from(b.origin.y + b.size.height);
                 let fill_paint = if gradient {
@@ -151,7 +172,13 @@ impl RenderOnce for Sparkline {
 
 #[cfg(test)]
 mod tests {
-    use super::{finite_extent, level};
+    use super::{Sparkline, finite_extent, level};
+
+    #[test]
+    fn options_become_gaps_not_zeros() {
+        let s = Sparkline::from_options([Some(1.), None, Some(3.)]).gaps();
+        assert!(s.gaps && s.values[1].is_nan() && s.values[0] == 1.);
+    }
 
     #[test]
     fn extent_ignores_non_finite() {

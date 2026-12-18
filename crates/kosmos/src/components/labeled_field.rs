@@ -110,7 +110,7 @@ impl RenderOnce for LabeledField {
             .children(self.errors.into_iter().map(error_line))
             .children(self.warnings.into_iter().map(|w| line(Tone::Warn, p.fg2, w)))
             .children(note.map(|n| {
-                div().type_style(k.theme.type_scale.small, None).text_color(c.note_ink.color(&p)).child(n)
+                div().type_style(k.theme.type_scale.small, None).when_some(c.note_ink.color(&p), |d, c| d.text_color(c)).child(n)
             }))
     }
 }

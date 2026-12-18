@@ -15,8 +15,8 @@
 ## Famiglie
 
 - [component_colors](docs/catalogo/component_colors.md): 1 simboli
-- [components](docs/catalogo/components.md): 232 simboli
-- [data](docs/catalogo/data.md): 18 simboli
+- [components](docs/catalogo/components.md): 236 simboli
+- [data](docs/catalogo/data.md): 19 simboli
 - [dev_tokens](docs/catalogo/dev_tokens.md): 3 simboli
 - [fonts](docs/catalogo/fonts.md): 1 simboli
 - [guard](docs/catalogo/guard.md): 8 simboli
@@ -25,10 +25,10 @@
 - [instruments](docs/catalogo/instruments.md): 25 simboli
 - [labels](docs/catalogo/labels.md): 21 simboli
 - [math_edit](docs/catalogo/math_edit.md): 24 simboli
-- [modules](docs/catalogo/modules.md): 164 simboli
+- [modules](docs/catalogo/modules.md): 165 simboli
 - [overlays](docs/catalogo/overlays.md): 31 simboli
 - [panels](docs/catalogo/panels.md): 33 simboli
-- [plot](docs/catalogo/plot.md): 227 simboli
+- [plot](docs/catalogo/plot.md): 236 simboli
 - [presets](docs/catalogo/presets.md): 2 simboli
 - [system](docs/catalogo/system.md): 4 simboli
 - [theme](docs/catalogo/theme.md): 7 simboli

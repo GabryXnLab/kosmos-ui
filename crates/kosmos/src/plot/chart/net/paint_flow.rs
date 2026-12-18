@@ -43,8 +43,8 @@ pub fn flows(f: &Frame, w: &mut Window) {
     let (size, zoom, pos, topo) = (st.size, st.cam.zoom, st.positions(), &st.scene.topo);
     let dim = st.scene.plan.hovering || st.scene.plan.isolated;
     let color = if dim { f.p.fg3 } else { f.p.accent };
-    for &(li, k) in st.flows.iter().take(MAX_FLOWS) {
-        let l = topo.links[li as usize];
+    for fl in st.flows.iter().take(MAX_FLOWS) {
+        let l = topo.links[fl.link as usize];
         let (a, b) = (st.cam.to_screen(size, pos[l.from as usize]), st.cam.to_screen(size, pos[l.to as usize]));
         if a[0].max(b[0]) < 0. || a[1].max(b[1]) < 0. || a[0].min(b[0]) > size[0] || a[1].min(b[1]) > size[1] {
             continue;
@@ -57,9 +57,9 @@ pub fn flows(f: &Frame, w: &mut Window) {
             continue;
         }
         let (ux, uy) = (dx / len, dy / len);
-        let n = pulses(k);
+        let (n, lap) = (fl.pulses, fl.speed.map_or(f.phase, |v| v * f.secs));
         for j in 0..n {
-            let s = ra + span * pulse_at(f.phase, j, n);
+            let s = ra + span * pulse_at(lap, j, n);
             let c = at(f.origin, [a[0] + ux * s, a[1] + uy * s]);
             let r = PULSE_R;
             let bounds = Bounds::new(point(c.x - px(r), c.y - px(r)), gpui_kit::size(px(2. * r), px(2. * r)));
