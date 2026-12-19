@@ -564,21 +564,22 @@ chiusura di fase. Colonne: **K/100** righe aggiunte in Kosmos ogni 100 nelle app
 l'analisi); **catene** `div()/h_flex()/v_flex()` nei file Athena che usano Kosmos (tra parentesi: ogni 100 righe di vista); **catene Riftgate** le stesse in `desktop-native/src` (dal 2026-11-24);
 **prim.** usi di Col/Stack/Cluster/Grid; **vista con gpui_kit** file di vista con un `use gpui_kit` (Athena / Riftgate; per C3 di F3), `—` prima di A-00; **px** letterali di spaziatura in Kosmos; **senza focus / senza ruolo** siti
 `.on_click(` in file senza `tab_index` / senza `aria_label` o ruolo; **hover** `.hover(` istantanei; **token** stimati del
-catalogo (caratteri / 4).
+catalogo (caratteri / 4); **tipi senza uso** tipi pubblici che nessuna app usa, su tutti (A-07b, `scripts/tipi_senza_uso.py`).
 
-| data | periodo | K/100 | catene | catene Riftgate | prim. | vista con gpui_kit | px | senza focus / ruolo | hover | token | nota |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2026-11-23 | 2026-11-09 … 2026-11-23 | 120 (150) | 1308 (5,5) | — | 33 | — | 359 | 118 / 118 | 33 | 21089 | base v2 |
-| 2026-11-23 | 2026-11-09 … 2026-11-23 | 121 (152) | 1308 (5,5) | — | 33 | — | 359 | 118 / 118 | 33 | 21488 | chiusura F0 |
-| 2026-11-23 | 2026-11-09 … 2026-11-23 | 121 (152) | 1308 (5,5) | — | 33 | — | 658 | 118 / 118 | 33 | 21488 | P-02: px con le utility (base 704, pilota overlays+panels) |
-| 2026-11-24 | 2026-11-09 … 2026-11-24 | 140 (175) | 1308 (5,5) | 5627 | 33 | — | 289 | 32 / 32 | 5 | 25869 | REL-2 v2.0.0-alpha.2 |
-| 2026-11-24 | 2026-11-09 … 2026-11-24 | 142 (180) | 1308 (5,5) | 5627 | 33 | — | 285 | 32 / 32 | 5 | 5735 | alpha.3 |
-| 2026-11-25 | 2026-11-09 … 2026-11-25 | 140 (180) | 1299 (5,5) | 5657 | 33 | — | 0 | 0 / 0 | 0 | 5850 | chiusura F1 (alpha.4) |
-| 2026-11-25 | 2026-11-09 … 2026-11-25 | 139 (178) | 1307 (5,5) | 5657 | 33 | 148 / 171 | 0 | 0 / 0 | 0 | 5850 | A-00: base di Riftgate 5657 catene / 71.399 righe di vista = 7,9 ogni 100 |
-| 2026-11-25 | 2026-11-09 … 2026-11-25 | 141 (182) | 1307 (5,5) | 5674 | 33 | 148 / 172 | 0 | 0 / 0 | 0 | 5996 | REL-5 alpha.5 |
-| 2026-11-26 | 2026-11-09 … 2026-11-26 | 138 (179) | 1329 (5,5) | 5688 | 33 | 152 / 173 | 0 | 0 / 0 | 0 | 5996 | REL-6 alpha.6 (rilascio anticipato per A-14) |
-| 2026-12-13 | 2026-11-09 … 2026-12-13 | 102 (167) | 1003 (4,1) | 2845 | 129 | 149 / 172 | 0 | 0 / 0 | 0 | 5996 | chiusura f4-richieste (alpha.15) |
-| 2026-12-13 | 2026-11-09 … 2026-12-13 | 102 (167) | 1003 (4,1) | 2845 | 129 | 149 / 172 | 0 | 0 / 0 | 0 | 5996 | REL-6 |
+| data | periodo | K/100 | catene | catene Riftgate | prim. | vista con gpui_kit | px | senza focus / ruolo | hover | token | tipi senza uso | nota |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-23 | 2026-11-09 … 2026-11-23 | 120 (150) | 1308 (5,5) | — | 33 | — | 359 | 118 / 118 | 33 | 21089 | — | base v2 |
+| 2026-11-23 | 2026-11-09 … 2026-11-23 | 121 (152) | 1308 (5,5) | — | 33 | — | 359 | 118 / 118 | 33 | 21488 | — | chiusura F0 |
+| 2026-11-23 | 2026-11-09 … 2026-11-23 | 121 (152) | 1308 (5,5) | — | 33 | — | 658 | 118 / 118 | 33 | 21488 | — | P-02: px con le utility (base 704, pilota overlays+panels) |
+| 2026-11-24 | 2026-11-09 … 2026-11-24 | 140 (175) | 1308 (5,5) | 5627 | 33 | — | 289 | 32 / 32 | 5 | 25869 | — | REL-2 v2.0.0-alpha.2 |
+| 2026-11-24 | 2026-11-09 … 2026-11-24 | 142 (180) | 1308 (5,5) | 5627 | 33 | — | 285 | 32 / 32 | 5 | 5735 | — | alpha.3 |
+| 2026-11-25 | 2026-11-09 … 2026-11-25 | 140 (180) | 1299 (5,5) | 5657 | 33 | — | 0 | 0 / 0 | 0 | 5850 | — | chiusura F1 (alpha.4) |
+| 2026-11-25 | 2026-11-09 … 2026-11-25 | 139 (178) | 1307 (5,5) | 5657 | 33 | 148 / 171 | 0 | 0 / 0 | 0 | 5850 | — | A-00: base di Riftgate 5657 catene / 71.399 righe di vista = 7,9 ogni 100 |
+| 2026-11-25 | 2026-11-09 … 2026-11-25 | 141 (182) | 1307 (5,5) | 5674 | 33 | 148 / 172 | 0 | 0 / 0 | 0 | 5996 | — | REL-5 alpha.5 |
+| 2026-11-26 | 2026-11-09 … 2026-11-26 | 138 (179) | 1329 (5,5) | 5688 | 33 | 152 / 173 | 0 | 0 / 0 | 0 | 5996 | — | REL-6 alpha.6 (rilascio anticipato per A-14) |
+| 2026-12-13 | 2026-11-09 … 2026-12-13 | 102 (167) | 1003 (4,1) | 2845 | 129 | 149 / 172 | 0 | 0 / 0 | 0 | 5996 | — | chiusura f4-richieste (alpha.15) |
+| 2026-12-13 | 2026-11-09 … 2026-12-13 | 102 (167) | 1003 (4,1) | 2845 | 129 | 149 / 172 | 0 | 0 / 0 | 0 | 5996 | — | REL-6 |
+| 2026-12-19 | 2026-11-09 … 2026-12-19 | 96 (176) | 1003 (4,1) | 111 | 129 | 149 / 145 | 0 | 0 / 0 | 0 | 5851 | 153 / 437 | A-07b: base dei tipi senza uso |
 
 Base del 2026-11-23 contro l'analisi (`docs/analisi-2026-11-23/`); sorgenti: `riuso.md` §1, §5, `passive.md` §A, §B, `PIANO.md`.
 
@@ -609,6 +610,37 @@ Note:
    P-02 (overlays/ e panels/ sulla scala): **658** (352 + 306). Le righe prima di P-02 non sono confrontabili con quelle dopo.
 4. Le catene e le primitive si misurano sul checkout corrente di `~/repos/athena` (letto, mai scritto), non su un commit
    datato: una riga ripetuta più tardi riflette lo stato di allora.
+
+## Tipi senza uso (F3) (A-07b, 2026-12-19)
+
+Metodo di `docs/analisi-2026-11-24/riuso-token.md` §1.2, ora in `scripts/tipi_senza_uso.py` e nella colonna «tipi senza uso» di `kpi.py`: `pub struct/enum/trait` di primo livello nelle otto famiglie (plot senza `net`); «usato» se un'app lo importa con `use kosmos::…`, lo scrive con percorso `kosmos::…::Tipo` o, con un import a glob (`prelude::*`), lo nomina senza qualifica. App sul checkout corrente di `~/repos/athena` (`0ce9014f`) e `~/repos/Riftgate` (`cb7e24963`, tag `v2.0.0-alpha.18`), sola lettura; i test delle app contano. Il conteggio col glob è per nome: un tipo con nome comune (`Map`, `Flow`, `Spec`, `Stage`) può risultare usato per omonimia.
+
+| | Prima (§1.2, tag v1.10.2) | Oggi, base A-07b | Dopo A-07b |
+|---|---|---|---|
+| Tipi senza uso | 141 su 328 (43%) | **153 su 437 (35%)** | 153 su 437 (35%): nessun tipo tolto |
+
+Scende dal 43% perché le app hanno adottato la v2 (Riftgate `alpha.18`, Athena sul workspace); il numero assoluto sale perché Kosmos ha 109 tipi in più. I 12 moduli sotto sono ancora a zero: nessuno è stato tolto, perché tutti sono nel CATALOGO e in esempi o scheletri compilati (regola della voce: nel dubbio non si toglie). Tre dei 15 elencati nella voce hanno ora un uso.
+
+| Modulo | Esito |
+|---|---|
+| `MasterDetail` | uso: riftgate:`desktop-native/src/screens/hosts/mod.rs` (Host master-detail, A-09) |
+| `Tabs` | uso: riftgate:`desktop-native/src/screens/agents/mod.rs` |
+| `Split` | uso: athena:`apps/athena-desktop/src/screens/knowledge_tree/mod.rs`, riftgate:`desktop-native/src/screens/agents/agents_tab.rs` |
+| `DataView` | motivo: provato da un subagente nella worktree `a09h` di Riftgate (`trasferimenti_prova.rs`, A-09c) ma non integrato in `main`; scheletro `vista_dati` e pagina «Viste» della vetrina lo usano. Un'app lo adotta con la vista dati di A-09c giro 3 |
+| `SettingsForm` | motivo: 0 usi in athena-desktop; lo porta AD-13 (`athena:handoff/kosmos-2`, KS3-24 non chiusa). Scheletro `impostazioni`, test `settings_form_controlli`, vetrina |
+| `CardGrid` | motivo: scheletro `guscio`, test `card_grid`, vetrina (Moduli, Movimento); nessuna schermata delle app lo richiede ancora (le card in griglia usano `Grid`) |
+| `MetricRow` | motivo: scheletri `master_detail` e `guscio`, anteprima `oggi`; Athena Oggi (A-09c giro 3) è la schermata che lo adotta |
+| `Switcher`, `Sidebar`, `Center` | motivo: primitive di K-01 con test (`grid12`, `primitive_layout`, `prelude`) e pagina «Layout» della vetrina; le app usano `Row`/`Stack`/`Frame` per gli stessi casi. Costo di tenerle: una riga ciascuna nel CATALOGO |
+| `PanelPlacement` | motivo: è la modalità di `CanvasWorkspace` (G-09), esposta come logica pura nel CATALOGO; l'app la riceve da `panel_mode`, non la nomina |
+| `Coach` | motivo: posizione restituita da `place_coach`/`Tour`; è un risultato, un'app non lo costruisce |
+| `HoverCard`, `FloatingPanel`, `MenuTrigger` | motivo: pagine «Ancorati» e «Pannelli» della vetrina, test `ancorati`, `interact_p04c_b`; nessuna schermata delle app li usa. Candidati alla rimozione se restano a zero al rilascio di chiusura (A-17) |
+
+Tipi pubblici nati in F3 (nuovi dal tag `v2.0.0-alpha.4`, chiusura F1): 58, **35 usati** da Athena o Riftgate, 23 senza uso. Motivo dei 23:
+- compagni di un tipo usato, mai nominati dalle app: `DiffHunk` (di `DiffView`), `ColumnSize` (colonne di tabella), `ListStatus` (di `MasterDetail`), `LinkLook`, `Placer`, `Discs`, `Spec`, `Tiers` (interni di `NetGraph`/`LinkDiagram`), `Weight` (di `Text`);
+- famiglia `SettingsSchema` (`SettingsSchema`, `SettingSpec`, `SettingScope`, `SchemaSection`, `SchemaEvent`, `SchemaLabels`, `Risk`, `RiskLevel`, `ValueOrigin`, `HistoryEntry`) e controlli di `SettingsForm` (`NumberSpec`, `TaskState`): li adotta AD-13 di Athena, come `SettingsForm`;
+- `ChatPanel` e `Cover`: nel CATALOGO e in vetrina, nessuna schermata delle app li adotta ancora (`ChatPanel` è nato da una richiesta dell'app: verificarne l'adozione in A-16).
+
+Limiti: il numero dipende dalle app sul checkout corrente (non su un tag); i nomi comuni possono dare falsi «usato»; i test delle app contano come uso.
 
 ## OPT-2: debuginfo spento per le dipendenze (2026-11-24)
 
@@ -737,3 +769,54 @@ da `catene.py`: 44 siti con `canvas(` o `paint(`, non incrociati con le catene (
 Righe da `--per-file` (somma 22.623, non 24.746): le densità sono indicative. Esempi: impaginazione `app/activity.rs:56`
 (colonna), `:61` (riga), `screens/review/side.rs:49` (inserto); superficie `app/activity.rs:131`,
 `screens/audio/form.rs:120`; altro `graph/workspace/algebra.rs:249`.
+
+## AD-11c — catene di Athena (F3) (2026-12-19)
+
+Base: `catene.py --app athena` su alpha.18 (e128bbe9): 1.003 catene, 24.746 righe di vista, 4,1 ogni 100; traguardo 247.
+Prove fatte senza build, su copie di `git archive HEAD` in `/tmp` (poi cancellate): `catene.py --riscrivi` due volte.
+
+- **Codemod con passi esatti** (default, il solo che tiene 0 pixel): 1.003 → 973 (30 teste). Causa: Athena ha il rem a
+  14,5 px, quindi `gap_1`/`gap_2`/`gap_3` valgono 3,625/7,25/10,875 px contro i 4/8/12 di `Space`. Anche KS3-22 lo
+  aveva visto. Questo è il dato che decide tutto il resto.
+- **Codemod con `--approssima`** (passi al più vicino, spostamenti ≤ 0,4 px per passo, quindi NON 0 pixel): 1.003 → 651
+  (352 teste). Seconda passata: 0 (idempotente). Residuo non toccato 651: superficie 372, poi «dentro una fn che
+  restituisce `Div`» 181, «ramo di match/if o tipo annotato» 41, `h_full` 9, Spacer con figli 7, resto ~41 (misure non
+  letterali, `div()` vuoti, `top_N`/`pl_N`, stile in `when`).
+- Le 372 superficie: 332 di solo testo (`text_dim` 62, `text_note` 57, `text_dim`+`text_size` 41, `font_weight` 37,
+  `text_color` 32, il resto composti con `w(px)`/`min_w`/`flex_N`), 40 con sfondo/bordo/raggio. `riscrivi.py` salta
+  tutta la classe (riga 192): non esiste una regola per il testo, ma `Text::inherit(..).ink(..).weight(..)` e
+  `Text::caption(..).ink(Ink::Fg3)` sì (`text_note` = `Small` + `fg3`; `Caption` = `Small` + `fg2`).
+- Canvas/paint: 25 file con `canvas(`/`paint(`, 99 catene dentro quei file (le prime: area3d/mod.rs 13, study/canvas/
+  sim_area.rs 10, view.rs 9, dcl.rs 9, spike/quaderno.rs 8). Non sono tutte lecite: di layout attorno al canvas si
+  riscrivono; lecite stimo ~30 (hit-box e strati sopra il canvas, `div()` senza metodi, posizioni da misura). Da
+  contare a parte nella prima ondata che li incontra (`study`, `graph/workspace`).
+
+### Classe → destino → catene
+
+Due colonne: «atteso» = resa piena dei passi, «prudente» = resa ridotta (70% sul testo, 50% sulle firme). I numeri sotto
+«firme», «testo» e «a mano» sono stime, non misure; quelli del codemod (352, 30) sono misurati.
+
+| classe | catene | destino | tolte atteso | tolte prudente |
+|---|---|---|---|---|
+| riga, colonna, nudo, cornice, scorrimento, inserto, strato, spaziatore: testa nella tabella C2 | 352 | ondata `--approssima` (decisione D-1) | 352 | 352 |
+| lo stesso, con passi esatti soli | 30 | ondata esatta (0 pixel) | (30) | (30) |
+| impaginazione in `fn … -> Div` | 181 | ondata «firme»: `-> impl IntoElement`, poi codemod | 135 | 70 |
+| impaginazione in ramo di match/if o tipo annotato | 41 | `.into_any_element()` o firma, poi codemod | 20 | 10 |
+| impaginazione con `h_full`, Spacer con figli, `top_N`, misure non letterali | ~57 | a mano (`Frame`, `Spacer`); `h_full` è forma che manca (M-2) | 25 | 15 |
+| impaginazione lecita (strati sul canvas, `div()` vuoto, posizione da misura) | ~32 | catena lecita, contata a parte | 0 | 0 |
+| superficie di testo: `text_dim`, `text_color`→`Ink`, `font_weight`→`Weight` | ~126 | ondata testo: `Text::inherit(..).ink(..).weight(..)` (regola nuova del codemod, M-1) | 126 | 88 |
+| superficie di testo: `text_note` | 57 | `Text::caption(..).ink(Ink::Fg3)` | 57 | 40 |
+| superficie di testo con `text_size` | ~55 | forma che manca: taglia da `TypeScale` su `Text::inherit` (M-3) | 50 | 35 |
+| superficie di testo composta (`w(px)`, `min_w`, `flex_N`, `role`, `font_family`) | ~94 | a mano: `Spacer`/`Frame` + `Text` | 55 | 38 |
+| superficie con sfondo/bordo/raggio (puntini, barre, `on_click`) | 40 | a mano: `Dot`, `Card`, `Divider`, `Chip`… (`api.sh`) | 25 | 15 |
+| superficie lecita (misure da dati, `relative`) | ~15 | catena lecita | 0 | 0 |
+
+Somma: tolte 845 atteso (1.003 → ~158, 0,64 ogni 100: **sotto 247**), 663 prudente (→ ~340, 1,4 ogni 100: **non**
+raggiunto). Lecite contate a parte: ~47. Senza D-1 (solo passi esatti) il codemod toglie 30 invece di 352: si resta
+sopra 600, quindi il traguardo dipende dalla decisione D-1.
+
+Decisioni e forme: **D-1** (proprietario) passi non esatti: accettare gli spostamenti di spaziatura (differenze elencate
+una per una, non 0 pixel) oppure far coincidere `Space` con il rem di Athena (M-4). **M-1** regola testo in
+`riscrivi.py`, **M-2** `Frame::fill_h`, **M-3** taglia su `Text`, **M-4** `Space` in rem: in
+`handoff/f3-agenti/MANCA-ATHENA.md`. Le ondate KS4-01…KS4-24 sono in `athena:handoff/kosmos-2/voci.json` (una per
+cartella, KS3-24 riaperta prima).

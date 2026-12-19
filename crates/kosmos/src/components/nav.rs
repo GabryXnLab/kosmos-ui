@@ -5,9 +5,14 @@ use crate::TypeStyled;
 use super::interact::{Control, FocusGroup};
 use super::{IconSource, OnClick, icon, mix, tooltip};
 use crate::inspect::Role;
-use crate::{Elevation, Kosmos};
+use crate::{Elevation, Kosmos, Scroll, Spacing, TypeStyle};
 
-/// Voce della rail: attiva = `surface` con icona in accento; badge opzionale a destra.
+/// Voce della rail: attiva = `surface` con icona in accento; badge opzionale a destra. L'etichetta sta su una riga e
+/// si tronca con «…» (icona e badge restano dove sono); il tooltip con l'etichetta intera compare solo se troncata.
+/// Troncatura stimata, non misurata sul layout: la larghezza utile è quella di `Shape::rail_w` meno i padding della
+/// [`Rail`] (anche quello della sua zona che scorre), il rientro della voce, icona, distanza e badge; l'etichetta è
+/// misurata col text system (corpo `body`, peso MEDIUM). Fuori da una `Rail` della larghezza del tema la stima può
+/// sbagliare di poco: in dubbio (stima entro il margine) il tooltip c'è.
 #[derive(IntoElement)]
 pub struct NavItem {
     id: ElementId,
@@ -53,6 +58,18 @@ impl RenderOnce for NavItem {
         let (p, s) = (*k.palette(), k.theme.shape);
         let on = self.active;
         let compact = self.compact;
+        let truncated = !compact && {
+            let body = k.theme.type_scale.body;
+            let measure = |text: &SharedString, st: TypeStyle, weight: FontWeight, w: &mut Window| {
+                let mut f = font(k.theme.fonts.ui);
+                f.weight = weight;
+                let run = TextRun { len: text.len(), font: f, color: p.fg, background_color: None, underline: None, strikethrough: None };
+                w.text_system().shape_line(text.clone(), st.size, &[run], None).width
+            };
+            let badge_w = self.badge.as_ref().map_or(Pixels::ZERO, |b| sp.s3 + sp.s2 * 2. + measure(b, k.theme.type_scale.small, FontWeight::SEMIBOLD, window));
+            let avail = s.rail_width(false) - (sp.s3 * 2. + sp.s1 * 2.) - sp.s3 * 2. - s.icon - sp.s3 - badge_w;
+            measure(&self.label, body, FontWeight::MEDIUM, window) > avail
+        };
         let tip = match (&self.badge, compact) {
             (Some(b), true) => SharedString::from(format!("{} · {b}", self.label)),
             _ => self.label.clone(),
@@ -80,15 +97,16 @@ impl RenderOnce for NavItem {
                     .when(!s.card_shadow, |d| d.border_1().border_color(p.line))
             })
             .when(!on, |d| d.bg(mix(transparent_black(), p.hover, level)).text_color(off(mix(p.fg2, p.fg, level))))
-            .when(compact, |d| d.tooltip_show_delay(k.theme.motion.hover_open).tooltip(tooltip(tip, None)))
-            .child(icon(name).size(s.icon).color(off(if on { p.accent } else { p.fg3 })))
-            .when(!compact, |d| d.child(div().flex_1().child(label)))
+            .when(compact || truncated, |d| d.tooltip_show_delay(k.theme.motion.hover_open).tooltip(tooltip(tip, None)))
+            .child(div().flex_none().child(icon(name).size(s.icon).color(off(if on { p.accent } else { p.fg3 }))))
+            .when(!compact, |d| d.child(div().flex_1().min_w_0().truncate().child(label)))
             .when(compact && badge.is_some(), |d| {
                 d.child(div().absolute().top(sp.s1).right(sp.s1_5).size(sp.s2).rounded_full().bg(p.warn))
             })
             .when_some(badge.filter(|_| !compact), |d, b| {
                 d.child(
                     div()
+                        .flex_none()
                         .px(sp.s2)
                         .rounded(s.control_radius())
                         .bg(p.soft(p.accent))
@@ -107,11 +125,21 @@ impl RenderOnce for NavItem {
 pub struct Rail {
     children: Vec<AnyElement>,
     compact: bool,
+    footer: Option<AnyElement>,
 }
 
 impl Rail {
     pub fn new() -> Self {
-        Self { children: Vec::new(), compact: false }
+        Self { children: Vec::new(), compact: false, footer: None }
+    }
+
+    /// Piede fisso in fondo (un solo elemento: più cose, mettile in uno `Stack`; una seconda chiamata sostituisce la prima).
+    /// Con il piede i figli stanno in una zona che scorre in verticale e cresce fino al piede, così la colonna non
+    /// esce mai dall'altezza data; la zona ha un piccolo rientro (`Space::s1`) perché l'anello di fuoco delle voci non
+    /// sia ritagliato, e il piede lo ripete per restare in colonna con le voci. Il focus con le frecce attraversa zona e piede. Senza piede la `Rail` è invariata.
+    pub fn footer(mut self, f: impl IntoElement) -> Self {
+        self.footer = Some(f.into_any_element());
+        self
     }
 
     /// Modo a sole icone: larghezza `Shape::rail_w_compact`; le `NavItem` vanno costruite con `.compact(true)` e i figli
@@ -139,7 +167,17 @@ impl RenderOnce for Rail {
         let k = *Kosmos::get(cx);
         let sp = k.theme.space;
         let (p, s) = (*k.palette(), k.theme.shape);
-        FocusGroup::new("kosmos-rail").vertical().flex().flex_col().flex_none().gap((k.theme.shape.stroke + k.theme.controls.focus_ring_w) * 2.).w(s.rail_width(self.compact)).h_full().p(sp.s3).bg(p.bg).when(self.compact, |d| d.items_center()).children(self.children)
+        let gap = (k.theme.shape.stroke + k.theme.controls.focus_ring_w) * 2.;
+        let compact = self.compact;
+        let group = FocusGroup::new("kosmos-rail").vertical().flex().flex_col().flex_none().gap(gap).w(s.rail_width(compact)).h_full().p(sp.s3).bg(p.bg).when(compact, |d| d.items_center());
+        match self.footer {
+            None => group.children(self.children).into_any_element(),
+            Some(footer) => {
+                let list = div().flex().flex_col().w_full().gap(gap).when(compact, |d| d.items_center()).children(self.children);
+                let zone = Scroll::new("kosmos-rail-scroll").grow().no_min_h().pad_x(Spacing::S1).pad_y(Spacing::S1).child(list);
+                group.child(zone).child(div().flex_none().px(sp.s1).child(footer)).into_any_element()
+            }
+        }
     }
 }
 

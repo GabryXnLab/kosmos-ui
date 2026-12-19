@@ -1,0 +1,20 @@
+# Gruppi di nomi equivalenti fra librerie GPUI (fase 1 della ricognizione). Il primo è il canonico; il confronto spezza
+# i nomi in parole CamelCase e sostituisce ogni parola col canonico del suo gruppo. Aggiungere una riga quando un
+# confronto sbaglia un abbinamento, con il caso che l'ha mostrato.
+gruppi = [
+  ["command", "palette"],
+  ["sheet", "drawer"],
+  ["dialog", "modal"],
+  ["popover", "popup"],
+  ["select", "dropdown"],
+  ["toggle", "switch"],
+  ["list", "virtuallist"],
+  ["notification", "toast"],
+  ["tooltip", "hint"],
+  ["tab", "tabs", "tabbar"],
+  ["setting", "settings", "preferences"],
+  ["tree", "treeview"],
+  ["table", "datatable", "datagrid"],
+  ["slider", "range"],
+  ["progress", "progressbar"],
+]

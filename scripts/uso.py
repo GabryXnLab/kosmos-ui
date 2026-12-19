@@ -45,6 +45,7 @@ CD = re.compile(r"^\s*cd\s+\S+\s*(&&|;)\s*")
 API_KOSMOS = re.compile(r"(?<!agent/)scripts/api\.sh")
 BLOCCO = re.compile(r"error\[(E0599|E0425)\]")
 ATTESA = re.compile(r"^(sleep|until|while|attendi\S*)$")
+FILTRI = ("tail", "head", "cat", "echo", "grep", "wc")
 SOLO_ATTESA = ("Monitor", "TaskOutput")
 
 
@@ -57,7 +58,12 @@ def e_attesa(nome: str, inp: dict) -> bool:
         return False
     cmd = re.sub(CD, "", inp.get("command", ""))
     segs = [s for s in SPLIT.split(cmd) if s.strip()]
-    return bool(segs) and all(ATTESA.match(prima_parola(s)) or re.match(r"\s*(do|done|fi)\b", s) or "pgrep" in s for s in segs)
+    if not segs:
+        return False
+    # `attendi.sh …; tail -5 log`: il filtro dell'esito non toglie alla chiamata il suo essere un'attesa
+    con_attesa = any(prima_parola(s).startswith("attendi") for s in segs)
+    return all(ATTESA.match(prima_parola(s)) or re.match(r"\s*(do|done|fi)\b", s) or "pgrep" in s
+               or (con_attesa and prima_parola(s) in FILTRI) for s in segs)
 
 
 def prima_parola(seg: str) -> str:

@@ -1,0 +1,8415 @@
+{
+ "fonte": "gpui-kit-component",
+ "conteggi": {
+  "mancante": 32,
+  "in-base": 449,
+  "in-kosmos": 96,
+  "solo-kosmos": 317
+ },
+ "elementi": [
+  {
+   "nome": "BareInput",
+   "genere": "render",
+   "file": "crates/component/src/input/input.rs",
+   "riga": 1793,
+   "righe": 13,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "BaseShowcase",
+   "genere": "render",
+   "file": "crates/base/examples/showcase/mod.rs",
+   "riga": 130,
+   "righe": 555,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "ComponentPage",
+   "genere": "render",
+   "file": "crates/base/examples/showcase/mod.rs",
+   "riga": 688,
+   "righe": 24,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "DragPreview",
+   "genere": "render",
+   "file": "crates/base/examples/showcase/components/dock.rs",
+   "riga": 80,
+   "righe": 17,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "Example",
+   "genere": "render",
+   "file": "crates/base/examples/native/src/bin/scroll_bounce.rs",
+   "riga": 22,
+   "righe": 122,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "ExtendBeyondWindow",
+   "genere": "trait",
+   "file": "crates/component/src/beyond_window.rs",
+   "riga": 10,
+   "righe": 5,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "ExtendBeyondWindow",
+   "genere": "trait",
+   "file": "crates/base/src/beyond_window.rs",
+   "riga": 38,
+   "righe": 5,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "Harness",
+   "genere": "render",
+   "file": "crates/component/src/skeleton.rs",
+   "riga": 74,
+   "righe": 11,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "Harness",
+   "genere": "render",
+   "file": "crates/base/src/input/base/state.rs",
+   "riga": 15930,
+   "righe": 14,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "InheritedColor",
+   "genere": "render_once",
+   "file": "crates/component/src/input/input.rs",
+   "riga": 1782,
+   "righe": 8,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "InlayHintProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/lsp/inlay_hints.rs",
+   "riga": 31,
+   "righe": 14,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "InputA11yProbe",
+   "genere": "render",
+   "file": "crates/component/src/input/input.rs",
+   "riga": 1497,
+   "righe": 31,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "LayerScope",
+   "genere": "element",
+   "file": "crates/base/src/popup.rs",
+   "riga": 66,
+   "righe": 57,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "LineDecoration",
+   "genere": "builder",
+   "file": "crates/base/src/input/editor/line_decorations.rs",
+   "riga": 9,
+   "righe": 49,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "LineDecorationProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/line_decorations.rs",
+   "riga": 64,
+   "righe": 14,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "LiveRegion",
+   "genere": "element",
+   "file": "crates/component/src/live_region.rs",
+   "riga": 40,
+   "righe": 95,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "MessageScrollerState",
+   "genere": "builder",
+   "file": "crates/component/src/message_scroller.rs",
+   "riga": 23,
+   "righe": 363,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "MotionExample",
+   "genere": "render",
+   "file": "crates/base/examples/motion/mod.rs",
+   "riga": 75,
+   "righe": 583,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "PaddingClickHarness",
+   "genere": "render",
+   "file": "crates/component/src/input/input.rs",
+   "riga": 1842,
+   "righe": 39,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "PaintedLines",
+   "genere": "trait",
+   "file": "crates/base/src/text/caret.rs",
+   "riga": 12,
+   "righe": 9,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "PopoverSurface",
+   "genere": "element",
+   "file": "crates/component/src/input/popovers/hover_popover.rs",
+   "riga": 182,
+   "righe": 149,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "RadioGroupScope",
+   "genere": "element",
+   "file": "crates/base/src/radio_group.rs",
+   "riga": 107,
+   "righe": 61,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "Settled",
+   "genere": "element",
+   "file": "crates/component/src/message_scroller.rs",
+   "riga": 724,
+   "righe": 60,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "ShowcasePage",
+   "genere": "render",
+   "file": "crates/base/examples/showcase/components/nav_stack.rs",
+   "riga": 9,
+   "righe": 118,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "ShowcasePanel",
+   "genere": "render",
+   "file": "crates/base/examples/showcase/components/dock.rs",
+   "riga": 22,
+   "righe": 54,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "SpacerProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/spacers.rs",
+   "riga": 76,
+   "righe": 4,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "SpellChecker",
+   "genere": "trait",
+   "file": "crates/base/src/input/base/spelling.rs",
+   "riga": 17,
+   "righe": 11,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "TabBarDragPreview",
+   "genere": "render",
+   "file": "crates/component/src/tab/tab_bar.rs",
+   "riga": 984,
+   "righe": 27,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "TableRowCells",
+   "genere": "element",
+   "file": "crates/component/src/table/state.rs",
+   "riga": 192,
+   "righe": 105,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "TextSelectionContainment",
+   "genere": "element",
+   "file": "crates/base/src/text_selection.rs",
+   "riga": 3845,
+   "righe": 95,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "WindowControl",
+   "genere": "render_once",
+   "file": "crates/component/src/title_bar.rs",
+   "riga": 264,
+   "righe": 64,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "WindowStateHost",
+   "genere": "render",
+   "file": "crates/component/src/root.rs",
+   "riga": 36,
+   "righe": 52,
+   "classe": "copiabile",
+   "esito": "mancante",
+   "corrispondenza": null,
+   "domanda": []
+  },
+  {
+   "nome": "A11yDisabled",
+   "genere": "element",
+   "file": "crates/base/src/a11y_disabled.rs",
+   "riga": 13,
+   "righe": 137,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "A11yDisabled",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "A11yDisabledExt",
+   "genere": "trait",
+   "file": "crates/base/src/a11y_disabled.rs",
+   "riga": 28,
+   "righe": 16,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "A11yDisabledExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AccordionHeader",
+   "genere": "render_once",
+   "file": "crates/base/src/accordion.rs",
+   "riga": 138,
+   "righe": 67,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AccordionHeader",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AccordionPanel",
+   "genere": "render_once",
+   "file": "crates/base/src/accordion.rs",
+   "riga": 208,
+   "righe": 64,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AccordionPanel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AccordionTrigger",
+   "genere": "render_once",
+   "file": "crates/base/src/accordion.rs",
+   "riga": 278,
+   "righe": 84,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AccordionTrigger",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ActiveTheme",
+   "genere": "trait",
+   "file": "crates/component/src/theme/mod.rs",
+   "riga": 44,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ActiveTheme",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ActiveTheme",
+   "genere": "trait",
+   "file": "crates/base/src/theme.rs",
+   "riga": 49,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ActiveTheme",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Alert",
+   "genere": "render_once",
+   "file": "crates/component/src/alert.rs",
+   "riga": 62,
+   "righe": 212,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Alert",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AlertDialog",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/alert_dialog.rs",
+   "riga": 67,
+   "righe": 362,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AlertDialog",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AlertDialog",
+   "genere": "builder",
+   "file": "crates/base/src/alert_dialog.rs",
+   "riga": 253,
+   "righe": 96,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AlertDialog",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AlertDialogAction",
+   "genere": "render_once",
+   "file": "crates/base/src/alert_dialog.rs",
+   "riga": 192,
+   "righe": 59,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AlertDialogAction",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AlertDialogTrigger",
+   "genere": "render_once",
+   "file": "crates/base/src/alert_dialog.rs",
+   "riga": 67,
+   "righe": 35,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AlertDialogTrigger",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AnySettingField",
+   "genere": "trait",
+   "file": "crates/component/src/setting/fields/mod.rs",
+   "riga": 326,
+   "righe": 9,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AnySettingField",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AppMenu",
+   "genere": "render",
+   "file": "crates/component/src/menu/app_menu_bar.rs",
+   "riga": 148,
+   "righe": 169,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AppMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AppMenuBar",
+   "genere": "render",
+   "file": "crates/component/src/menu/app_menu_bar.rs",
+   "riga": 28,
+   "righe": 118,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AppMenuBar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Attachment",
+   "genere": "render_once",
+   "file": "crates/component/src/attachment.rs",
+   "riga": 215,
+   "righe": 310,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Attachment",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AttachmentActions",
+   "genere": "render_once",
+   "file": "crates/component/src/attachment.rs",
+   "riga": 1171,
+   "righe": 61,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AttachmentActions",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AttachmentContent",
+   "genere": "render_once",
+   "file": "crates/component/src/attachment.rs",
+   "riga": 898,
+   "righe": 149,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AttachmentContent",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AttachmentDescription",
+   "genere": "render_once",
+   "file": "crates/component/src/attachment.rs",
+   "riga": 1113,
+   "righe": 52,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AttachmentDescription",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AttachmentGroup",
+   "genere": "render_once",
+   "file": "crates/component/src/attachment.rs",
+   "riga": 1246,
+   "righe": 149,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AttachmentGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AttachmentMedia",
+   "genere": "render_once",
+   "file": "crates/component/src/attachment.rs",
+   "riga": 649,
+   "righe": 246,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AttachmentMedia",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AttachmentTitle",
+   "genere": "render_once",
+   "file": "crates/component/src/attachment.rs",
+   "riga": 1050,
+   "righe": 60,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AttachmentTitle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AudioInput",
+   "genere": "trait",
+   "file": "crates/component/src/speech/recognizer.rs",
+   "riga": 215,
+   "righe": 11,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AudioInput",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AutoClosingPair",
+   "genere": "builder",
+   "file": "crates/base/src/input/editor/language_config.rs",
+   "riga": 30,
+   "righe": 20,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AutoClosingPair",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AvatarFallback",
+   "genere": "render_once",
+   "file": "crates/base/src/avatar.rs",
+   "riga": 111,
+   "righe": 39,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AvatarFallback",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AvatarGroup",
+   "genere": "render_once",
+   "file": "crates/component/src/avatar/avatar_group.rs",
+   "riga": 11,
+   "righe": 103,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AvatarGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AvatarImage",
+   "genere": "render_once",
+   "file": "crates/base/src/avatar.rs",
+   "riga": 69,
+   "righe": 39,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AvatarImage",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AvatarSized",
+   "genere": "trait",
+   "file": "crates/component/src/avatar/mod.rs",
+   "riga": 22,
+   "righe": 13,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AvatarSized",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AxisExt",
+   "genere": "trait",
+   "file": "crates/base/src/geometry.rs",
+   "riga": 88,
+   "righe": 4,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AxisExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AxisText",
+   "genere": "builder",
+   "file": "crates/base/src/plot/axis.rs",
+   "riga": 53,
+   "righe": 29,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "AxisText",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Badge",
+   "genere": "render_once",
+   "file": "crates/component/src/badge.rs",
+   "riga": 32,
+   "righe": 135,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Badge",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Bar",
+   "genere": "builder",
+   "file": "crates/base/src/plot/shape/bar.rs",
+   "riga": 50,
+   "righe": 190,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Bar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "BreadcrumbItem",
+   "genere": "render_once",
+   "file": "crates/component/src/breadcrumb.rs",
+   "riga": 22,
+   "righe": 98,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "BreadcrumbItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "BreadcrumbSeparator",
+   "genere": "render_once",
+   "file": "crates/component/src/breadcrumb.rs",
+   "riga": 162,
+   "righe": 14,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "BreadcrumbSeparator",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Bubble",
+   "genere": "render_once",
+   "file": "crates/component/src/bubble.rs",
+   "riga": 46,
+   "righe": 104,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Bubble",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "BubbleContent",
+   "genere": "render_once",
+   "file": "crates/component/src/bubble.rs",
+   "riga": 156,
+   "righe": 105,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "BubbleContent",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "BubbleGroup",
+   "genere": "render_once",
+   "file": "crates/component/src/bubble.rs",
+   "riga": 264,
+   "righe": 42,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "BubbleGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "BubbleReactions",
+   "genere": "render_once",
+   "file": "crates/component/src/bubble.rs",
+   "riga": 317,
+   "righe": 112,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "BubbleReactions",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ButtonCustomVariant",
+   "genere": "builder",
+   "file": "crates/component/src/button/button.rs",
+   "riga": 42,
+   "righe": 116,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ButtonCustomVariant",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ButtonGroup",
+   "genere": "render_once",
+   "file": "crates/component/src/button/button_group.rs",
+   "riga": 16,
+   "righe": 253,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ButtonGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ButtonIconVariant",
+   "genere": "render_once",
+   "file": "crates/component/src/button/button_icon.rs",
+   "riga": 82,
+   "righe": 33,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ButtonIconVariant",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ButtonStyles",
+   "genere": "builder",
+   "file": "crates/base/src/button.rs",
+   "riga": 189,
+   "righe": 20,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ButtonStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ButtonVariants",
+   "genere": "trait",
+   "file": "crates/component/src/button/button.rs",
+   "riga": 51,
+   "righe": 53,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ButtonVariants",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CalendarItem",
+   "genere": "render_once",
+   "file": "crates/base/src/calendar.rs",
+   "riga": 617,
+   "righe": 61,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CalendarItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CalendarItemState",
+   "genere": "builder",
+   "file": "crates/base/src/calendar.rs",
+   "riga": 540,
+   "righe": 74,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CalendarItemState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CalendarState",
+   "genere": "render",
+   "file": "crates/base/src/calendar.rs",
+   "riga": 172,
+   "righe": 348,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CalendarState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CandlestickChart",
+   "genere": "builder",
+   "file": "crates/component/src/chart/candlestick_chart.rs",
+   "riga": 25,
+   "righe": 286,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CandlestickChart",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Caret",
+   "genere": "render_once",
+   "file": "crates/component/src/select.rs",
+   "riga": 43,
+   "righe": 29,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Caret",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CaretAnchoredPopup",
+   "genere": "element",
+   "file": "crates/component/src/input/popovers/caret_anchored.rs",
+   "riga": 60,
+   "righe": 91,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CaretAnchoredPopup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Carousel",
+   "genere": "render_once",
+   "file": "crates/component/src/carousel/carousel.rs",
+   "riga": 28,
+   "righe": 180,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Carousel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CarouselContent",
+   "genere": "render_once",
+   "file": "crates/component/src/carousel/carousel.rs",
+   "riga": 271,
+   "righe": 256,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CarouselContent",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CarouselItem",
+   "genere": "render_once",
+   "file": "crates/component/src/carousel/carousel.rs",
+   "riga": 530,
+   "righe": 70,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CarouselItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CarouselLoopItem",
+   "genere": "element",
+   "file": "crates/component/src/carousel/carousel.rs",
+   "riga": 314,
+   "righe": 57,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CarouselLoopItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CarouselNext",
+   "genere": "render_once",
+   "file": "crates/component/src/carousel/carousel.rs",
+   "riga": 665,
+   "righe": 59,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CarouselNext",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CarouselPagination",
+   "genere": "render_once",
+   "file": "crates/component/src/carousel/carousel.rs",
+   "riga": 803,
+   "righe": 52,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CarouselPagination",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CarouselPaginationItem",
+   "genere": "render_once",
+   "file": "crates/component/src/carousel/carousel.rs",
+   "riga": 858,
+   "righe": 83,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CarouselPaginationItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CarouselPrevious",
+   "genere": "render_once",
+   "file": "crates/component/src/carousel/carousel.rs",
+   "riga": 603,
+   "righe": 59,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CarouselPrevious",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CarouselScrollMask",
+   "genere": "element",
+   "file": "crates/component/src/carousel/scroll_mask.rs",
+   "riga": 25,
+   "righe": 226,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CarouselScrollMask",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CarouselState",
+   "genere": "builder",
+   "file": "crates/component/src/carousel/state.rs",
+   "riga": 65,
+   "righe": 1208,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CarouselState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CheckboxIndicator",
+   "genere": "render_once",
+   "file": "crates/base/src/checkbox.rs",
+   "riga": 233,
+   "righe": 116,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CheckboxIndicator",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CheckboxIndicatorStyles",
+   "genere": "builder",
+   "file": "crates/base/src/checkbox.rs",
+   "riga": 244,
+   "righe": 25,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CheckboxIndicatorStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CheckboxStyles",
+   "genere": "builder",
+   "file": "crates/base/src/checkbox.rs",
+   "riga": 199,
+   "righe": 28,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CheckboxStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ChildElement",
+   "genere": "trait",
+   "file": "crates/component/src/element_ext.rs",
+   "riga": 14,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ChildElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Clipboard",
+   "genere": "render_once",
+   "file": "crates/component/src/clipboard.rs",
+   "riga": 16,
+   "righe": 153,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Clipboard",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CodeActionMenu",
+   "genere": "render",
+   "file": "crates/component/src/input/popovers/code_action_menu.rs",
+   "riga": 142,
+   "righe": 196,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CodeActionMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CodeActionProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/lsp/code_actions.rs",
+   "riga": 8,
+   "righe": 27,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CodeActionProvider",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CodeBlock",
+   "genere": "builder",
+   "file": "crates/base/src/text/node.rs",
+   "riga": 2658,
+   "righe": 363,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CodeBlock",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CodeText",
+   "genere": "element",
+   "file": "crates/component/src/diff/selection.rs",
+   "riga": 327,
+   "righe": 132,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CodeText",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ColorPicker",
+   "genere": "render_once",
+   "file": "crates/component/src/color_picker.rs",
+   "riga": 55,
+   "righe": 490,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ColorPicker",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ColorPicker",
+   "genere": "render_once",
+   "file": "crates/base/src/color_picker.rs",
+   "riga": 459,
+   "righe": 143,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ColorPicker",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ColorPickerButton",
+   "genere": "render_once",
+   "file": "crates/component/src/color_picker.rs",
+   "riga": 846,
+   "righe": 126,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ColorPickerButton",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ColorPickerState",
+   "genere": "render",
+   "file": "crates/base/src/color_picker.rs",
+   "riga": 177,
+   "righe": 273,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ColorPickerState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ColorSelect",
+   "genere": "render_once",
+   "file": "crates/component/src/color_picker.rs",
+   "riga": 553,
+   "righe": 58,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ColorSelect",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ColorSwatch",
+   "genere": "render_once",
+   "file": "crates/base/src/color_picker.rs",
+   "riga": 612,
+   "righe": 177,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ColorSwatch",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Colorize",
+   "genere": "trait",
+   "file": "crates/component/src/theme/color.rs",
+   "riga": 20,
+   "righe": 42,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Colorize",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ComboboxState",
+   "genere": "render",
+   "file": "crates/component/src/combobox.rs",
+   "riga": 115,
+   "righe": 635,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ComboboxState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CommandGroup",
+   "genere": "builder",
+   "file": "crates/component/src/command/item.rs",
+   "riga": 203,
+   "righe": 56,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CommandGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CommandItem",
+   "genere": "builder",
+   "file": "crates/component/src/command/item.rs",
+   "riga": 9,
+   "righe": 160,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CommandItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CommandState",
+   "genere": "render",
+   "file": "crates/component/src/command/state.rs",
+   "riga": 159,
+   "righe": 1255,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CommandState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CompletionMenu",
+   "genere": "render",
+   "file": "crates/component/src/input/popovers/completion_menu.rs",
+   "riga": 226,
+   "righe": 287,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CompletionMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CompletionMenuItem",
+   "genere": "render_once",
+   "file": "crates/component/src/input/popovers/completion_menu.rs",
+   "riga": 84,
+   "righe": 95,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CompletionMenuItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CompletionProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/lsp/completions.rs",
+   "riga": 146,
+   "righe": 64,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CompletionProvider",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ContextMenu",
+   "genere": "element",
+   "file": "crates/component/src/menu/context_menu.rs",
+   "riga": 103,
+   "righe": 410,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ContextMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ContextMenuExt",
+   "genere": "trait",
+   "file": "crates/component/src/menu/context_menu.rs",
+   "riga": 60,
+   "righe": 39,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ContextMenuExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CrossLine",
+   "genere": "render_once",
+   "file": "crates/component/src/plot/tooltip.rs",
+   "riga": 40,
+   "righe": 150,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CrossLine",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "CustomBlockElement",
+   "genere": "element",
+   "file": "crates/base/src/text/node.rs",
+   "riga": 300,
+   "righe": 121,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "CustomBlockElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DatePickerState",
+   "genere": "render",
+   "file": "crates/component/src/time/date_picker.rs",
+   "riga": 155,
+   "righe": 476,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DatePickerState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DeferredMenu",
+   "genere": "element",
+   "file": "crates/component/src/menu/context_menu.rs",
+   "riga": 238,
+   "righe": 117,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DeferredMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DefinitionProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/lsp/definitions.rs",
+   "riga": 13,
+   "righe": 12,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DefinitionProvider",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DescriptionList",
+   "genere": "render_once",
+   "file": "crates/component/src/description_list.rs",
+   "riga": 11,
+   "righe": 363,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DescriptionList",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DescriptionText",
+   "genere": "render_once",
+   "file": "crates/component/src/description_list.rs",
+   "riga": 68,
+   "righe": 9,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DescriptionText",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Diagnostic",
+   "genere": "builder",
+   "file": "crates/base/src/input/editor/diagnostics.rs",
+   "riga": 18,
+   "righe": 103,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Diagnostic",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DiagnosticPopover",
+   "genere": "render",
+   "file": "crates/component/src/input/popovers/diagnostic_popover.rs",
+   "riga": 15,
+   "righe": 48,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DiagnosticPopover",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogButton",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/dialog.rs",
+   "riga": 187,
+   "righe": 15,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogButton",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogButtonProps",
+   "genere": "builder",
+   "file": "crates/component/src/dialog/dialog.rs",
+   "riga": 49,
+   "righe": 134,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogButtonProps",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogClose",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/footer.rs",
+   "riga": 75,
+   "righe": 31,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogClose",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogClose",
+   "genere": "render_once",
+   "file": "crates/base/src/dialog.rs",
+   "riga": 346,
+   "righe": 84,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogClose",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogContent",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/content.rs",
+   "riga": 9,
+   "righe": 36,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogContent",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogDescription",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/description.rs",
+   "riga": 18,
+   "righe": 37,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogDescription",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogDescription",
+   "genere": "render_once",
+   "file": "crates/base/src/dialog.rs",
+   "riga": 304,
+   "righe": 39,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogDescription",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogFooter",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/footer.rs",
+   "riga": 25,
+   "righe": 39,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogFooter",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogFooterButton",
+   "genere": "trait",
+   "file": "crates/component/src/dialog/footer.rs",
+   "riga": 65,
+   "righe": 9,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogFooterButton",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogHeader",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/header.rs",
+   "riga": 17,
+   "righe": 34,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogHeader",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogHost",
+   "genere": "render",
+   "file": "crates/component/src/dialog/dialog.rs",
+   "riga": 1025,
+   "righe": 21,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogHost",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogTitle",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/title.rs",
+   "riga": 11,
+   "righe": 38,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogTitle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogTitle",
+   "genere": "render_once",
+   "file": "crates/base/src/dialog.rs",
+   "riga": 262,
+   "righe": 39,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogTitle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogTrigger",
+   "genere": "render_once",
+   "file": "crates/base/src/dialog.rs",
+   "riga": 155,
+   "righe": 38,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DialogTrigger",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Diff",
+   "genere": "render_once",
+   "file": "crates/component/src/diff/mod.rs",
+   "riga": 229,
+   "righe": 373,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Diff",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DiffDecoration",
+   "genere": "builder",
+   "file": "crates/component/src/diff/decoration.rs",
+   "riga": 15,
+   "righe": 40,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DiffDecoration",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DiffFile",
+   "genere": "builder",
+   "file": "crates/component/src/diff/document.rs",
+   "riga": 428,
+   "righe": 244,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DiffFile",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DiffGutterMarker",
+   "genere": "builder",
+   "file": "crates/component/src/diff/decoration.rs",
+   "riga": 126,
+   "righe": 30,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DiffGutterMarker",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DiffLineRange",
+   "genere": "builder",
+   "file": "crates/component/src/diff/document.rs",
+   "riga": 99,
+   "righe": 53,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DiffLineRange",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DiffParseOptions",
+   "genere": "builder",
+   "file": "crates/component/src/diff/parser.rs",
+   "riga": 40,
+   "righe": 21,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DiffParseOptions",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DiffSpanHighlight",
+   "genere": "builder",
+   "file": "crates/component/src/diff/decoration.rs",
+   "riga": 64,
+   "righe": 55,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DiffSpanHighlight",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DiffState",
+   "genere": "builder",
+   "file": "crates/component/src/diff/state.rs",
+   "riga": 219,
+   "righe": 1516,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DiffState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Disableable",
+   "genere": "trait",
+   "file": "crates/base/src/component_traits.rs",
+   "riga": 39,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Disableable",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Discrete",
+   "genere": "builder",
+   "file": "crates/base/src/motion/keyframes.rs",
+   "riga": 111,
+   "righe": 34,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Discrete",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DivInspector",
+   "genere": "render",
+   "file": "crates/component/src/inspector.rs",
+   "riga": 73,
+   "righe": 407,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DivInspector",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DockArea",
+   "genere": "render",
+   "file": "crates/base/src/dock/dock_area.rs",
+   "riga": 99,
+   "righe": 2323,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DockArea",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DockAreaRenderer",
+   "genere": "trait",
+   "file": "crates/base/src/dock/dock_area.rs",
+   "riga": 2281,
+   "righe": 108,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DockAreaRenderer",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DockLayout",
+   "genere": "builder",
+   "file": "crates/base/src/dock/layout/builder.rs",
+   "riga": 24,
+   "righe": 165,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DockLayout",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DockResizeTracker",
+   "genere": "element",
+   "file": "crates/component/src/dock/dock.rs",
+   "riga": 173,
+   "righe": 86,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DockResizeTracker",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DockSizing",
+   "genere": "builder",
+   "file": "crates/base/src/dock/dock_placement.rs",
+   "riga": 20,
+   "righe": 101,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DockSizing",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DocumentColorProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/lsp/document_colors.rs",
+   "riga": 13,
+   "righe": 13,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DocumentColorProvider",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DocumentRangeSemanticTokensProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/lsp/semantic_tokens.rs",
+   "riga": 36,
+   "righe": 20,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DocumentRangeSemanticTokensProvider",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DragColumn",
+   "genere": "render",
+   "file": "crates/component/src/table/column.rs",
+   "riga": 280,
+   "righe": 36,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DragColumn",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DragPanel",
+   "genere": "render",
+   "file": "crates/base/src/dock/drag.rs",
+   "riga": 34,
+   "righe": 72,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DragPanel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DragPanel",
+   "genere": "render",
+   "file": "crates/base/src/resizable/panel.rs",
+   "riga": 19,
+   "righe": 6,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DragPanel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DragPanelPreview",
+   "genere": "render",
+   "file": "crates/component/src/dock/tab_panel.rs",
+   "riga": 74,
+   "righe": 23,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DragPanelPreview",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DragSlider",
+   "genere": "render",
+   "file": "crates/base/src/slider.rs",
+   "riga": 695,
+   "righe": 7,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DragSlider",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DragThumb",
+   "genere": "render",
+   "file": "crates/base/src/slider.rs",
+   "riga": 686,
+   "righe": 7,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DragThumb",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DropdownButton",
+   "genere": "render_once",
+   "file": "crates/component/src/button/dropdown_button.rs",
+   "riga": 27,
+   "righe": 218,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DropdownButton",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DropdownMenu",
+   "genere": "trait",
+   "file": "crates/component/src/menu/dropdown_menu.rs",
+   "riga": 12,
+   "righe": 20,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DropdownMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DropdownMenuPopover",
+   "genere": "render_once",
+   "file": "crates/component/src/menu/dropdown_menu.rs",
+   "riga": 36,
+   "righe": 139,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "DropdownMenuPopover",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EditMenu",
+   "genere": "render_once",
+   "file": "crates/component/src/touch_selection/edit_menu.rs",
+   "riga": 49,
+   "righe": 111,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EditMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Editor",
+   "genere": "render_once",
+   "file": "crates/component/src/input/editor.rs",
+   "riga": 18,
+   "righe": 172,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Editor",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EditorLineNumberRenderer",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/mod.rs",
+   "riga": 14,
+   "righe": 30,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EditorLineNumberRenderer",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EditorScrollbar",
+   "genere": "element",
+   "file": "crates/base/src/input/base/element.rs",
+   "riga": 461,
+   "righe": 123,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EditorScrollbar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EditorSink",
+   "genere": "trait",
+   "file": "crates/base/src/text/editor_seam.rs",
+   "riga": 17,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EditorSink",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EffectTransition",
+   "genere": "builder",
+   "file": "crates/base/src/animation.rs",
+   "riga": 169,
+   "righe": 96,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EffectTransition",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ElementExt",
+   "genere": "trait",
+   "file": "crates/base/src/element_ext.rs",
+   "riga": 8,
+   "righe": 64,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ElementExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Empty",
+   "genere": "render_once",
+   "file": "crates/component/src/empty.rs",
+   "riga": 14,
+   "righe": 70,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Empty",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EmptyContent",
+   "genere": "render_once",
+   "file": "crates/component/src/empty.rs",
+   "riga": 328,
+   "righe": 46,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EmptyContent",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EmptyDescription",
+   "genere": "render_once",
+   "file": "crates/component/src/empty.rs",
+   "riga": 279,
+   "righe": 46,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EmptyDescription",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EmptyHeader",
+   "genere": "render_once",
+   "file": "crates/component/src/empty.rs",
+   "riga": 89,
+   "righe": 65,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EmptyHeader",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EmptyMedia",
+   "genere": "render_once",
+   "file": "crates/component/src/empty.rs",
+   "riga": 167,
+   "righe": 61,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EmptyMedia",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EmptyTitle",
+   "genere": "render_once",
+   "file": "crates/component/src/empty.rs",
+   "riga": 231,
+   "righe": 45,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EmptyTitle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "EntranceSurface",
+   "genere": "element",
+   "file": "crates/component/src/dialog/entrance.rs",
+   "riga": 31,
+   "righe": 68,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "EntranceSurface",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "FallbackMenuOverlay",
+   "genere": "render",
+   "file": "crates/component/src/native_menu/fallback.rs",
+   "riga": 18,
+   "righe": 117,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "FallbackMenuOverlay",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "FieldBuilder",
+   "genere": "render_once",
+   "file": "crates/component/src/form/field.rs",
+   "riga": 54,
+   "righe": 9,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "FieldBuilder",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "FlowPosition",
+   "genere": "builder",
+   "file": "crates/base/src/text/editor_host.rs",
+   "riga": 188,
+   "righe": 32,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "FlowPosition",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "FocusTrapElement",
+   "genere": "trait",
+   "file": "crates/base/src/focus_trap.rs",
+   "riga": 14,
+   "righe": 42,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "FocusTrapElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "FocusableExt",
+   "genere": "trait",
+   "file": "crates/base/src/component_traits.rs",
+   "riga": 47,
+   "righe": 4,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "FocusableExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "GridArea",
+   "genere": "builder",
+   "file": "crates/base/src/grid_layout/layout.rs",
+   "riga": 24,
+   "righe": 128,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "GridArea",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "GridDragPreview",
+   "genere": "render",
+   "file": "crates/base/src/grid_layout/grid_layout.rs",
+   "riga": 272,
+   "righe": 7,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "GridDragPreview",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "GridItem",
+   "genere": "builder",
+   "file": "crates/base/src/grid_layout/grid_layout.rs",
+   "riga": 198,
+   "righe": 32,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "GridItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "GridLayout",
+   "genere": "render_once",
+   "file": "crates/base/src/grid_layout/grid_layout.rs",
+   "riga": 59,
+   "righe": 527,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "GridLayout",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "GridLayoutState",
+   "genere": "builder",
+   "file": "crates/base/src/grid_layout/state.rs",
+   "riga": 154,
+   "righe": 442,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "GridLayoutState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "GroupBox",
+   "genere": "render_once",
+   "file": "crates/component/src/group_box.rs",
+   "riga": 62,
+   "righe": 129,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "GroupBox",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "GroupBoxVariants",
+   "genere": "trait",
+   "file": "crates/component/src/group_box.rs",
+   "riga": 19,
+   "righe": 19,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "GroupBoxVariants",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "GutterDecoration",
+   "genere": "builder",
+   "file": "crates/base/src/input/editor/decorations.rs",
+   "riga": 79,
+   "righe": 44,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "GutterDecoration",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "GutterStyle",
+   "genere": "builder",
+   "file": "crates/component/src/input/gutter_style.rs",
+   "riga": 14,
+   "righe": 194,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "GutterStyle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "HideableProbe",
+   "genere": "render",
+   "file": "crates/component/src/dock/test_support.rs",
+   "riga": 110,
+   "righe": 48,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "HideableProbe",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "HighlightStyleResolver",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/highlighting.rs",
+   "riga": 13,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "HighlightStyleResolver",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "HoverCardState",
+   "genere": "render",
+   "file": "crates/base/src/hover_card.rs",
+   "riga": 103,
+   "righe": 125,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "HoverCardState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "HoverPopover",
+   "genere": "render",
+   "file": "crates/component/src/input/popovers/hover_popover.rs",
+   "riga": 18,
+   "righe": 51,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "HoverPopover",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "HoverProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/lsp/hover.rs",
+   "riga": 11,
+   "righe": 12,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "HoverProvider",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "IconNameExt",
+   "genere": "trait",
+   "file": "crates/component/src/icon.rs",
+   "riga": 71,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "IconNameExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "IndexPath",
+   "genere": "builder",
+   "file": "crates/base/src/index_path.rs",
+   "riga": 9,
+   "righe": 61,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "IndexPath",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Inline",
+   "genere": "element",
+   "file": "crates/base/src/text/inline.rs",
+   "riga": 402,
+   "righe": 1432,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Inline",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InlineElement",
+   "genere": "builder",
+   "file": "crates/base/src/text/inline_element.rs",
+   "riga": 8,
+   "righe": 20,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InlineElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InlineFlow",
+   "genere": "element",
+   "file": "crates/base/src/text/inline_flow.rs",
+   "riga": 35,
+   "righe": 873,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InlineFlow",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InlineNode",
+   "genere": "builder",
+   "file": "crates/base/src/text/node.rs",
+   "riga": 1145,
+   "righe": 602,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InlineNode",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InlineObject",
+   "genere": "element",
+   "file": "crates/base/src/text/inline_object.rs",
+   "riga": 201,
+   "righe": 279,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InlineObject",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InlineToken",
+   "genere": "builder",
+   "file": "crates/base/src/input/base/inline_tokens.rs",
+   "riga": 12,
+   "righe": 42,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InlineToken",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Input",
+   "genere": "render_once",
+   "file": "crates/component/src/input/input.rs",
+   "riga": 224,
+   "righe": 812,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Input",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Input",
+   "genere": "render_once",
+   "file": "crates/base/src/input/input/mod.rs",
+   "riga": 17,
+   "righe": 46,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Input",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputAccessibility",
+   "genere": "builder",
+   "file": "crates/base/src/input/base/state.rs",
+   "riga": 672,
+   "righe": 73,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputAccessibility",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputBase",
+   "genere": "render_once",
+   "file": "crates/base/src/input/base/mod.rs",
+   "riga": 127,
+   "righe": 165,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputBase",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputBaseState",
+   "genere": "render",
+   "file": "crates/base/src/input/base/state.rs",
+   "riga": 455,
+   "righe": 16205,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputBaseState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputContextMenuCapabilities",
+   "genere": "builder",
+   "file": "crates/base/src/input/base/mod.rs",
+   "riga": 25,
+   "righe": 96,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputContextMenuCapabilities",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputExtras",
+   "genere": "trait",
+   "file": "crates/base/src/input/base/kind.rs",
+   "riga": 103,
+   "righe": 98,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputExtras",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputGroup",
+   "genere": "render_once",
+   "file": "crates/component/src/input/group.rs",
+   "riga": 37,
+   "righe": 234,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputGroupAddon",
+   "genere": "render_once",
+   "file": "crates/component/src/input/group.rs",
+   "riga": 353,
+   "righe": 103,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputGroupAddon",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputGroupButton",
+   "genere": "render_once",
+   "file": "crates/component/src/input/group.rs",
+   "riga": 484,
+   "righe": 204,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputGroupButton",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputGroupButtonElement",
+   "genere": "element",
+   "file": "crates/component/src/input/group/button_element.rs",
+   "riga": 10,
+   "righe": 84,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputGroupButtonElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputGroupText",
+   "genere": "render_once",
+   "file": "crates/component/src/input/group.rs",
+   "riga": 691,
+   "righe": 34,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputGroupText",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputHighlighter",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/highlighting.rs",
+   "riga": 30,
+   "righe": 49,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputHighlighter",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputList",
+   "genere": "trait",
+   "file": "crates/component/src/input/list_popup.rs",
+   "riga": 26,
+   "righe": 16,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputList",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputModeKind",
+   "genere": "trait",
+   "file": "crates/base/src/input/base/kind.rs",
+   "riga": 213,
+   "righe": 204,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputModeKind",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputStyles",
+   "genere": "builder",
+   "file": "crates/base/src/input/base/mod.rs",
+   "riga": 237,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InputToken",
+   "genere": "render_once",
+   "file": "crates/component/src/input/token.rs",
+   "riga": 15,
+   "righe": 88,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InputToken",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InteractiveElementExt",
+   "genere": "trait",
+   "file": "crates/base/src/event.rs",
+   "riga": 26,
+   "righe": 33,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InteractiveElementExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Interpolate",
+   "genere": "trait",
+   "file": "crates/base/src/motion.rs",
+   "riga": 36,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Interpolate",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "InvalidPanel",
+   "genere": "render",
+   "file": "crates/component/src/dock/invalid_panel.rs",
+   "riga": 17,
+   "righe": 53,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "InvalidPanel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "KeepTextSelection",
+   "genere": "element",
+   "file": "crates/base/src/text_selection.rs",
+   "riga": 3761,
+   "righe": 63,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "KeepTextSelection",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Keyframe",
+   "genere": "builder",
+   "file": "crates/base/src/motion/keyframes.rs",
+   "riga": 6,
+   "righe": 20,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Keyframe",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Label",
+   "genere": "render_once",
+   "file": "crates/component/src/label.rs",
+   "riga": 61,
+   "righe": 214,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Label",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "LanguageConfig",
+   "genere": "builder",
+   "file": "crates/base/src/input/editor/language_config.rs",
+   "riga": 80,
+   "righe": 95,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "LanguageConfig",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "LanguageProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/language.rs",
+   "riga": 11,
+   "righe": 20,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "LanguageProvider",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "LengthExt",
+   "genere": "trait",
+   "file": "crates/base/src/geometry.rs",
+   "riga": 106,
+   "righe": 6,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "LengthExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Lerp",
+   "genere": "trait",
+   "file": "crates/base/src/animation.rs",
+   "riga": 109,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Lerp",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "LinkStyles",
+   "genere": "builder",
+   "file": "crates/base/src/link.rs",
+   "riga": 41,
+   "righe": 11,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "LinkStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "List",
+   "genere": "render_once",
+   "file": "crates/component/src/list/list.rs",
+   "riga": 881,
+   "righe": 92,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "List",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ListDelegate",
+   "genere": "trait",
+   "file": "crates/component/src/list/delegate.rs",
+   "riga": 13,
+   "righe": 170,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ListDelegate",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ListSeparatorItem",
+   "genere": "render_once",
+   "file": "crates/component/src/list/separator_item.rs",
+   "riga": 6,
+   "righe": 38,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ListSeparatorItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ListState",
+   "genere": "render",
+   "file": "crates/component/src/list/list.rs",
+   "riga": 85,
+   "righe": 793,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ListState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Loading",
+   "genere": "render_once",
+   "file": "crates/component/src/list/loading.rs",
+   "riga": 6,
+   "righe": 27,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Loading",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Loading",
+   "genere": "render_once",
+   "file": "crates/component/src/table/loading.rs",
+   "riga": 5,
+   "righe": 105,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Loading",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "LoadingItem",
+   "genere": "render_once",
+   "file": "crates/component/src/list/loading.rs",
+   "riga": 9,
+   "righe": 13,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "LoadingItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "LoadingRow",
+   "genere": "render_once",
+   "file": "crates/component/src/table/loading.rs",
+   "riga": 21,
+   "righe": 77,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "LoadingRow",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "LogicalStyledExt",
+   "genere": "trait",
+   "file": "crates/base/src/layout_direction.rs",
+   "riga": 121,
+   "righe": 132,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "LogicalStyledExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Lsp",
+   "genere": "builder",
+   "file": "crates/base/src/input/editor/lsp/mod.rs",
+   "riga": 46,
+   "righe": 115,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Lsp",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ManagedTooltipExt",
+   "genere": "trait",
+   "file": "crates/component/src/tooltip.rs",
+   "riga": 324,
+   "righe": 119,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ManagedTooltipExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MarkdownExtensions",
+   "genere": "builder",
+   "file": "crates/base/src/text/markdown_ext.rs",
+   "riga": 257,
+   "righe": 322,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MarkdownExtensions",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MarkdownNode",
+   "genere": "builder",
+   "file": "crates/base/src/text/markdown_ext.rs",
+   "riga": 111,
+   "righe": 122,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MarkdownNode",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MarkdownPlugin",
+   "genere": "trait",
+   "file": "crates/base/src/text/markdown_ext.rs",
+   "riga": 48,
+   "righe": 31,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MarkdownPlugin",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Marker",
+   "genere": "render_once",
+   "file": "crates/component/src/marker.rs",
+   "riga": 61,
+   "righe": 214,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Marker",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MarkerContent",
+   "genere": "render_once",
+   "file": "crates/component/src/marker.rs",
+   "riga": 325,
+   "righe": 106,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MarkerContent",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MarkerIcon",
+   "genere": "render_once",
+   "file": "crates/component/src/marker.rs",
+   "riga": 278,
+   "righe": 44,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MarkerIcon",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MeasuredInlineObject",
+   "genere": "builder",
+   "file": "crates/base/src/text/inline_object.rs",
+   "riga": 42,
+   "righe": 108,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MeasuredInlineObject",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MeasuredProbe",
+   "genere": "render",
+   "file": "crates/component/src/dock/test_support.rs",
+   "riga": 24,
+   "righe": 37,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MeasuredProbe",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MenuItem",
+   "genere": "render_once",
+   "file": "crates/component/src/input/popovers/code_action_menu.rs",
+   "riga": 43,
+   "righe": 57,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MenuItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MenuItemElement",
+   "genere": "render_once",
+   "file": "crates/component/src/menu/menu_item.rs",
+   "riga": 11,
+   "righe": 181,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MenuItemElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Message",
+   "genere": "render_once",
+   "file": "crates/component/src/message.rs",
+   "riga": 78,
+   "righe": 180,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Message",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MessageAvatar",
+   "genere": "render_once",
+   "file": "crates/component/src/message.rs",
+   "riga": 264,
+   "righe": 51,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MessageAvatar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MessageContent",
+   "genere": "render_once",
+   "file": "crates/component/src/message.rs",
+   "riga": 385,
+   "righe": 72,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MessageContent",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MessageFooter",
+   "genere": "render_once",
+   "file": "crates/component/src/message.rs",
+   "riga": 460,
+   "righe": 64,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MessageFooter",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MessageGroup",
+   "genere": "render_once",
+   "file": "crates/component/src/message.rs",
+   "riga": 30,
+   "righe": 42,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MessageGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MessageHeader",
+   "genere": "render_once",
+   "file": "crates/component/src/message.rs",
+   "riga": 318,
+   "righe": 64,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MessageHeader",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MessageScroller",
+   "genere": "render_once",
+   "file": "crates/component/src/message_scroller.rs",
+   "riga": 389,
+   "righe": 330,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MessageScroller",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Minify",
+   "genere": "trait",
+   "file": "crates/base/src/text/format/html5minify/mod.rs",
+   "riga": 16,
+   "righe": 9,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Minify",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MotionReveal",
+   "genere": "element",
+   "file": "crates/base/src/motion/reveal.rs",
+   "riga": 7,
+   "righe": 106,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MotionReveal",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "MultiLineMode",
+   "genere": "trait",
+   "file": "crates/base/src/input/base/kind.rs",
+   "riga": 87,
+   "righe": 1,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "MultiLineMode",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "NativeMenu",
+   "genere": "builder",
+   "file": "crates/component/src/native_menu/mod.rs",
+   "riga": 72,
+   "righe": 166,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "NativeMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "NativeMenu",
+   "genere": "builder",
+   "file": "crates/base/src/input/base/native.rs",
+   "riga": 114,
+   "righe": 41,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "NativeMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "NavPage",
+   "genere": "render_once",
+   "file": "crates/base/src/nav_stack.rs",
+   "riga": 557,
+   "righe": 68,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "NavPage",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "NavStack",
+   "genere": "render_once",
+   "file": "crates/base/src/nav_stack.rs",
+   "riga": 334,
+   "righe": 195,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "NavStack",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "NotificationList",
+   "genere": "render",
+   "file": "crates/component/src/notification.rs",
+   "riga": 742,
+   "righe": 384,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "NotificationList",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "NumberInputText",
+   "genere": "render_once",
+   "file": "crates/base/src/number_input.rs",
+   "riga": 141,
+   "righe": 41,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "NumberInputText",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Observed",
+   "genere": "builder",
+   "file": "crates/base/src/test_support.rs",
+   "riga": 428,
+   "righe": 55,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Observed",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ObservedText",
+   "genere": "element",
+   "file": "crates/base/src/test_support.rs",
+   "riga": 656,
+   "righe": 80,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ObservedText",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "OngoingScrollExt",
+   "genere": "trait",
+   "file": "crates/base/src/event.rs",
+   "riga": 11,
+   "righe": 5,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "OngoingScrollExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "OtpInput",
+   "genere": "render_once",
+   "file": "crates/component/src/input/otp_input.rs",
+   "riga": 22,
+   "righe": 168,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "OtpInput",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "OtpInput",
+   "genere": "render_once",
+   "file": "crates/base/src/otp_input.rs",
+   "riga": 165,
+   "righe": 44,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "OtpInput",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "OtpState",
+   "genere": "render",
+   "file": "crates/base/src/otp_input.rs",
+   "riga": 20,
+   "righe": 142,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "OtpState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "OverlayMode",
+   "genere": "trait",
+   "file": "crates/component/src/input/overlay.rs",
+   "riga": 114,
+   "righe": 28,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "OverlayMode",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "OverviewRulerDecoration",
+   "genere": "builder",
+   "file": "crates/base/src/input/editor/decorations.rs",
+   "riga": 154,
+   "righe": 43,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "OverviewRulerDecoration",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PaginationState",
+   "genere": "builder",
+   "file": "crates/base/src/pagination.rs",
+   "riga": 21,
+   "righe": 80,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PaginationState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PanelBuilder",
+   "genere": "trait",
+   "file": "crates/base/src/dock/state_convert.rs",
+   "riga": 72,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PanelBuilder",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PanelSource",
+   "genere": "trait",
+   "file": "crates/base/src/dock/state_convert.rs",
+   "riga": 15,
+   "righe": 5,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PanelSource",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PanelView",
+   "genere": "trait",
+   "file": "crates/component/src/dock/panel.rs",
+   "riga": 157,
+   "righe": 11,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PanelView",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PanelView",
+   "genere": "trait",
+   "file": "crates/base/src/dock/panel.rs",
+   "riga": 98,
+   "righe": 35,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PanelView",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Paragraph",
+   "genere": "builder",
+   "file": "crates/base/src/text/node.rs",
+   "riga": 1753,
+   "righe": 2156,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Paragraph",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Pie",
+   "genere": "builder",
+   "file": "crates/base/src/plot/shape/pie.rs",
+   "riga": 8,
+   "righe": 90,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Pie",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PieChart",
+   "genere": "builder",
+   "file": "crates/component/src/chart/pie_chart.rs",
+   "riga": 54,
+   "righe": 300,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PieChart",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PlaceholderPanel",
+   "genere": "render",
+   "file": "crates/base/src/dock/dock_area.rs",
+   "riga": 2153,
+   "righe": 37,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PlaceholderPanel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PlotAppearScope",
+   "genere": "element",
+   "file": "crates/base/src/plot/appear.rs",
+   "riga": 113,
+   "righe": 90,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PlotAppearScope",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PlotAxis",
+   "genere": "builder",
+   "file": "crates/base/src/plot/axis.rs",
+   "riga": 88,
+   "righe": 157,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PlotAxis",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PlotElement",
+   "genere": "element",
+   "file": "crates/base/src/plot/element.rs",
+   "riga": 30,
+   "righe": 206,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PlotElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PlotMotion",
+   "genere": "builder",
+   "file": "crates/base/src/plot/mod.rs",
+   "riga": 45,
+   "righe": 61,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PlotMotion",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PlotTheme",
+   "genere": "builder",
+   "file": "crates/base/src/theme.rs",
+   "riga": 109,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PlotTheme",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PlotValue",
+   "genere": "trait",
+   "file": "crates/base/src/plot/scale.rs",
+   "riga": 19,
+   "righe": 1,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PlotValue",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PopoverState",
+   "genere": "render",
+   "file": "crates/base/src/popover.rs",
+   "riga": 39,
+   "righe": 191,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "PopoverState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Positioner",
+   "genere": "element",
+   "file": "crates/base/src/positioner.rs",
+   "riga": 75,
+   "righe": 461,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Positioner",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Presence",
+   "genere": "builder",
+   "file": "crates/base/src/motion/presence.rs",
+   "riga": 28,
+   "righe": 105,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Presence",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Progress",
+   "genere": "render_once",
+   "file": "crates/component/src/progress/progress.rs",
+   "riga": 15,
+   "righe": 170,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Progress",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Progress",
+   "genere": "render_once",
+   "file": "crates/base/src/progress.rs",
+   "riga": 12,
+   "righe": 82,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Progress",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ProgressCircle",
+   "genere": "render_once",
+   "file": "crates/component/src/progress/progress_circle.rs",
+   "riga": 17,
+   "righe": 189,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ProgressCircle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Questionnaire",
+   "genere": "render_once",
+   "file": "crates/component/src/questionnaire/components.rs",
+   "riga": 301,
+   "righe": 66,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Questionnaire",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireActions",
+   "genere": "render_once",
+   "file": "crates/component/src/questionnaire/components.rs",
+   "riga": 1241,
+   "righe": 54,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireActions",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireAnswer",
+   "genere": "builder",
+   "file": "crates/base/src/questionnaire/types.rs",
+   "riga": 254,
+   "righe": 41,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireAnswer",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireChoice",
+   "genere": "render_once",
+   "file": "crates/component/src/questionnaire/components.rs",
+   "riga": 686,
+   "righe": 339,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireChoice",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireChoiceDefinition",
+   "genere": "builder",
+   "file": "crates/base/src/questionnaire/types.rs",
+   "riga": 13,
+   "righe": 57,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireChoiceDefinition",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireChoiceDescription",
+   "genere": "render_once",
+   "file": "crates/component/src/questionnaire/components.rs",
+   "riga": 1028,
+   "righe": 53,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireChoiceDescription",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireChoices",
+   "genere": "render_once",
+   "file": "crates/component/src/questionnaire/components.rs",
+   "riga": 608,
+   "righe": 75,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireChoices",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireError",
+   "genere": "render_once",
+   "file": "crates/component/src/questionnaire/components.rs",
+   "riga": 1154,
+   "righe": 84,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireError",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireInput",
+   "genere": "render_once",
+   "file": "crates/component/src/questionnaire/components.rs",
+   "riga": 1084,
+   "righe": 67,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireInput",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireInputDefinition",
+   "genere": "builder",
+   "file": "crates/base/src/questionnaire/types.rs",
+   "riga": 73,
+   "righe": 32,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireInputDefinition",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireItem",
+   "genere": "render_once",
+   "file": "crates/component/src/questionnaire/components.rs",
+   "riga": 528,
+   "righe": 77,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireItemDefinition",
+   "genere": "builder",
+   "file": "crates/base/src/questionnaire/types.rs",
+   "riga": 108,
+   "righe": 129,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireItemDefinition",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireProgress",
+   "genere": "render_once",
+   "file": "crates/component/src/questionnaire/components.rs",
+   "riga": 370,
+   "righe": 65,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireProgress",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "QuestionnaireState",
+   "genere": "builder",
+   "file": "crates/base/src/questionnaire/state.rs",
+   "riga": 33,
+   "righe": 1202,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "QuestionnaireState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RadialLine",
+   "genere": "builder",
+   "file": "crates/base/src/plot/shape/radial_line.rs",
+   "riga": 27,
+   "righe": 218,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "RadialLine",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Radio",
+   "genere": "render_once",
+   "file": "crates/component/src/radio.rs",
+   "riga": 23,
+   "righe": 273,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Radio",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Radio",
+   "genere": "render_once",
+   "file": "crates/base/src/radio.rs",
+   "riga": 23,
+   "righe": 241,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Radio",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RadioStyles",
+   "genere": "builder",
+   "file": "crates/base/src/radio.rs",
+   "riga": 42,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "RadioStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RangeDecoration",
+   "genere": "builder",
+   "file": "crates/base/src/input/editor/decorations.rs",
+   "riga": 23,
+   "righe": 43,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "RangeDecoration",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Rating",
+   "genere": "render_once",
+   "file": "crates/component/src/rating.rs",
+   "riga": 15,
+   "righe": 222,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Rating",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RecognitionSession",
+   "genere": "trait",
+   "file": "crates/component/src/speech/recognizer.rs",
+   "riga": 151,
+   "righe": 8,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "RecognitionSession",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RenderContext",
+   "genere": "builder",
+   "file": "crates/base/src/text/editor_host.rs",
+   "riga": 67,
+   "righe": 116,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "RenderContext",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RenderOptions",
+   "genere": "builder",
+   "file": "crates/component/src/setting/settings.rs",
+   "riga": 766,
+   "righe": 86,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "RenderOptions",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ResizablePanel",
+   "genere": "render_once",
+   "file": "crates/base/src/resizable/panel.rs",
+   "riga": 244,
+   "righe": 181,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ResizablePanel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ResizablePanelGroup",
+   "genere": "render_once",
+   "file": "crates/base/src/resizable/panel.rs",
+   "riga": 28,
+   "righe": 184,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ResizablePanelGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ResizeColumn",
+   "genere": "render",
+   "file": "crates/component/src/table/column.rs",
+   "riga": 318,
+   "righe": 6,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ResizeColumn",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ResizeHandle",
+   "genere": "element",
+   "file": "crates/base/src/resizable/resize_handle.rs",
+   "riga": 155,
+   "righe": 373,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ResizeHandle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ResizePanel",
+   "genere": "render",
+   "file": "crates/component/src/dock/dock.rs",
+   "riga": 32,
+   "righe": 7,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ResizePanel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ResizePanelGroupElement",
+   "genere": "element",
+   "file": "crates/base/src/resizable/panel.rs",
+   "riga": 426,
+   "righe": 116,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ResizePanelGroupElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Root",
+   "genere": "render",
+   "file": "crates/base/src/root.rs",
+   "riga": 134,
+   "righe": 203,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Root",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RootPlugin",
+   "genere": "trait",
+   "file": "crates/base/src/root.rs",
+   "riga": 74,
+   "righe": 42,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "RootPlugin",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RopeExt",
+   "genere": "trait",
+   "file": "crates/base/src/input/base/rope_ext.rs",
+   "riga": 82,
+   "righe": 195,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "RopeExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RoundedFrameCover",
+   "genere": "element",
+   "file": "crates/base/src/scrollable_mask.rs",
+   "riga": 131,
+   "righe": 152,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "RoundedFrameCover",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Sankey",
+   "genere": "builder",
+   "file": "crates/base/src/plot/shape/sankey.rs",
+   "riga": 164,
+   "righe": 467,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Sankey",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SankeyChart",
+   "genere": "builder",
+   "file": "crates/component/src/chart/sankey_chart.rs",
+   "riga": 116,
+   "righe": 425,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SankeyChart",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SankeyLabel",
+   "genere": "builder",
+   "file": "crates/component/src/chart/sankey_chart.rs",
+   "riga": 74,
+   "righe": 32,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SankeyLabel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScaleBand",
+   "genere": "builder",
+   "file": "crates/base/src/plot/scale/band.rs",
+   "riga": 10,
+   "righe": 113,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScaleBand",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScaleOrdinal",
+   "genere": "builder",
+   "file": "crates/base/src/plot/scale/ordinal.rs",
+   "riga": 4,
+   "righe": 62,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScaleOrdinal",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollBounce",
+   "genere": "element",
+   "file": "crates/base/src/scroll_bounce.rs",
+   "riga": 149,
+   "righe": 905,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollBounce",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollBounceMotion",
+   "genere": "builder",
+   "file": "crates/base/src/scroll_bounce.rs",
+   "riga": 28,
+   "righe": 102,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollBounceMotion",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Scrollable",
+   "genere": "render_once",
+   "file": "crates/component/src/scroll/scrollable.rs",
+   "riga": 69,
+   "righe": 168,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Scrollable",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollableElement",
+   "genere": "trait",
+   "file": "crates/component/src/scroll/scrollable.rs",
+   "riga": 16,
+   "righe": 50,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollableElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollableMask",
+   "genere": "element",
+   "file": "crates/base/src/scrollable_mask.rs",
+   "riga": 342,
+   "righe": 285,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollableMask",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Scrollbar",
+   "genere": "element",
+   "file": "crates/base/src/scrollbar.rs",
+   "riga": 856,
+   "righe": 1117,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Scrollbar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollbarHandle",
+   "genere": "trait",
+   "file": "crates/base/src/scrollbar.rs",
+   "riga": 69,
+   "righe": 14,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollbarHandle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollbarLayer",
+   "genere": "render_once",
+   "file": "crates/component/src/scroll/scrollable.rs",
+   "riga": 247,
+   "righe": 14,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollbarLayer",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollbarMotion",
+   "genere": "builder",
+   "file": "crates/base/src/scrollbar.rs",
+   "riga": 289,
+   "righe": 91,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollbarMotion",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollbarStyles",
+   "genere": "builder",
+   "file": "crates/base/src/scrollbar.rs",
+   "riga": 748,
+   "righe": 52,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollbarStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollbarTheme",
+   "genere": "builder",
+   "file": "crates/base/src/theme.rs",
+   "riga": 65,
+   "righe": 38,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollbarTheme",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollbarThumbStyle",
+   "genere": "builder",
+   "file": "crates/base/src/scrollbar.rs",
+   "riga": 709,
+   "righe": 34,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollbarThumbStyle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ScrollbarTrackStyle",
+   "genere": "builder",
+   "file": "crates/base/src/scrollbar.rs",
+   "riga": 682,
+   "righe": 22,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ScrollbarTrackStyle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Sealed",
+   "genere": "trait",
+   "file": "crates/base/src/input/base/kind.rs",
+   "riga": 56,
+   "righe": 19,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Sealed",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Sealed",
+   "genere": "trait",
+   "file": "crates/base/src/plot/scale/sealed.rs",
+   "riga": 2,
+   "righe": 1,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Sealed",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SearchPanel",
+   "genere": "render",
+   "file": "crates/component/src/input/search.rs",
+   "riga": 70,
+   "righe": 449,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SearchPanel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SearchableGroup",
+   "genere": "builder",
+   "file": "crates/component/src/searchable_list/vec.rs",
+   "riga": 184,
+   "righe": 51,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SearchableGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SearchableListDelegate",
+   "genere": "trait",
+   "file": "crates/component/src/searchable_list/delegate.rs",
+   "riga": 65,
+   "righe": 155,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SearchableListDelegate",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SearchableListItem",
+   "genere": "trait",
+   "file": "crates/component/src/searchable_list/delegate.rs",
+   "riga": 8,
+   "righe": 55,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SearchableListItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SearchableListItemElement",
+   "genere": "render_once",
+   "file": "crates/component/src/searchable_list/item.rs",
+   "riga": 20,
+   "righe": 139,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SearchableListItemElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Selectable",
+   "genere": "trait",
+   "file": "crates/base/src/component_traits.rs",
+   "riga": 12,
+   "righe": 24,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Selectable",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SelectableText",
+   "genere": "element",
+   "file": "crates/base/src/selectable_text.rs",
+   "riga": 21,
+   "righe": 328,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SelectableText",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SelectionHandles",
+   "genere": "render_once",
+   "file": "crates/component/src/touch_selection/handle.rs",
+   "riga": 35,
+   "righe": 188,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SelectionHandles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SelectionLayer",
+   "genere": "element",
+   "file": "crates/component/src/diff/selection.rs",
+   "riga": 528,
+   "righe": 183,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SelectionLayer",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Separator",
+   "genere": "render_once",
+   "file": "crates/component/src/separator.rs",
+   "riga": 52,
+   "righe": 139,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Separator",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Sequence",
+   "genere": "builder",
+   "file": "crates/base/src/motion/sequence.rs",
+   "riga": 92,
+   "righe": 118,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Sequence",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SettingField",
+   "genere": "builder",
+   "file": "crates/component/src/setting/fields/mod.rs",
+   "riga": 138,
+   "righe": 180,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SettingField",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SettingFieldElement",
+   "genere": "trait",
+   "file": "crates/component/src/setting/fields/element.rs",
+   "riga": 9,
+   "righe": 10,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SettingFieldElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SettingFieldRender",
+   "genere": "trait",
+   "file": "crates/component/src/setting/fields/mod.rs",
+   "riga": 29,
+   "righe": 11,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SettingFieldRender",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SettingPage",
+   "genere": "builder",
+   "file": "crates/component/src/setting/page.rs",
+   "riga": 27,
+   "righe": 361,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SettingPage",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Settings",
+   "genere": "render_once",
+   "file": "crates/component/src/setting/settings.rs",
+   "riga": 39,
+   "righe": 942,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Settings",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ShimmerGlyphs",
+   "genere": "element",
+   "file": "crates/component/src/shimmer.rs",
+   "riga": 248,
+   "righe": 175,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ShimmerGlyphs",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ShimmerStyle",
+   "genere": "builder",
+   "file": "crates/component/src/shimmer.rs",
+   "riga": 53,
+   "righe": 63,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ShimmerStyle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ShimmerText",
+   "genere": "render_once",
+   "file": "crates/component/src/shimmer.rs",
+   "riga": 141,
+   "righe": 101,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ShimmerText",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SidebarFooter",
+   "genere": "render_once",
+   "file": "crates/component/src/sidebar/footer.rs",
+   "riga": 11,
+   "righe": 80,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SidebarFooter",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SidebarGroup",
+   "genere": "builder",
+   "file": "crates/component/src/sidebar/group.rs",
+   "riga": 13,
+   "righe": 48,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SidebarGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SidebarHeader",
+   "genere": "render_once",
+   "file": "crates/component/src/sidebar/header.rs",
+   "riga": 12,
+   "righe": 92,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SidebarHeader",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SidebarItem",
+   "genere": "trait",
+   "file": "crates/component/src/sidebar/mod.rs",
+   "riga": 229,
+   "righe": 8,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SidebarItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SidebarMenu",
+   "genere": "builder",
+   "file": "crates/component/src/sidebar/menu.rs",
+   "riga": 287,
+   "righe": 44,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SidebarMenu",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SidebarMenuItem",
+   "genere": "builder",
+   "file": "crates/component/src/sidebar/menu.rs",
+   "riga": 454,
+   "righe": 273,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SidebarMenuItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SidebarToggleButton",
+   "genere": "render_once",
+   "file": "crates/component/src/sidebar/mod.rs",
+   "riga": 320,
+   "righe": 81,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SidebarToggleButton",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Sizable",
+   "genere": "trait",
+   "file": "crates/component/src/sizing.rs",
+   "riga": 190,
+   "righe": 33,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Sizable",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SizedProbe",
+   "genere": "render",
+   "file": "crates/component/src/dock/test_support.rs",
+   "riga": 67,
+   "righe": 37,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SizedProbe",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SliderIndicator",
+   "genere": "render_once",
+   "file": "crates/base/src/slider.rs",
+   "riga": 1027,
+   "righe": 54,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SliderIndicator",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SliderThumb",
+   "genere": "render_once",
+   "file": "crates/base/src/slider.rs",
+   "riga": 1084,
+   "righe": 90,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SliderThumb",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SliderTrack",
+   "genere": "render_once",
+   "file": "crates/base/src/slider.rs",
+   "riga": 862,
+   "righe": 162,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SliderTrack",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SpeechButton",
+   "genere": "render_once",
+   "file": "crates/component/src/speech/button.rs",
+   "riga": 28,
+   "righe": 126,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SpeechButton",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SpeechIndicator",
+   "genere": "render_once",
+   "file": "crates/component/src/speech/indicator.rs",
+   "riga": 60,
+   "righe": 74,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SpeechIndicator",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SpeechRecognizer",
+   "genere": "trait",
+   "file": "crates/component/src/speech/recognizer.rs",
+   "riga": 107,
+   "righe": 22,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SpeechRecognizer",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SpeechState",
+   "genere": "builder",
+   "file": "crates/component/src/speech/state.rs",
+   "riga": 75,
+   "righe": 302,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SpeechState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SpeechWaveform",
+   "genere": "render_once",
+   "file": "crates/component/src/speech/waveform.rs",
+   "riga": 67,
+   "righe": 87,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SpeechWaveform",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "StatusBar",
+   "genere": "render_once",
+   "file": "crates/component/src/status_bar.rs",
+   "riga": 33,
+   "righe": 84,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "StatusBar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "StepperItem",
+   "genere": "render_once",
+   "file": "crates/component/src/stepper/item.rs",
+   "riga": 15,
+   "righe": 165,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "StepperItem",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "StepperSeparator",
+   "genere": "render_once",
+   "file": "crates/component/src/stepper/item.rs",
+   "riga": 185,
+   "righe": 95,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "StepperSeparator",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "StepperTrigger",
+   "genere": "render_once",
+   "file": "crates/component/src/stepper/trigger.rs",
+   "riga": 15,
+   "righe": 156,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "StepperTrigger",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "StyleSized",
+   "genere": "trait",
+   "file": "crates/component/src/sizing.rs",
+   "riga": 225,
+   "righe": 17,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "StyleSized",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "StyledExt",
+   "genere": "trait",
+   "file": "crates/base/src/styled.rs",
+   "riga": 80,
+   "righe": 126,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "StyledExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SwitchStyles",
+   "genere": "builder",
+   "file": "crates/base/src/switch.rs",
+   "riga": 39,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SwitchStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SwitchThumb",
+   "genere": "render_once",
+   "file": "crates/base/src/switch.rs",
+   "riga": 159,
+   "righe": 83,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SwitchThumb",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SwitchThumbStyles",
+   "genere": "builder",
+   "file": "crates/base/src/switch.rs",
+   "riga": 170,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SwitchThumbStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SwitchTrack",
+   "genere": "render_once",
+   "file": "crates/base/src/switch.rs",
+   "riga": 60,
+   "righe": 96,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SwitchTrack",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SwitchTrackStyles",
+   "genere": "builder",
+   "file": "crates/base/src/switch.rs",
+   "riga": 71,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SwitchTrackStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SyntaxContextProvider",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/highlighting.rs",
+   "riga": 100,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SyntaxContextProvider",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SystemRecognizer",
+   "genere": "builder",
+   "file": "crates/component/src/speech/system/mod.rs",
+   "riga": 36,
+   "righe": 64,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "SystemRecognizer",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TabBar",
+   "genere": "render_once",
+   "file": "crates/component/src/tab/tab_bar.rs",
+   "riga": 52,
+   "righe": 919,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TabBar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TabGroup",
+   "genere": "render",
+   "file": "crates/base/src/dock/tab_group.rs",
+   "riga": 161,
+   "righe": 625,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TabGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TabGroupConstraints",
+   "genere": "builder",
+   "file": "crates/base/src/dock/tab_group.rs",
+   "riga": 62,
+   "righe": 88,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TabGroupConstraints",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TabGroupRenderer",
+   "genere": "trait",
+   "file": "crates/base/src/dock/tab_group.rs",
+   "riga": 931,
+   "righe": 62,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TabGroupRenderer",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TabListScope",
+   "genere": "element",
+   "file": "crates/base/src/tabs.rs",
+   "riga": 308,
+   "righe": 68,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TabListScope",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TabStyles",
+   "genere": "builder",
+   "file": "crates/base/src/tabs.rs",
+   "riga": 113,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TabStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Table",
+   "genere": "render_once",
+   "file": "crates/component/src/table/table.rs",
+   "riga": 42,
+   "righe": 94,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Table",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Table",
+   "genere": "render_once",
+   "file": "crates/base/src/table.rs",
+   "riga": 69,
+   "righe": 84,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Table",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableBody",
+   "genere": "render_once",
+   "file": "crates/component/src/table/table.rs",
+   "riga": 294,
+   "righe": 65,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableBody",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableCaption",
+   "genere": "render_once",
+   "file": "crates/component/src/table/table.rs",
+   "riga": 713,
+   "righe": 59,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableCaption",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableCaption",
+   "genere": "render_once",
+   "file": "crates/base/src/table.rs",
+   "riga": 285,
+   "righe": 47,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableCaption",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableCell",
+   "genere": "render_once",
+   "file": "crates/component/src/table/table.rs",
+   "riga": 620,
+   "righe": 90,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableCell",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableCellElement",
+   "genere": "element",
+   "file": "crates/base/src/text/node.rs",
+   "riga": 238,
+   "righe": 60,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableCellElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableDelegate",
+   "genere": "trait",
+   "file": "crates/component/src/table/delegate.rs",
+   "riga": 16,
+   "righe": 297,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableDelegate",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableFooter",
+   "genere": "render_once",
+   "file": "crates/component/src/table/table.rs",
+   "riga": 362,
+   "righe": 70,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableFooter",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableHead",
+   "genere": "render_once",
+   "file": "crates/component/src/table/table.rs",
+   "riga": 527,
+   "righe": 90,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableHead",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableHeader",
+   "genere": "render_once",
+   "file": "crates/component/src/table/table.rs",
+   "riga": 222,
+   "righe": 69,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableHeader",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableRow",
+   "genere": "render_once",
+   "file": "crates/component/src/table/table.rs",
+   "riga": 435,
+   "righe": 89,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableRow",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableRow",
+   "genere": "render_once",
+   "file": "crates/base/src/table.rs",
+   "riga": 162,
+   "righe": 53,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableRow",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TableState",
+   "genere": "render",
+   "file": "crates/component/src/table/state.rs",
+   "riga": 394,
+   "righe": 3281,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TableState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Tag",
+   "genere": "render_once",
+   "file": "crates/component/src/tag.rs",
+   "riga": 133,
+   "righe": 148,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Tag",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TestPanel",
+   "genere": "render",
+   "file": "crates/base/src/dock/test_support.rs",
+   "riga": 66,
+   "righe": 90,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TestPanel",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TestSupportExt",
+   "genere": "trait",
+   "file": "crates/base/src/observe.rs",
+   "riga": 20,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TestSupportExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TestTextExt",
+   "genere": "trait",
+   "file": "crates/base/src/observe.rs",
+   "riga": 50,
+   "righe": 29,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TestTextExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextElement",
+   "genere": "element",
+   "file": "crates/base/src/input/base/element.rs",
+   "riga": 1184,
+   "righe": 4129,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextElement",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextMark",
+   "genere": "builder",
+   "file": "crates/base/src/text/node.rs",
+   "riga": 870,
+   "righe": 78,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextMark",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextSelectionLayer",
+   "genere": "element",
+   "file": "crates/base/src/text_selection.rs",
+   "riga": 3754,
+   "righe": 315,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextSelectionLayer",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextSelectionRegistration",
+   "genere": "builder",
+   "file": "crates/base/src/text_selection.rs",
+   "riga": 222,
+   "righe": 154,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextSelectionRegistration",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextSelectionScopeMarker",
+   "genere": "element",
+   "file": "crates/base/src/text_selection.rs",
+   "riga": 3941,
+   "righe": 70,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextSelectionScopeMarker",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextView",
+   "genere": "element",
+   "file": "crates/component/src/text/compat.rs",
+   "riga": 40,
+   "righe": 325,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextView",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextView",
+   "genere": "element",
+   "file": "crates/base/src/text/text_view.rs",
+   "riga": 291,
+   "righe": 1034,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextView",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextViewDefaults",
+   "genere": "builder",
+   "file": "crates/base/src/text/text_view.rs",
+   "riga": 33,
+   "righe": 72,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextViewDefaults",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextViewMotion",
+   "genere": "builder",
+   "file": "crates/base/src/text/stream_fade.rs",
+   "riga": 28,
+   "righe": 69,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextViewMotion",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextViewPlugin",
+   "genere": "trait",
+   "file": "crates/component/src/text/compat.rs",
+   "riga": 455,
+   "righe": 4,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextViewPlugin",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextViewPlugin",
+   "genere": "trait",
+   "file": "crates/base/src/text/text_view.rs",
+   "riga": 321,
+   "righe": 3,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextViewPlugin",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextViewState",
+   "genere": "render",
+   "file": "crates/base/src/text/state.rs",
+   "riga": 114,
+   "righe": 1435,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextViewState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextViewStyle",
+   "genere": "builder",
+   "file": "crates/component/src/text/style.rs",
+   "riga": 13,
+   "righe": 139,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextViewStyle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TextViewStyle",
+   "genere": "builder",
+   "file": "crates/base/src/text/style.rs",
+   "riga": 14,
+   "righe": 472,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TextViewStyle",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Textarea",
+   "genere": "render_once",
+   "file": "crates/component/src/input/textarea.rs",
+   "riga": 14,
+   "righe": 210,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Textarea",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Textarea",
+   "genere": "render_once",
+   "file": "crates/base/src/input/textarea/mod.rs",
+   "riga": 14,
+   "righe": 46,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Textarea",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ThemeStyled",
+   "genere": "trait",
+   "file": "crates/component/src/styled.rs",
+   "riga": 138,
+   "righe": 39,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ThemeStyled",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TimeField",
+   "genere": "render_once",
+   "file": "crates/component/src/time/time_field.rs",
+   "riga": 51,
+   "righe": 101,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TimeField",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TimeField",
+   "genere": "render_once",
+   "file": "crates/base/src/time_field.rs",
+   "riga": 556,
+   "righe": 123,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TimeField",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TimeFieldSegment",
+   "genere": "render_once",
+   "file": "crates/base/src/time_field.rs",
+   "riga": 512,
+   "righe": 35,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TimeFieldSegment",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TimeFieldState",
+   "genere": "render",
+   "file": "crates/base/src/time_field.rs",
+   "riga": 324,
+   "righe": 151,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TimeFieldState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Timing",
+   "genere": "builder",
+   "file": "crates/base/src/motion/timing.rs",
+   "riga": 74,
+   "righe": 108,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Timing",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TitleBar",
+   "genere": "render_once",
+   "file": "crates/component/src/title_bar.rs",
+   "riga": 48,
+   "righe": 577,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TitleBar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TitleBarState",
+   "genere": "render",
+   "file": "crates/component/src/title_bar.rs",
+   "riga": 430,
+   "righe": 13,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TitleBarState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ToastStack",
+   "genere": "render_once",
+   "file": "crates/base/src/toast.rs",
+   "riga": 282,
+   "righe": 301,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ToastStack",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ToggleGroup",
+   "genere": "render_once",
+   "file": "crates/component/src/button/toggle.rs",
+   "riga": 271,
+   "righe": 222,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ToggleGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ToggleGroup",
+   "genere": "render_once",
+   "file": "crates/base/src/toggle_group.rs",
+   "riga": 12,
+   "righe": 56,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ToggleGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ToggleStyles",
+   "genere": "builder",
+   "file": "crates/base/src/toggle.rs",
+   "riga": 37,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ToggleStyles",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ToggleVariants",
+   "genere": "trait",
+   "file": "crates/component/src/button/toggle.rs",
+   "riga": 25,
+   "righe": 12,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ToggleVariants",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Toolbar",
+   "genere": "render_once",
+   "file": "crates/component/src/toolbar.rs",
+   "riga": 158,
+   "righe": 103,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Toolbar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Toolbar",
+   "genere": "render_once",
+   "file": "crates/base/src/toolbar.rs",
+   "riga": 42,
+   "righe": 165,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Toolbar",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ToolbarGroup",
+   "genere": "render_once",
+   "file": "crates/component/src/toolbar.rs",
+   "riga": 45,
+   "righe": 84,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ToolbarGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ToolbarGroup",
+   "genere": "render_once",
+   "file": "crates/base/src/toolbar.rs",
+   "riga": 223,
+   "righe": 59,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "ToolbarGroup",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Tooltip",
+   "genere": "render",
+   "file": "crates/component/src/tooltip.rs",
+   "riga": 40,
+   "righe": 118,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Tooltip",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Tooltip",
+   "genere": "render_once",
+   "file": "crates/component/src/plot/tooltip.rs",
+   "riga": 283,
+   "righe": 330,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Tooltip",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Tooltip",
+   "genere": "render_once",
+   "file": "crates/base/src/tooltip.rs",
+   "riga": 23,
+   "righe": 29,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Tooltip",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TooltipDefaults",
+   "genere": "builder",
+   "file": "crates/base/src/tooltip.rs",
+   "riga": 58,
+   "righe": 68,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TooltipDefaults",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TooltipOverlay",
+   "genere": "render",
+   "file": "crates/base/src/tooltip.rs",
+   "riga": 198,
+   "righe": 182,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TooltipOverlay",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TooltipPositioner",
+   "genere": "builder",
+   "file": "crates/base/src/tooltip.rs",
+   "riga": 385,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TooltipPositioner",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TooltipRequest",
+   "genere": "builder",
+   "file": "crates/base/src/tooltip.rs",
+   "riga": 135,
+   "righe": 45,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TooltipRequest",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TrackedDecoration",
+   "genere": "trait",
+   "file": "crates/base/src/input/editor/decorations.rs",
+   "riga": 512,
+   "righe": 9,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TrackedDecoration",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Transition",
+   "genere": "builder",
+   "file": "crates/base/src/motion.rs",
+   "riga": 122,
+   "righe": 75,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Transition",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Tree",
+   "genere": "render_once",
+   "file": "crates/component/src/tree.rs",
+   "riga": 32,
+   "righe": 121,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Tree",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Tree",
+   "genere": "render_once",
+   "file": "crates/base/src/tree.rs",
+   "riga": 560,
+   "righe": 76,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "Tree",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TreeState",
+   "genere": "render",
+   "file": "crates/base/src/tree.rs",
+   "riga": 204,
+   "righe": 347,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TreeState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TriggerFocus",
+   "genere": "element",
+   "file": "crates/component/src/menu/dropdown_menu.rs",
+   "riga": 183,
+   "righe": 94,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "TriggerFocus",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "UndoHistory",
+   "genere": "builder",
+   "file": "crates/base/src/undo_history.rs",
+   "riga": 6,
+   "righe": 142,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "UndoHistory",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "VirtualList",
+   "genere": "element",
+   "file": "crates/base/src/virtual_list.rs",
+   "riga": 236,
+   "righe": 645,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "VirtualList",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "WindowBorder",
+   "genere": "render_once",
+   "file": "crates/component/src/window_border.rs",
+   "riga": 52,
+   "righe": 228,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "WindowBorder",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "WindowControls",
+   "genere": "render_once",
+   "file": "crates/component/src/title_bar.rs",
+   "riga": 356,
+   "righe": 61,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "WindowControls",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "WindowExt",
+   "genere": "trait",
+   "file": "crates/component/src/window_ext.rs",
+   "riga": 13,
+   "righe": 135,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "WindowExt",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "WindowState",
+   "genere": "render",
+   "file": "crates/component/src/root.rs",
+   "riga": 90,
+   "righe": 956,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "WindowState",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "WindowStateLayers",
+   "genere": "render_once",
+   "file": "crates/component/src/root.rs",
+   "riga": 1053,
+   "righe": 16,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "WindowStateLayers",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "WindowTouchSelectionOverlay",
+   "genere": "render",
+   "file": "crates/component/src/touch_selection/window_overlay.rs",
+   "riga": 15,
+   "righe": 47,
+   "classe": "copiabile",
+   "esito": "in-base",
+   "corrispondenza": {
+    "simbolo": "WindowTouchSelectionOverlay",
+    "via": "nome"
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Accordion",
+   "genere": "render_once",
+   "file": "crates/component/src/accordion.rs",
+   "riga": 22,
+   "righe": 145,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Accordion",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Accordion",
+   "genere": "render_once",
+   "file": "crates/base/src/accordion.rs",
+   "riga": 17,
+   "righe": 49,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Accordion",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AccordionItem",
+   "genere": "render_once",
+   "file": "crates/component/src/accordion.rs",
+   "riga": 170,
+   "righe": 247,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "AccordionItem",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AccordionItem",
+   "genere": "render_once",
+   "file": "crates/base/src/accordion.rs",
+   "riga": 69,
+   "righe": 66,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "AccordionItem",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Arc",
+   "genere": "builder",
+   "file": "crates/base/src/plot/shape/arc.rs",
+   "riga": 49,
+   "righe": 205,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Arc",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Area",
+   "genere": "builder",
+   "file": "crates/base/src/plot/shape/area.rs",
+   "riga": 8,
+   "righe": 203,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Area",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "AreaChart",
+   "genere": "builder",
+   "file": "crates/component/src/chart/area_chart.rs",
+   "riga": 26,
+   "righe": 372,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "AreaChart",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Avatar",
+   "genere": "render_once",
+   "file": "crates/component/src/avatar/avatar.rs",
+   "riga": 18,
+   "righe": 155,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Avatar",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Avatar",
+   "genere": "render_once",
+   "file": "crates/base/src/avatar.rs",
+   "riga": 11,
+   "righe": 55,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Avatar",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "BarChart",
+   "genere": "builder",
+   "file": "crates/component/src/chart/bar_chart.rs",
+   "riga": 38,
+   "righe": 745,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "BarChart",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Breadcrumb",
+   "genere": "render_once",
+   "file": "crates/component/src/breadcrumb.rs",
+   "riga": 14,
+   "righe": 199,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Breadcrumb",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Button",
+   "genere": "render_once",
+   "file": "crates/component/src/button/button.rs",
+   "riga": 205,
+   "righe": 806,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Button",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Button",
+   "genere": "render_once",
+   "file": "crates/base/src/button.rs",
+   "riga": 23,
+   "righe": 312,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Button",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ButtonIcon",
+   "genere": "render_once",
+   "file": "crates/component/src/button/button_icon.rs",
+   "riga": 7,
+   "righe": 125,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "IconButton",
+    "via": "sinonimo",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Calendar",
+   "genere": "render_once",
+   "file": "crates/component/src/time/calendar.rs",
+   "riga": 42,
+   "righe": 175,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Calendar",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Calendar",
+   "genere": "render_once",
+   "file": "crates/base/src/calendar.rs",
+   "riga": 688,
+   "righe": 313,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Calendar",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Checkbox",
+   "genere": "render_once",
+   "file": "crates/component/src/checkbox.rs",
+   "riga": 23,
+   "righe": 406,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Checkbox",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Checkbox",
+   "genere": "render_once",
+   "file": "crates/base/src/checkbox.rs",
+   "riga": 49,
+   "righe": 360,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Checkbox",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Collapsible",
+   "genere": "render_once",
+   "file": "crates/component/src/collapsible.rs",
+   "riga": 11,
+   "righe": 70,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Collapsible",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Collapsible",
+   "genere": "render_once",
+   "file": "crates/base/src/collapsible.rs",
+   "riga": 14,
+   "righe": 68,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Collapsible",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Collapsible",
+   "genere": "trait",
+   "file": "crates/base/src/component_traits.rs",
+   "riga": 53,
+   "righe": 4,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Collapsible",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Column",
+   "genere": "builder",
+   "file": "crates/component/src/table/column.rs",
+   "riga": 10,
+   "righe": 237,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Column",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Combobox",
+   "genere": "render_once",
+   "file": "crates/component/src/combobox.rs",
+   "riga": 785,
+   "righe": 221,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Combobox",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Combobox",
+   "genere": "render_once",
+   "file": "crates/base/src/combobox.rs",
+   "riga": 42,
+   "righe": 133,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Combobox",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Command",
+   "genere": "render_once",
+   "file": "crates/component/src/command/command.rs",
+   "riga": 64,
+   "righe": 241,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Command",
+    "via": "nome",
+    "anche": [
+     "CommandPalette",
+     "Palette"
+    ]
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DataTable",
+   "genere": "render_once",
+   "file": "crates/component/src/table/data_table.rs",
+   "riga": 101,
+   "righe": 177,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "DataTable",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DatePicker",
+   "genere": "render_once",
+   "file": "crates/component/src/time/date_picker.rs",
+   "riga": 575,
+   "righe": 335,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "DatePicker",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DatePicker",
+   "genere": "render_once",
+   "file": "crates/base/src/date_picker.rs",
+   "riga": 21,
+   "righe": 94,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "DatePicker",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Dialog",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/dialog.rs",
+   "riga": 337,
+   "righe": 678,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Dialog",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Dialog",
+   "genere": "render_once",
+   "file": "crates/base/src/dialog.rs",
+   "riga": 129,
+   "righe": 590,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Dialog",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "DialogAction",
+   "genere": "render_once",
+   "file": "crates/component/src/dialog/footer.rs",
+   "riga": 108,
+   "righe": 31,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "DialogAction",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Dot",
+   "genere": "render_once",
+   "file": "crates/component/src/plot/tooltip.rs",
+   "riga": 192,
+   "righe": 81,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Dot",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Field",
+   "genere": "render_once",
+   "file": "crates/component/src/form/field.rs",
+   "riga": 84,
+   "righe": 299,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Field",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Form",
+   "genere": "render_once",
+   "file": "crates/component/src/form/form.rs",
+   "riga": 15,
+   "righe": 141,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Form",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Grid",
+   "genere": "builder",
+   "file": "crates/base/src/plot/grid.rs",
+   "riga": 7,
+   "righe": 81,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Grid",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "History",
+   "genere": "builder",
+   "file": "crates/base/src/history.rs",
+   "riga": 8,
+   "righe": 120,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "History",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "HoverCard",
+   "genere": "render_once",
+   "file": "crates/component/src/hover_card.rs",
+   "riga": 19,
+   "righe": 150,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "HoverCard",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "HoverCard",
+   "genere": "render_once",
+   "file": "crates/base/src/hover_card.rs",
+   "riga": 25,
+   "righe": 267,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "HoverCard",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Icon",
+   "genere": "render_once",
+   "file": "crates/component/src/icon.rs",
+   "riga": 146,
+   "righe": 175,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Icon",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "IconName",
+   "genere": "render_once",
+   "file": "crates/component/src/icon.rs",
+   "riga": 44,
+   "righe": 18,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "IconName",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Kbd",
+   "genere": "render_once",
+   "file": "crates/component/src/kbd.rs",
+   "riga": 13,
+   "righe": 254,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Kbd",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Line",
+   "genere": "builder",
+   "file": "crates/base/src/plot/shape/line.rs",
+   "riga": 11,
+   "righe": 248,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Line",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "LineChart",
+   "genere": "builder",
+   "file": "crates/component/src/chart/line_chart.rs",
+   "riga": 26,
+   "righe": 362,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "LineChart",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Link",
+   "genere": "render_once",
+   "file": "crates/component/src/link.rs",
+   "riga": 12,
+   "righe": 105,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Link",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Link",
+   "genere": "render_once",
+   "file": "crates/base/src/link.rs",
+   "riga": 24,
+   "righe": 181,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Link",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Link",
+   "genere": "builder",
+   "file": "crates/base/src/text/text_view.rs",
+   "riga": 121,
+   "righe": 29,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Link",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "ListItem",
+   "genere": "render_once",
+   "file": "crates/component/src/list/list_item.rs",
+   "riga": 27,
+   "righe": 254,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "ListItem",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Notification",
+   "genere": "render",
+   "file": "crates/component/src/notification.rs",
+   "riga": 114,
+   "righe": 461,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Toast",
+    "via": "sinonimo",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "NumberInput",
+   "genere": "render_once",
+   "file": "crates/component/src/input/number_input.rs",
+   "riga": 21,
+   "righe": 239,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "NumberInput",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "NumberInput",
+   "genere": "render_once",
+   "file": "crates/base/src/number_input.rs",
+   "riga": 122,
+   "righe": 305,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "NumberInput",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Pagination",
+   "genere": "render_once",
+   "file": "crates/component/src/pagination.rs",
+   "riga": 42,
+   "righe": 232,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Pagination",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Pagination",
+   "genere": "render_once",
+   "file": "crates/base/src/pagination.rs",
+   "riga": 104,
+   "righe": 58,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Pagination",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Panel",
+   "genere": "trait",
+   "file": "crates/component/src/dock/panel.rs",
+   "riga": 71,
+   "righe": 83,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Panel",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Panel",
+   "genere": "trait",
+   "file": "crates/base/src/dock/panel.rs",
+   "riga": 21,
+   "righe": 73,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Panel",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Plot",
+   "genere": "trait",
+   "file": "crates/base/src/plot/mod.rs",
+   "riga": 107,
+   "righe": 130,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Plot",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Popover",
+   "genere": "render_once",
+   "file": "crates/component/src/popover.rs",
+   "riga": 111,
+   "righe": 322,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Popover",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Popover",
+   "genere": "element",
+   "file": "crates/component/src/input/popovers/hover_popover.rs",
+   "riga": 70,
+   "righe": 107,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Popover",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Popover",
+   "genere": "render_once",
+   "file": "crates/base/src/popover.rs",
+   "riga": 243,
+   "righe": 229,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Popover",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Popup",
+   "genere": "render_once",
+   "file": "crates/base/src/popup.rs",
+   "riga": 136,
+   "righe": 210,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Popover",
+    "via": "sinonimo",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "PopupMenu",
+   "genere": "render",
+   "file": "crates/component/src/menu/popup_menu.rs",
+   "riga": 345,
+   "righe": 1494,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "PopupMenu",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Probe",
+   "genere": "render",
+   "file": "crates/component/src/input/input.rs",
+   "riga": 1743,
+   "righe": 6,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Probe",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Probe",
+   "genere": "render",
+   "file": "crates/component/src/input/number_input.rs",
+   "riga": 376,
+   "righe": 12,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Probe",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Probe",
+   "genere": "render",
+   "file": "crates/component/src/input/popovers/hover_popover.rs",
+   "riga": 341,
+   "righe": 11,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Probe",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Probe",
+   "genere": "render",
+   "file": "crates/base/src/text/inline.rs",
+   "riga": 2815,
+   "righe": 19,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Probe",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RadarChart",
+   "genere": "builder",
+   "file": "crates/component/src/chart/radar_chart.rs",
+   "riga": 77,
+   "righe": 370,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "RadarChart",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RadioGroup",
+   "genere": "render_once",
+   "file": "crates/component/src/radio.rs",
+   "riga": 299,
+   "righe": 136,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "RadioGroup",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "RadioGroup",
+   "genere": "render_once",
+   "file": "crates/base/src/radio_group.rs",
+   "riga": 34,
+   "righe": 304,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "RadioGroup",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Scale",
+   "genere": "trait",
+   "file": "crates/base/src/plot/scale.rs",
+   "riga": 26,
+   "righe": 10,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Scale",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Select",
+   "genere": "render_once",
+   "file": "crates/component/src/select.rs",
+   "riga": 145,
+   "righe": 767,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Select",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Select",
+   "genere": "render_once",
+   "file": "crates/base/src/select.rs",
+   "riga": 53,
+   "righe": 289,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Select",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SelectState",
+   "genere": "render",
+   "file": "crates/component/src/select.rs",
+   "riga": 128,
+   "righe": 546,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "SelectState",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SettingGroup",
+   "genere": "builder",
+   "file": "crates/component/src/setting/group.rs",
+   "riga": 18,
+   "righe": 143,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "SettingGroup",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SettingSection",
+   "genere": "builder",
+   "file": "crates/component/src/setting/settings.rs",
+   "riga": 410,
+   "righe": 26,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "SettingsSection",
+    "via": "sinonimo",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Sheet",
+   "genere": "render_once",
+   "file": "crates/component/src/sheet.rs",
+   "riga": 59,
+   "righe": 259,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Sheet",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Sheet",
+   "genere": "render_once",
+   "file": "crates/base/src/sheet.rs",
+   "riga": 32,
+   "righe": 136,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Sheet",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Sidebar",
+   "genere": "render_once",
+   "file": "crates/component/src/sidebar/mod.rs",
+   "riga": 240,
+   "righe": 354,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Sidebar",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Skeleton",
+   "genere": "render_once",
+   "file": "crates/component/src/skeleton.rs",
+   "riga": 10,
+   "righe": 51,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Skeleton",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Slider",
+   "genere": "render_once",
+   "file": "crates/component/src/slider.rs",
+   "riga": 102,
+   "righe": 280,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Slider",
+    "via": "nome",
+    "anche": [
+     "Range"
+    ]
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Slider",
+   "genere": "render_once",
+   "file": "crates/base/src/slider.rs",
+   "riga": 707,
+   "righe": 152,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Slider",
+    "via": "nome",
+    "anche": [
+     "Range"
+    ]
+   },
+   "domanda": []
+  },
+  {
+   "nome": "SliderState",
+   "genere": "builder",
+   "file": "crates/base/src/slider.rs",
+   "riga": 163,
+   "righe": 1030,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "SliderState",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Spacer",
+   "genere": "builder",
+   "file": "crates/base/src/input/editor/spacers.rs",
+   "riga": 14,
+   "righe": 54,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Spacer",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Spinner",
+   "genere": "render_once",
+   "file": "crates/component/src/spinner.rs",
+   "riga": 10,
+   "righe": 70,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Spinner",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Stack",
+   "genere": "builder",
+   "file": "crates/base/src/plot/shape/stack.rs",
+   "riga": 28,
+   "righe": 109,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Stack",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Stepper",
+   "genere": "render_once",
+   "file": "crates/component/src/stepper/stepper.rs",
+   "riga": 15,
+   "righe": 128,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Stepper",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Switch",
+   "genere": "render_once",
+   "file": "crates/component/src/switch.rs",
+   "riga": 17,
+   "righe": 323,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Switch",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Switch",
+   "genere": "render_once",
+   "file": "crates/base/src/switch.rs",
+   "riga": 22,
+   "righe": 381,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Switch",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Tab",
+   "genere": "render_once",
+   "file": "crates/component/src/tab/tab.rs",
+   "riga": 550,
+   "righe": 567,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Tabs",
+    "via": "sinonimo",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Tab",
+   "genere": "render_once",
+   "file": "crates/base/src/tabs.rs",
+   "riga": 26,
+   "righe": 196,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Tabs",
+    "via": "sinonimo",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Tabs",
+   "genere": "render_once",
+   "file": "crates/base/src/tabs.rs",
+   "riga": 243,
+   "righe": 311,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Tabs",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Text",
+   "genere": "render_once",
+   "file": "crates/component/src/text/compat.rs",
+   "riga": 495,
+   "righe": 23,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Text",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Text",
+   "genere": "builder",
+   "file": "crates/base/src/plot/label.rs",
+   "riga": 121,
+   "righe": 44,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Text",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Text",
+   "genere": "render_once",
+   "file": "crates/base/src/text/mod.rs",
+   "riga": 87,
+   "righe": 35,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Text",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Toast",
+   "genere": "render_once",
+   "file": "crates/base/src/toast.rs",
+   "riga": 598,
+   "righe": 63,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Toast",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Toggle",
+   "genere": "render_once",
+   "file": "crates/component/src/button/toggle.rs",
+   "riga": 39,
+   "righe": 229,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Switch",
+    "via": "sinonimo",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "Toggle",
+   "genere": "render_once",
+   "file": "crates/base/src/toggle.rs",
+   "riga": 20,
+   "righe": 196,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "Switch",
+    "via": "sinonimo",
+    "anche": []
+   },
+   "domanda": []
+  },
+  {
+   "nome": "TreeItem",
+   "genere": "builder",
+   "file": "crates/base/src/tree.rs",
+   "riga": 43,
+   "righe": 138,
+   "classe": "copiabile",
+   "esito": "in-kosmos",
+   "corrispondenza": {
+    "simbolo": "TreeItem",
+    "via": "nome",
+    "anche": []
+   },
+   "domanda": []
+  }
+ ],
+ "solo_kosmos": [
+  "ActionTile",
+  "ActionTileGrid",
+  "AppShell",
+  "AutoCommand",
+  "Band",
+  "BandChart",
+  "BandRun",
+  "Bars",
+  "Board",
+  "BoardCard",
+  "BoardColumn",
+  "BoardLabels",
+  "BoardMove",
+  "BoardPos",
+  "Built",
+  "CalCategory",
+  "CalDate",
+  "CalEvent",
+  "CalLabels",
+  "CalLegendItem",
+  "CalMoment",
+  "CalRange",
+  "CalendarHeatmap",
+  "Callout",
+  "Camera",
+  "CanvasWorkspace",
+  "Card",
+  "CardGrid",
+  "CellGrid",
+  "Center",
+  "Chart",
+  "ChartLabels",
+  "ChatMessage",
+  "ChatPanel",
+  "CheckList",
+  "CheckRow",
+  "ChipGroup",
+  "ChipOption",
+  "Cluster",
+  "Coach",
+  "Col",
+  "CommonLabels",
+  "Composer",
+  "Confirm",
+  "ConfirmLabels",
+  "Console",
+  "ControlledSlider",
+  "Controls",
+  "CountUp",
+  "Cover",
+  "Crumb",
+  "Cursor",
+  "Curve",
+  "DashPlan",
+  "DashSection",
+  "Dashboard",
+  "DataView",
+  "DataViewLabels",
+  "DateTile",
+  "DayLane",
+  "Derived",
+  "DetachedRoot",
+  "DialogCard",
+  "DiffHunk",
+  "DiffView",
+  "Doc",
+  "Dock",
+  "DockItem",
+  "DonutData",
+  "Drawn",
+  "DropZone",
+  "EdgeSpec",
+  "EmptyState",
+  "ErrorState",
+  "Expansion",
+  "FieldInfo",
+  "FieldLabels",
+  "FigureCard",
+  "FigureControl",
+  "FilterChip",
+  "Flattener",
+  "FlipCard",
+  "FloatingPanel",
+  "Flow",
+  "FocusGroup",
+  "Fonts",
+  "ForceLayout",
+  "Frame",
+  "Fullscreen",
+  "GaugeData",
+  "Geo",
+  "GraphEdge",
+  "GraphMap",
+  "GraphNode",
+  "GridCell",
+  "GridColumn",
+  "GridRow",
+  "Group",
+  "Guard",
+  "Guide",
+  "GuideExample",
+  "GuideSection",
+  "HistoryEntry",
+  "IconTile",
+  "Inset",
+  "Inspect",
+  "InspectorLabels",
+  "Interval",
+  "ItemBox",
+  "Key",
+  "KeyTab",
+  "KeyboardDock",
+  "KeyboardLabels",
+  "Kind",
+  "Kosmos",
+  "LabeledField",
+  "Labels",
+  "Layer",
+  "Layout",
+  "LegendChip",
+  "LegendItem",
+  "Levels",
+  "LineMark",
+  "LineRun",
+  "LinkDiagram",
+  "LinkEnd",
+  "LinkLook",
+  "LinkRate",
+  "ListRow",
+  "ListStatus",
+  "Lod",
+  "Map",
+  "Markdown",
+  "MarkedText",
+  "MasterDetail",
+  "MasterDetailLabels",
+  "MasterDetailMove",
+  "MasterDetailSelection",
+  "MasterDetailToggle",
+  "MasterRowState",
+  "MathField",
+  "MathFieldState",
+  "MathSyntax",
+  "Measure",
+  "MenuItemSpec",
+  "MenuTrigger",
+  "MessageAction",
+  "MessageActions",
+  "MetricRow",
+  "MetricTile",
+  "Metrics",
+  "MiniMonth",
+  "Modifiers",
+  "Motion",
+  "NavHistory",
+  "NavItem",
+  "Nearest",
+  "NetBadge",
+  "NetEdge",
+  "NetGraph",
+  "NetLegend",
+  "NetNode",
+  "NetState",
+  "NodeSpec",
+  "NumberLine",
+  "NumberLineLayout",
+  "NumberSpec",
+  "ObjectGroup",
+  "ObjectList",
+  "ObjectListLabels",
+  "ObjectRow",
+  "OutputList",
+  "OutputRow",
+  "OverlayCard",
+  "OverlayRoot",
+  "Page",
+  "PageHeader",
+  "PaletteLabels",
+  "PanelLabels",
+  "Param",
+  "ParamInspector",
+  "ParamRow",
+  "ParamSpec",
+  "Params",
+  "Picture",
+  "Pill",
+  "PipelineFlow",
+  "PipelineStage",
+  "PlainSyntax",
+  "Plan",
+  "PlotState",
+  "PopoverClose",
+  "PreviewCard",
+  "ProgressBar",
+  "ProgressRing",
+  "QrCode",
+  "Radar",
+  "Radial",
+  "RadialData",
+  "Rail",
+  "RangeBar",
+  "Ratchet",
+  "RatingOption",
+  "RatingRow",
+  "Readout",
+  "Rect",
+  "Reel",
+  "RegionHighlight",
+  "ReorderList",
+  "ReorderRow",
+  "ResultTab",
+  "Ring",
+  "Risk",
+  "Round",
+  "Row",
+  "RowBackground",
+  "RowBox",
+  "RowOptions",
+  "RowState",
+  "Rule",
+  "Scene",
+  "SchemaLabels",
+  "SchemaSection",
+  "Scroll",
+  "ScrollArea",
+  "Section",
+  "SectionHeader",
+  "SectionItem",
+  "SectionLabel",
+  "SectionNav",
+  "SectionSelected",
+  "Seg",
+  "Segmented",
+  "Selection",
+  "SelectionChanged",
+  "Series",
+  "SettingChanged",
+  "SettingLine",
+  "SettingRow",
+  "SettingSpec",
+  "SettingsForm",
+  "SettingsSchema",
+  "Shape",
+  "ShellLabels",
+  "SideDock",
+  "SidePane",
+  "SideSize",
+  "SkeletonRows",
+  "Slice",
+  "Space",
+  "SparkBars",
+  "SparkStrip",
+  "Sparkline",
+  "Split",
+  "Stage",
+  "StageComponent",
+  "Stages",
+  "Stagger",
+  "Stat",
+  "StatRow",
+  "StateScale",
+  "StatusDot",
+  "Step",
+  "StringRows",
+  "Subhead",
+  "Switcher",
+  "SymbolKeyboard",
+  "SystemOptions",
+  "SystemPrefs",
+  "TableSource",
+  "TagField",
+  "Target",
+  "Template",
+  "TextArea",
+  "TextEdit",
+  "TextTone",
+  "Theme",
+  "ThemeToggle",
+  "ThreePane",
+  "Tiers",
+  "Timeline",
+  "TimelineDay",
+  "TimelineItem",
+  "TimelineLabels",
+  "ToolBar",
+  "ToolButton",
+  "ToolCategory",
+  "ToolEntry",
+  "ToolFit",
+  "ToolGrid",
+  "ToolGridLabels",
+  "ToolGroup",
+  "ToolMeasure",
+  "ToolMetrics",
+  "Topo",
+  "Tour",
+  "TourCard",
+  "TourLabels",
+  "TourStep",
+  "Transport",
+  "TransportLabels",
+  "TreeItemGeom",
+  "TreeSection",
+  "TreeView",
+  "Tween",
+  "TypeScale",
+  "TypeStyle",
+  "TypeStyled",
+  "ValueRow",
+  "Variable",
+  "VariableSelected",
+  "VariablesLabels",
+  "VariablesPanel",
+  "VariantSpec",
+  "Workbench",
+  "WorkbenchLabels",
+  "WorkbenchPlan"
+ ]
+}

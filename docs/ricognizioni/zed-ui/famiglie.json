@@ -1,0 +1,235 @@
+[
+ {
+  "famiglia": "ui/components",
+  "elementi": [
+   "AgentSetupButton",
+   "AiSettingItem",
+   "AnnouncementToast",
+   "AnyIcon",
+   "AvatarAudioStatusIndicator",
+   "AvatarAvailabilityIndicator",
+   "Banner",
+   "ButtonBuilder",
+   "ButtonCommon",
+   "ButtonLike",
+   "ButtonLink",
+   "Chip",
+   "ChoiceCard",
+   "CircularProgress",
+   "CollabNotification",
+   "ConfiguredApiCard",
+   "ContextMenuEntry",
+   "ContextMenuSubmenu",
+   "CopyButton",
+   "CountBadge",
+   "DecoratedIcon",
+   "DeltaIllustration",
+   "DiffStat",
+   "Disclosure",
+   "Divider",
+   "Facepile",
+   "GradientFade",
+   "HighlightedLabel",
+   "IconDecoration",
+   "IconWithIndicator",
+   "IndentGuides",
+   "IndentGuidesElement",
+   "Indicator",
+   "IntoTableRow",
+   "KeyBinding",
+   "KeyIcon",
+   "KeybindingHint",
+   "LabelCommon",
+   "LabelKey",
+   "LabelLike",
+   "LinkPreview",
+   "ListBulletItem",
+   "ListHeader",
+   "ListSeparator",
+   "ListSubHeader",
+   "LoadingLabel",
+   "MenuPreview",
+   "ModalRow",
+   "Navigable",
+   "PopoverTrigger",
+   "ProjectEmptyState",
+   "RightClickMenu",
+   "ScrollableHandle",
+   "ScrollbarElement",
+   "ScrollbarState",
+   "ScrollbarVisibility",
+   "Scrollbars",
+   "SelectableButton",
+   "SpinnerLabel",
+   "SplitButton",
+   "StickyCandidate",
+   "StickyItems",
+   "StickyItemsDecoration",
+   "StickyItemsElement",
+   "SwitchField",
+   "TableInteractionState",
+   "TableRenderContext",
+   "ThreadItem",
+   "Title",
+   "ToggleButtonGroup",
+   "ToggleButtonSimple",
+   "ToggleButtonStyle",
+   "ToggleButtonWithIcon",
+   "TreeViewItem",
+   "UpdateButton",
+   "Vector",
+   "WithScrollbar"
+  ],
+  "file_riga": [
+   "crates/ui/src/components/ai/agent_setup_button.rs:5",
+   "crates/ui/src/components/ai/ai_setting_item.rs:72",
+   "crates/ui/src/components/ai/configured_api_card.rs:5",
+   "crates/ui/src/components/ai/delta_illustration.rs:5",
+   "crates/ui/src/components/ai/thread_item.rs:42",
+   "crates/ui/src/components/avatar.rs:123",
+   "crates/ui/src/components/avatar.rs:189",
+   "crates/ui/src/components/banner.rs:22",
+   "crates/ui/src/components/button/button_like.rs:12",
+   "crates/ui/src/components/button/button_like.rs:17",
+   "crates/ui/src/components/button/button_like.rs:481",
+   "crates/ui/src/components/button/button_link.rs:16"
+  ],
+  "righe": 8844,
+  "domanda": 2,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "picker/render",
+  "elementi": [
+   "DragPreview",
+   "Picker"
+  ],
+  "file_riga": [
+   "crates/picker/src/render.rs:27",
+   "crates/picker/src/render/window_controls.rs:69"
+  ],
+  "righe": 434,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "ui/traits",
+  "elementi": [
+   "Clickable",
+   "CommonAnimationExt",
+   "FixedWidth",
+   "Toggleable",
+   "Transformable",
+   "VisibleOnHover"
+  ],
+  "file_riga": [
+   "crates/ui/src/traits/animation_ext.rs:6",
+   "crates/ui/src/traits/clickable.rs:4",
+   "crates/ui/src/traits/fixed.rs:4",
+   "crates/ui/src/traits/toggleable.rs:5",
+   "crates/ui/src/traits/transformable.rs:6",
+   "crates/ui/src/traits/visible_on_hover.rs:5"
+  ],
+  "righe": 39,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "picker/picker",
+  "elementi": [
+   "Picker",
+   "PickerDelegate"
+  ],
+  "file_riga": [
+   "crates/picker/src/picker.rs:127",
+   "crates/picker/src/picker.rs:164"
+  ],
+  "righe": 1514,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "ui/styles",
+  "elementi": [
+   "DefaultAnimations",
+   "Headline",
+   "StyledTypography"
+  ],
+  "file_riga": [
+   "crates/ui/src/styles/animation.rs:34",
+   "crates/ui/src/styles/typography.rs:11",
+   "crates/ui/src/styles/typography.rs:206"
+  ],
+  "righe": 182,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "ui/utils",
+  "elementi": [
+   "CornerSolver",
+   "FormatDistance",
+   "RetainedFocusExt",
+   "WithRemSize"
+  ],
+  "file_riga": [
+   "crates/ui/src/utils/corner_solver.rs:25",
+   "crates/ui/src/utils/format_distance.rs:24",
+   "crates/ui/src/utils/retained_focus.rs:10",
+   "crates/ui/src/utils/with_rem_size.rs:7"
+  ],
+  "righe": 174,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "picker/highlighted_match_with_paths",
+  "elementi": [
+   "HighlightedMatch",
+   "HighlightedMatchWithPaths"
+  ],
+  "file_riga": [
+   "crates/picker/src/highlighted_match_with_paths.rs:12",
+   "crates/picker/src/highlighted_match_with_paths.rs:4"
+  ],
+  "righe": 98,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "picker/popover_menu",
+  "elementi": [
+   "PickerPopoverMenu"
+  ],
+  "file_riga": [
+   "crates/picker/src/popover_menu.rs:11"
+  ],
+  "righe": 92,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "picker/head",
+  "elementi": [
+   "EmptyHead"
+  ],
+  "file_riga": [
+   "crates/picker/src/head.rs:62"
+  ],
+  "righe": 16,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "picker/preview",
+  "elementi": [
+   "PreviewBackend"
+  ],
+  "file_riga": [
+   "crates/picker/src/preview.rs:11"
+  ],
+  "righe": 8,
+  "domanda": 0,
+  "dipendenze_interne": []
+ }
+]

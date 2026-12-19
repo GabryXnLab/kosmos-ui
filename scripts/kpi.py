@@ -35,6 +35,9 @@ Definizioni, e sezione dell'analisi (docs/analisi-2026-11-23/) da cui vengono:
   nofocus  Siti `.on_click(`, `.on_mouse_down(`, `.on_mouse_up(`, `.on_key_down(` in Kosmos (test, nucleo `components/interact/` e file `eccezione`/`non-controllo` §C3 del cricchetto esclusi, da P-04a) nei file senza `tab_index`/`tab_stop`/`focus_visible` (passive.md §B,
          «grep a zero»); norole = stessi siti nei file senza `.aria_label(` né `.role(Role::` (passive.md §F).
   hover  `.hover(` istantanei in Kosmos, test e nucleo esclusi (passive.md §B «Hover animato»: 34).
+  senza uso  Tipi pubblici di Kosmos (struct/enum/trait di primo livello nelle otto famiglie) che nessuna app importa o nomina
+         (A-07b; metodo di riuso-token.md §1.2, codice in `scripts/tipi_senza_uso.py`): «n / totale». Sono le app sul
+         checkout corrente, quindi il numero scende quando le app adottano la v2.
   tok    Token stimati dell'indice del catalogo docs/catalogo/INDICE.md (PIANO.md traguardo 3: ≤ 6.000; generato da
          scripts/catalogo.py, A-01). Stima: caratteri / 4.
 """
@@ -46,6 +49,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tipi_senza_uso
 
 HOME = Path.home() / "repos"
 KOSMOS = Path(__file__).resolve().parent.parent  # il checkout che contiene lo script (anche una worktree)
@@ -206,6 +212,9 @@ def misura(da: str, a: str) -> dict:
                       if not re.search(r"\.aria_label\(|\.role\(Role::", "\n".join(code_lines(f[1]))))
     r["hover"] = rg_count(r"\.hover\(", outside)
 
+    tipi, _, senza = tipi_senza_uso.misura()
+    r["senza_uso"] = (len(senza), len(tipi))
+
     src = KOSMOS / "docs" / "catalogo" / "INDICE.md"
     r["tok"] = len(src.read_text()) // 4
     r["tok_src"] = src.name
@@ -215,7 +224,7 @@ def misura(da: str, a: str) -> dict:
 def riga(d: str, da: str, a: str, r: dict, etichetta: str) -> str:
     c = lambda x, n=1: f"{x:.{n}f}".replace(".", ",")
     return (f"| {d} | {da} … {a} | {c(r['k100'], 0)} ({c(r['k100_athena'], 0)}) | {r['catene']} ({c(r['catene100'])}) | {r['catene_rg']} | "
-            f"{r['prim']} | {r['gk_view']['athena']} / {r['gk_view']['riftgate']} | {r['px']} | {r['nofocus']} / {r['norole']} | {r['hover']} | {r['tok']} | {etichetta} |")
+            f"{r['prim']} | {r['gk_view']['athena']} / {r['gk_view']['riftgate']} | {r['px']} | {r['nofocus']} / {r['norole']} | {r['hover']} | {r['tok']} | {r['senza_uso'][0]} / {r['senza_uso'][1]} | {etichetta} |")
 
 
 INTESTA = """## KPI
@@ -225,10 +234,10 @@ chiusura di fase. Colonne: **K/100** righe aggiunte in Kosmos ogni 100 nelle app
 l'analisi); **catene** `div()/h_flex()/v_flex()` nei file Athena che usano Kosmos (tra parentesi: ogni 100 righe di vista); **catene Riftgate** le stesse in `desktop-native/src`;
 **prim.** usi di Col/Stack/Cluster/Grid; **vista con gpui_kit** file di vista (come per le catene) con un `use gpui_kit` (Athena / Riftgate; C3 di F3); **px** letterali `px(N)` e utility di spaziatura numeriche in Kosmos (da P-02); **senza focus / senza ruolo** siti
 `.on_click(` in file senza `tab_index` / senza `aria_label` o ruolo; **hover** `.hover(` istantanei; **token** stimati del
-catalogo (caratteri / 4).
+catalogo (caratteri / 4); **tipi senza uso** tipi pubblici che nessuna app usa, su tutti (A-07b).
 
-| data | periodo | K/100 | catene | catene Riftgate | prim. | vista con gpui_kit | px | senza focus / ruolo | hover | token | nota |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+| data | periodo | K/100 | catene | catene Riftgate | prim. | vista con gpui_kit | px | senza focus / ruolo | hover | token | tipi senza uso | nota |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
 """
 
 

@@ -1855,7 +1855,7 @@ actions!(…, [MoveUp])  // azione gpui
 
 `kosmos::NavItem` · `crates/kosmos/src/components/nav.rs`
 
-Voce della rail: attiva = `surface` con icona in accento; badge opzionale a destra.
+Voce della rail: attiva = `surface` con icona in accento; badge opzionale a destra. L'etichetta sta su una riga e si tronca con «…» (icona e badge restano dove sono); il tooltip con l'etichetta intera compare solo se troncata. Troncatura stimata, non misurata sul layout: la larghezza utile è quella di `Shape::rail_w` meno i padding della [`Rail`] (anche quello della sua zona che scorre), il rientro della voce, icona, distanza e badge; l'etichetta è misurata col text system (corpo `body`, peso MEDIUM). Fuori da una `Rail` della larghezza del tema la stima può sbagliare di poco: in dubbio (stima entro il margine) il tooltip c'è.
 
 ```rust
 pub struct NavItem {
@@ -2277,6 +2277,8 @@ Colonna laterale di larghezza `shape.rail_w` (`shape.rail_w_compact` col modo [`
 pub struct Rail {
 }  // campi non pub omessi
     pub fn new() -> Self {
+    // Piede fisso in fondo (un solo elemento: più cose, mettile in uno `Stack`; una seconda chiamata sostituisce la prima).
+    pub fn footer(mut self, f: impl IntoElement) -> Self {
     // Modo a sole icone: larghezza `Shape::rail_w_compact`; le `NavItem` vanno costruite con `.compact(true)` e i figli
     pub fn compact(mut self, c: bool) -> Self {
 ```
@@ -3043,11 +3045,14 @@ Testo con una variante tipografica del tema. Accetta gli stili di layout di `div
 ```rust
 pub struct Text {
 }  // campi non pub omessi
+    // Con una variante esplicita. Il solo testo si scrive col costruttore del ruolo: `Text::hero`, `display`, `h1`, `h2`, `h3`,
     pub fn new(variant: TextVariant, text: impl Into<SharedString>) -> Self {
     // Testo che eredita dal genitore taglia, interlinea e colore (una riga di lista, una cella, un'etichetta dentro un
     pub fn inherit(text: impl Into<SharedString>) -> Self {
     // Peso al posto di quello del ruolo (o ereditato).
     pub fn weight(mut self, w: Weight) -> Self {
+    // Solo la taglia del gradino della scala (senza interlinea né peso): per un testo che eredita il resto
+    pub fn role_size(mut self, r: TypeRole) -> Self {
     // Selezione e copia al posto del default della variante (`false` in un'etichetta che si trascina).
     pub fn selectable(mut self, on: bool) -> Self {
     // A capo bilanciato al posto del default della variante.

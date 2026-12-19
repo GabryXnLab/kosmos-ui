@@ -22,6 +22,7 @@ Rust 2024, solo **cargo**. `gpui-kit` a versione **esatta** (`=0.11.0` dal 2026-
 | ogni simbolo pubblico in una riga, firme e metodi per famiglia, icone, `llms.txt` | `docs/catalogo/INDICE.md` (generato da `scripts/catalogo.py`; il test `guardie` fallisce se è indietro: rigenera e committa); versioni in `CHANGELOG.md` |
 | schemi di schermata (guscio, pagina-dashboard, master-detail, banco-strumenti, vista-dati, impostazioni, stati) | `docs/ricette/`; **una schermata nuova parte dallo scheletro** (`scripts/nuova-schermata.sh <ricetta> <app> <nome>`, file in `crates/kosmos/examples/scheletri/`, la ricetta ne include il codice e un test fallisce se divergono). In testa `use kosmos::prelude::*;`; layout con le primitive `Row`/`Stack`/`Cluster`/`Inset`/`Spacer`/`Frame`, non con `div()`; l'app lancia `kosmos::guard::Guard` sulle sue viste (cricchetto) |
 | piano v2 (direttive, traguardi misurabili, strategia per il renderer, fasi F1 → F3 → F2 → F4, adozione continua nelle app) | `docs/PIANO.md`; evidenze in `docs/analisi-2026-11-23/`, rimisura in `docs/analisi-2026-11-24/` |
+| ricognizione di progetti GPUI altrui (gpui-kit, Zed `ui`/`picker`, gpui): schede, proposte, licenze | skill `ricognizione`; esiti in `docs/ricognizioni/<nome>/` (`PROPOSTE.md`, `MISURA.md`); fonti GPL solo clean-room (`barriera.py`, `somiglianza.py`); `scripts/ricognizione/vigila.sh` → `docs/ricognizioni/DELTA.md` (cron mensile) |
 | decisione sul renderer (A `kosmos::fx` per lo statico, B solo upstream/GPUI Fast, C riferimento) | `docs/RENDERER.md` |
 | valori di stile (Palette, Shape, Motion, Elevation, Fonts) | `crates/kosmos/src/tokens.rs`; preset in `src/presets/` (athena, riftgate_mono) con test di contrasto |
 | tutti i componenti con i due preset | `cargo run --example vetrina` (`KOSMOS_THEME=mono`, `KOSMOS_LIGHT=1`, `KOSMOS_SMOKE_SECS=n`) |
@@ -106,7 +107,7 @@ Senza il `touch`, se il ramo è già compilato, `cargo run` esegue il binario de
 
 ## Strumenti per gli agenti
 
-Workflow degli agenti: ricetta `ottimizza-claude` rev. 2026-12-05.1 (`~/.claude/skills/ottimizza-claude/RICETTA.md`). Il cargo dello shim passa poi dal semaforo di compilazione di build-kit (`~/.local/bin/cargo` = `gx-cargo`, al più 3 insieme) e il link dal `gx-cc-lld` globale con lo slot di link (2): nessun override in `.cargo/config.toml`, non aggiungerlo.
+Workflow degli agenti: ricetta `ottimizza-claude` rev. 2026-12-13.1 (`~/.claude/skills/ottimizza-claude/RICETTA.md`; §7 host remoti non applicabile: l'autopilota gira solo qui). Il cargo dello shim passa poi dal semaforo di compilazione di build-kit (`~/.local/bin/cargo` = `gx-cargo`, al più 3 insieme) e il link dal `gx-cc-lld` globale con lo slot di link (2): nessun override in `.cargo/config.toml`, non aggiungerlo.
 Kosmos si sviluppa da qui (prima da sessioni aperte in Athena); l'autopilota modifica anche Athena e Riftgate (direttiva 2026-11-24), regole in `autopilota-nota.md` §APP; le regole dell'autopilota stanno in `scripts/agent/autopilota-nota.md`.
 
 | Cosa | Dove |

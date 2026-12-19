@@ -22,7 +22,7 @@ tutte chiuse o assorbite qui) sta nella storia di git (`git log -- docs/PIANO.md
   `docs/analisi-2026-11-24/`.
 - **2026-12-17** — Kosmos è la fonte di verità e si aggiorna per primo; le app (Riftgate, Athena, Iris, Atlas) lo
   seguono. Nuova funzione: la **ricognizione** (modalità agentica: un agente analizza un progetto GPUI open source e
-  propone componenti e metodologie da portare in Kosmos, con le licenze rispettate; `handoff/ricognizione/`). Riftgate
+  propone componenti e metodologie da portare in Kosmos, con le licenze rispettate; `docs/ricognizioni/METODO.md`). Riftgate
   si migra **per intero** con arrotondamenti ammessi (`riftgate:handoff/kosmos-2`, MIG-11..13); ordine in
   `handoff/f3-agenti/README.md` «Ripianificazione del 2026-12-17».
 
@@ -91,6 +91,7 @@ primitive e guardia; la resa non sblocca misure sulle app e, fatta dopo, si coll
 | F0 | `f0-strumenti` (chiuso, cancellato) | strumenti del ciclo, `gpui-kit` aggiornato, tre spike sul renderer, ADR | `scripts/agent/verify.sh` verde, baseline di regressione nel repo, `docs/RENDERER.md` deciso | **fatta** 2026-11-23, tag `v2.0.0-alpha.1`: `verify.sh --full` esce 0 (75 s a caldo), `regressione.sh` esce 0 su 228 catture (nessuna differenza oltre 0,005%), `RENDERER.md` «Stato: deciso», 14 voci su 14 |
 | F1 | `f1-fondamenta` (chiuso, cancellato; resti in `docs/f1/`) | feature passive; **adozione v2 nelle app**; catalogo generato, alias, hook; guardie di comportamento | traguardo 1, guardie verdi, nessuna ALTA aperta; Athena e Riftgate sul tag alpha di chiusura con la loro verifica verde; riga «Uso» di base | **fatta** 2026-11-25, tag `v2.0.0-alpha.4` (56cbf23), 47 voci su 47. Rimisura alla transizione: `verify.sh --full` esce 0, `regressione.sh` esce 0 su 264 catture, `albero.py` 88 dump e 6.859 nodi con 0 difetti, `kpi.py` px di spaziatura 0, senza focus / senza ruolo 0 / 0, hover istantanei 0, indice del catalogo 5.850 token; nessuna ALTA aperta (una lasciata al proprietario, §Residui); Athena (b5f688e1) e Riftgate (818395bfd) dichiarano il tag, verifica delle app verde alla chiusura (P-18: Athena 6.321 test e il solo rosso già presente `plan_edit`, Riftgate desktop-native 311+6+3), non rieseguita alla transizione; righe KPI e Uso «chiusura F1» in `MISURE.md` |
 | RQ | `f4-richieste` (chiuso, cancellato; resti in `docs/f4-richieste/`) | fuori dall'ordine delle fasi, su decisione del proprietario (2026-12-05): tutte le richieste aperte delle app a Kosmos (Riftgate, Atlas, Athena), RQ-01..RQ-17; non è la F4 di chiusura | nessuna richiesta `stato: aperta`, Athena e Riftgate sul tag di chiusura con la loro verifica verde, `scripts/agent/verify.sh` verde | **fatta** 2026-12-13, tag `v2.0.0-alpha.15` (eb3a500), 17 voci su 17. Rimisura alla transizione: 12 richieste, tutte `stato: risposta`; `scripts/agent/verify.sh` esce 0 (clippy e test); `Cargo.lock` di Athena (8436a843) e di Riftgate (94fb84ce0) fissano eb3a500; Riftgate `desktop-native` su master 51ab0b20f: `cargo build` esce 0, lib 419 test verdi, solo rosso `kosmos_guard` (4 violazioni di cricchetto nel codice dell'app, già rosso prima del bump); Athena non rieseguita alla transizione (RQ-16, 2026-12-11: 6.935 test verdi e gli stessi 7 rossi di prima del bump, clippy verde). `verify.sh --full` esce 1 per 4 difetti di `albero.py` nati prima (voce C-05 di F3). Righe KPI e Uso «chiusura f4-richieste» in `MISURE.md` |
+| RC | `ricognizione` (chiuso, cancellato; metodo in `docs/ricognizioni/METODO.md` e `FORMATO.md`) | fuori dall'ordine delle fasi, su decisione del proprietario (2026-12-17): modalità agentica di ricognizione dei progetti GPUI altrui (CLI, skill, agente `ricognitore`, barriera delle licenze, vigilanza mensile), RC-00..RC-07; propone, non implementa | primo caso misurato (`MISURA.md`), `PROPOSTE.md` del caso grande, caso GPL oltre la barriera, vigilanza in cron | **fatta** 2026-12-19, nessun tag (niente in `crates/`, app non toccate), 8 voci su 8. Rimisura alla transizione: `python3 -m unittest discover -s scripts/ricognizione/test` 33 test verdi; `docs/ricognizioni/gpui-kit-command/MISURA.md`, `gpui-kit-component/PROPOSTE.md` e `zed-ui/PROPOSTE.md` presenti; `barriera.py docs/ricognizioni/zed-ui` esce 0; crontab `0 5 1 * *` con `vigila.sh`; `scripts/agent/verify.sh` alla chiusura (commit della transizione) |
 | F3 | `f3-agenti` | censimento delle catene, primitive di layout, prelude, guardia per le app, codemod, scheletri, migrazione delle schermate a zero pixel, prova d'uso | traguardi 3, 4, 5 misurati sulle app | in corso: 20 voci su 38 (handoff del 2026-11-25, residuo ripianificato il 2026-12-13 con le voci AD-11c, A-18, A-19, C-03, C-04, C-05) |
 | F2 | `f2-resa` | lettura di Rune, soglia dei fotogrammi, `kosmos-core`, `kosmos::fx`, tracking, GPUI Fast, pagina «Resa» | traguardo 2; le app sul tag col preset aggiornato, fotogrammi sotto soglia | da fare |
 | F4 | `f4-chiusura` | `v2.0.0`, guida di migrazione finale, app su `v2.0.0`, misura finale | Athena e Riftgate su `tag = "v2.0.0"` con verifica verde; traguardi 1-5 in `MISURE.md` con `kpi.py`, `uso.py` e A-09 | da fare |
@@ -251,6 +252,19 @@ orienta il piano (`handoff/f3-agenti/MAPPA.md` §5): Riftgate scrive `.gap(px(` 
 ## Residui per il proprietario
 
 Ciò che le fasi chiuse lasciano a chi decide o a chi può provare su un dispositivo. Una riga si toglie quando è risolta.
+
+**Da ricognizione (2026-12-19)** (nessuna blocca altro lavoro)
+
+- **gpui-kit 1.0**: salto ora o no (raccomandazione: non ora), numeri in `docs/ricognizioni/gpui-kit-component/PROPOSTE.md`.
+- **Regola agy per i componenti di porting** (nati da una proposta, copiati o clean-room): li crea agy o Claude li porta
+  dalla scheda? Catture e tavola restano in ogni caso.
+- **Esc a due tempi della palette** (RCP-gpui-kit-command-05).
+- **Proposte zed-ui**: avviare 01 (chip a interruttore, domanda di Athena) e 03 (`CopyButton`)? Il Picker generico (08)
+  cambia il nucleo della palette: da pianificare con opus.
+- **Non misurato**: costo e durata della sintesi opus di zed-ui; le ipotesi delle schede Zed su accessibilità del picker
+  e `PopupMenu` (le misura RCP-zed-ui-05).
+- **`.pyc` tracciati per errore**: `scripts/ricognizione/__pycache__/` e altri 22 `.pyc` sono in git e si rigenerano a ogni
+  esecuzione; da togliere con `git rm --cached` e una riga `__pycache__/` in `.gitignore` (oggi solo `scripts/__pycache__/`).
 
 **Da f4-richieste (2026-12-13)**
 

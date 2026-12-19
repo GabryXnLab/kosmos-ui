@@ -1,0 +1,580 @@
+[
+ {
+  "famiglia": "base/text",
+  "elementi": [
+   "CodeBlock",
+   "CustomBlockElement",
+   "EditorSink",
+   "FlowPosition",
+   "Inline",
+   "InlineElement",
+   "InlineFlow",
+   "InlineNode",
+   "InlineObject",
+   "MarkdownExtensions",
+   "MarkdownNode",
+   "MarkdownPlugin",
+   "MeasuredInlineObject",
+   "Minify",
+   "PaintedLines",
+   "Paragraph",
+   "RenderContext",
+   "TableCellElement",
+   "TextMark",
+   "TextViewDefaults",
+   "TextViewMotion",
+   "TextViewState"
+  ],
+  "file_riga": [
+   "crates/base/src/text/caret.rs:12",
+   "crates/base/src/text/editor_host.rs:188",
+   "crates/base/src/text/editor_host.rs:67",
+   "crates/base/src/text/editor_seam.rs:17",
+   "crates/base/src/text/format/html5minify/mod.rs:16",
+   "crates/base/src/text/inline.rs:402",
+   "crates/base/src/text/inline_element.rs:8",
+   "crates/base/src/text/inline_flow.rs:35",
+   "crates/base/src/text/inline_object.rs:201",
+   "crates/base/src/text/inline_object.rs:42",
+   "crates/base/src/text/markdown_ext.rs:111",
+   "crates/base/src/text/markdown_ext.rs:257"
+  ],
+  "righe": 7964,
+  "domanda": 4,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/toggle",
+  "elementi": [
+   "ToggleStyles"
+  ],
+  "file_riga": [
+   "crates/base/src/toggle.rs:37"
+  ],
+  "righe": 18,
+  "domanda": 3,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/avatar",
+  "elementi": [
+   "AvatarFallback",
+   "AvatarImage"
+  ],
+  "file_riga": [
+   "crates/base/src/avatar.rs:111",
+   "crates/base/src/avatar.rs:69"
+  ],
+  "righe": 78,
+  "domanda": 2,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/link",
+  "elementi": [
+   "LinkStyles"
+  ],
+  "file_riga": [
+   "crates/base/src/link.rs:41"
+  ],
+  "righe": 11,
+  "domanda": 2,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/input",
+  "elementi": [
+   "AutoClosingPair",
+   "CodeActionProvider",
+   "CompletionProvider",
+   "DefinitionProvider",
+   "Diagnostic",
+   "DocumentColorProvider",
+   "DocumentRangeSemanticTokensProvider",
+   "EditorLineNumberRenderer",
+   "EditorScrollbar",
+   "GutterDecoration",
+   "HighlightStyleResolver",
+   "HoverProvider",
+   "InlayHintProvider",
+   "InlineToken",
+   "InputAccessibility",
+   "InputBase",
+   "InputBaseState",
+   "InputContextMenuCapabilities",
+   "InputExtras",
+   "InputHighlighter",
+   "InputModeKind",
+   "InputStyles",
+   "LanguageConfig",
+   "LanguageProvider",
+   "LineDecoration",
+   "LineDecorationProvider",
+   "Lsp",
+   "MultiLineMode",
+   "OverviewRulerDecoration",
+   "RangeDecoration",
+   "RopeExt",
+   "Sealed",
+   "SpacerProvider",
+   "SpellChecker",
+   "SyntaxContextProvider",
+   "TextElement",
+   "TrackedDecoration"
+  ],
+  "file_riga": [
+   "crates/base/src/input/base/element.rs:1184",
+   "crates/base/src/input/base/element.rs:461",
+   "crates/base/src/input/base/inline_tokens.rs:12",
+   "crates/base/src/input/base/kind.rs:103",
+   "crates/base/src/input/base/kind.rs:213",
+   "crates/base/src/input/base/kind.rs:56",
+   "crates/base/src/input/base/kind.rs:87",
+   "crates/base/src/input/base/mod.rs:127",
+   "crates/base/src/input/base/mod.rs:237",
+   "crates/base/src/input/base/mod.rs:25",
+   "crates/base/src/input/base/rope_ext.rs:82",
+   "crates/base/src/input/base/spelling.rs:17"
+  ],
+  "righe": 22094,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/plot",
+  "elementi": [
+   "AxisText",
+   "Bar",
+   "Pie",
+   "PlotAppearScope",
+   "PlotAxis",
+   "PlotElement",
+   "PlotMotion",
+   "PlotValue",
+   "RadialLine",
+   "Sankey",
+   "ScaleBand",
+   "ScaleOrdinal",
+   "Sealed"
+  ],
+  "file_riga": [
+   "crates/base/src/plot/appear.rs:113",
+   "crates/base/src/plot/axis.rs:53",
+   "crates/base/src/plot/axis.rs:88",
+   "crates/base/src/plot/element.rs:30",
+   "crates/base/src/plot/mod.rs:45",
+   "crates/base/src/plot/scale.rs:19",
+   "crates/base/src/plot/scale/band.rs:10",
+   "crates/base/src/plot/scale/ordinal.rs:4",
+   "crates/base/src/plot/scale/sealed.rs:2",
+   "crates/base/src/plot/shape/bar.rs:50",
+   "crates/base/src/plot/shape/pie.rs:8",
+   "crates/base/src/plot/shape/radial_line.rs:27"
+  ],
+  "righe": 1685,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/root",
+  "elementi": [
+   "Root",
+   "RootPlugin"
+  ],
+  "file_riga": [
+   "crates/base/src/root.rs:134",
+   "crates/base/src/root.rs:74"
+  ],
+  "righe": 245,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/accordion",
+  "elementi": [
+   "AccordionHeader",
+   "AccordionPanel",
+   "AccordionTrigger"
+  ],
+  "file_riga": [
+   "crates/base/src/accordion.rs:138",
+   "crates/base/src/accordion.rs:208",
+   "crates/base/src/accordion.rs:278"
+  ],
+  "righe": 215,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "component/input",
+  "elementi": [
+   "BareInput",
+   "InheritedColor",
+   "InputA11yProbe",
+   "PopoverSurface"
+  ],
+  "file_riga": [
+   "crates/component/src/input/input.rs:1497",
+   "crates/component/src/input/input.rs:1782",
+   "crates/component/src/input/input.rs:1793",
+   "crates/component/src/input/popovers/hover_popover.rs:182"
+  ],
+  "righe": 201,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/popover",
+  "elementi": [
+   "PopoverState"
+  ],
+  "file_riga": [
+   "crates/base/src/popover.rs:39"
+  ],
+  "righe": 191,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "component/table",
+  "elementi": [
+   "TableRowCells"
+  ],
+  "file_riga": [
+   "crates/component/src/table/state.rs:192"
+  ],
+  "righe": 105,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "component/title_bar",
+  "elementi": [
+   "WindowControl"
+  ],
+  "file_riga": [
+   "crates/component/src/title_bar.rs:264"
+  ],
+  "righe": 64,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/theme",
+  "elementi": [
+   "PlotTheme",
+   "ScrollbarTheme"
+  ],
+  "file_riga": [
+   "crates/base/src/theme.rs:109",
+   "crates/base/src/theme.rs:65"
+  ],
+  "righe": 56,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "component/root",
+  "elementi": [
+   "WindowStateHost"
+  ],
+  "file_riga": [
+   "crates/component/src/root.rs:36"
+  ],
+  "righe": 52,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/button",
+  "elementi": [
+   "ButtonStyles"
+  ],
+  "file_riga": [
+   "crates/base/src/button.rs:189"
+  ],
+  "righe": 20,
+  "domanda": 1,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/dock",
+  "elementi": [
+   "DockArea",
+   "DockAreaRenderer",
+   "DockLayout",
+   "DockSizing",
+   "DragPanel",
+   "PanelBuilder",
+   "PanelSource",
+   "PlaceholderPanel",
+   "TabGroup",
+   "TabGroupConstraints",
+   "TabGroupRenderer"
+  ],
+  "file_riga": [
+   "crates/base/src/dock/dock_area.rs:2153",
+   "crates/base/src/dock/dock_area.rs:2281",
+   "crates/base/src/dock/dock_area.rs:99",
+   "crates/base/src/dock/dock_placement.rs:20",
+   "crates/base/src/dock/drag.rs:34",
+   "crates/base/src/dock/layout/builder.rs:24",
+   "crates/base/src/dock/state_convert.rs:15",
+   "crates/base/src/dock/state_convert.rs:72",
+   "crates/base/src/dock/tab_group.rs:161",
+   "crates/base/src/dock/tab_group.rs:62",
+   "crates/base/src/dock/tab_group.rs:931"
+  ],
+  "righe": 3444,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "crates/base",
+  "elementi": [
+   "BaseShowcase",
+   "ComponentPage",
+   "DragPreview",
+   "Example",
+   "MotionExample",
+   "ShowcasePage",
+   "ShowcasePanel"
+  ],
+  "file_riga": [
+   "crates/base/examples/motion/mod.rs:75",
+   "crates/base/examples/native/src/bin/scroll_bounce.rs:22",
+   "crates/base/examples/showcase/components/dock.rs:22",
+   "crates/base/examples/showcase/components/dock.rs:80",
+   "crates/base/examples/showcase/components/nav_stack.rs:9",
+   "crates/base/examples/showcase/mod.rs:130",
+   "crates/base/examples/showcase/mod.rs:688"
+  ],
+  "righe": 1473,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/questionnaire",
+  "elementi": [
+   "QuestionnaireAnswer",
+   "QuestionnaireChoiceDefinition",
+   "QuestionnaireInputDefinition",
+   "QuestionnaireItemDefinition",
+   "QuestionnaireState"
+  ],
+  "file_riga": [
+   "crates/base/src/questionnaire/state.rs:33",
+   "crates/base/src/questionnaire/types.rs:108",
+   "crates/base/src/questionnaire/types.rs:13",
+   "crates/base/src/questionnaire/types.rs:254",
+   "crates/base/src/questionnaire/types.rs:73"
+  ],
+  "righe": 1461,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/scrollbar",
+  "elementi": [
+   "Scrollbar",
+   "ScrollbarHandle",
+   "ScrollbarMotion",
+   "ScrollbarStyles",
+   "ScrollbarThumbStyle",
+   "ScrollbarTrackStyle"
+  ],
+  "file_riga": [
+   "crates/base/src/scrollbar.rs:289",
+   "crates/base/src/scrollbar.rs:682",
+   "crates/base/src/scrollbar.rs:69",
+   "crates/base/src/scrollbar.rs:709",
+   "crates/base/src/scrollbar.rs:748",
+   "crates/base/src/scrollbar.rs:856"
+  ],
+  "righe": 1330,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/grid_layout",
+  "elementi": [
+   "GridArea",
+   "GridDragPreview",
+   "GridItem",
+   "GridLayout",
+   "GridLayoutState"
+  ],
+  "file_riga": [
+   "crates/base/src/grid_layout/grid_layout.rs:198",
+   "crates/base/src/grid_layout/grid_layout.rs:272",
+   "crates/base/src/grid_layout/grid_layout.rs:59",
+   "crates/base/src/grid_layout/layout.rs:24",
+   "crates/base/src/grid_layout/state.rs:154"
+  ],
+  "righe": 1097,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/scroll_bounce",
+  "elementi": [
+   "ScrollBounce",
+   "ScrollBounceMotion"
+  ],
+  "file_riga": [
+   "crates/base/src/scroll_bounce.rs:149",
+   "crates/base/src/scroll_bounce.rs:28"
+  ],
+  "righe": 1007,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/resizable",
+  "elementi": [
+   "DragPanel",
+   "ResizablePanel",
+   "ResizablePanelGroup",
+   "ResizeHandle",
+   "ResizePanelGroupElement"
+  ],
+  "file_riga": [
+   "crates/base/src/resizable/panel.rs:19",
+   "crates/base/src/resizable/panel.rs:244",
+   "crates/base/src/resizable/panel.rs:28",
+   "crates/base/src/resizable/panel.rs:426",
+   "crates/base/src/resizable/resize_handle.rs:155"
+  ],
+  "righe": 860,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/virtual_list",
+  "elementi": [
+   "VirtualList"
+  ],
+  "file_riga": [
+   "crates/base/src/virtual_list.rs:236"
+  ],
+  "righe": 645,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/motion",
+  "elementi": [
+   "Discrete",
+   "Interpolate",
+   "Keyframe",
+   "MotionReveal",
+   "Presence",
+   "Sequence",
+   "Timing",
+   "Transition"
+  ],
+  "file_riga": [
+   "crates/base/src/motion.rs:122",
+   "crates/base/src/motion.rs:36",
+   "crates/base/src/motion/keyframes.rs:111",
+   "crates/base/src/motion/keyframes.rs:6",
+   "crates/base/src/motion/presence.rs:28",
+   "crates/base/src/motion/reveal.rs:7",
+   "crates/base/src/motion/sequence.rs:92",
+   "crates/base/src/motion/timing.rs:74"
+  ],
+  "righe": 569,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/calendar",
+  "elementi": [
+   "CalendarItem",
+   "CalendarItemState",
+   "CalendarState"
+  ],
+  "file_riga": [
+   "crates/base/src/calendar.rs:172",
+   "crates/base/src/calendar.rs:540",
+   "crates/base/src/calendar.rs:617"
+  ],
+  "righe": 483,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/text_selection",
+  "elementi": [
+   "KeepTextSelection",
+   "TextSelectionContainment",
+   "TextSelectionLayer",
+   "TextSelectionRegistration",
+   "TextSelectionScopeMarker"
+  ],
+  "file_riga": [
+   "crates/base/src/text_selection.rs:222",
+   "crates/base/src/text_selection.rs:3754",
+   "crates/base/src/text_selection.rs:3761",
+   "crates/base/src/text_selection.rs:3845",
+   "crates/base/src/text_selection.rs:3941"
+  ],
+  "righe": 469,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/positioner",
+  "elementi": [
+   "Positioner"
+  ],
+  "file_riga": [
+   "crates/base/src/positioner.rs:75"
+  ],
+  "righe": 461,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/color_picker",
+  "elementi": [
+   "ColorPickerState",
+   "ColorSwatch"
+  ],
+  "file_riga": [
+   "crates/base/src/color_picker.rs:177",
+   "crates/base/src/color_picker.rs:612"
+  ],
+  "righe": 450,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "base/scrollable_mask",
+  "elementi": [
+   "RoundedFrameCover",
+   "ScrollableMask"
+  ],
+  "file_riga": [
+   "crates/base/src/scrollable_mask.rs:131",
+   "crates/base/src/scrollable_mask.rs:342"
+  ],
+  "righe": 437,
+  "domanda": 0,
+  "dipendenze_interne": []
+ },
+ {
+  "famiglia": "component/message_scroller",
+  "elementi": [
+   "MessageScrollerState",
+   "Settled"
+  ],
+  "file_riga": [
+   "crates/component/src/message_scroller.rs:23",
+   "crates/component/src/message_scroller.rs:724"
+  ],
+  "righe": 423,
+  "domanda": 0,
+  "dipendenze_interne": []
+ }
+]

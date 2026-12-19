@@ -1,0 +1,21 @@
+# Fonti sorvegliate da scripts/ricognizione/vigila.sh (cron mensile, zero token).
+# `caso`: cartella di docs/ricognizioni/ con l'analisi di riferimento (catalogo.jsonl, FONTE.md).
+# Una fonte senza caso (o col caso vuoto) crea il riferimento alla prima esecuzione.
+
+[[fonte]]
+nome = "gpui-kit"
+url = "https://github.com/longbridge/gpui-kit"
+percorso = "crates/component,crates/base"
+caso = "gpui-kit-component"
+
+[[fonte]]
+nome = "zed-ui"
+url = "https://github.com/zed-industries/zed"
+percorso = "crates/ui,crates/picker"
+caso = "zed-ui"
+
+[[fonte]]
+nome = "gpui"
+url = "https://github.com/zed-industries/gpui"
+percorso = ""
+caso = "gpui"

@@ -165,5 +165,57 @@ class Riscrittura(unittest.TestCase):
         self.assertIn(".child(div().flex_1().child(campo)).child(Spacer::new())", nuovo)
 
 
+KT = "use kosmos::prelude::*;\n"
+
+
+class SuperficieDiTesto(unittest.TestCase):
+    """M-1 / M-3 di MANCA-ATHENA: forme a resa identica, il resto saltato col motivo."""
+
+    def t(self, corpo):
+        return r("fn v() { x.child(" + corpo + ") }\n", base=K)
+
+    def test_text_dim_text_note_e_faint(self):
+        nuovo, n, _ = self.t('div().text_dim(cx).child("a")')
+        self.assertEqual(n, 1)
+        self.assertIn('x.child(Text::inherit("a").ink(Ink::Fg2).selectable(false))', nuovo)
+        self.assertIn('Text::caption(format!("{}", e)).ink(Ink::Fg3).selectable(false)', self.t('div().text_note(cx).child(format!("{}", e))')[0])
+        self.assertIn('Text::inherit(s::X()).ink(Ink::Fg3)', self.t("div().text_faint(cx).child(s::X())")[0])
+
+    def test_peso_colore_e_tono(self):
+        nuovo, n, _ = self.t('div().font_weight(FontWeight::MEDIUM).child("a")')
+        self.assertIn('Text::inherit("a").weight(Weight::Medium).selectable(false)', nuovo)
+        self.assertIn('Text::inherit("a").ink(Ink::Fg2)', self.t('div().text_color(p.fg2).child("a")')[0])
+        self.assertIn('Text::inherit("a").tone(Tone::Warn)', self.t('div().text_color(p.warn).child("a")')[0])
+
+    def test_taglia_da_type_scale(self):
+        src = 'div().text_size(Kosmos::get(cx).theme.type_scale.small.size).text_dim(cx).child("a")'
+        self.assertIn('Text::inherit("a").ink(Ink::Fg2).role_size(TypeRole::Small)', self.t(src)[0])
+        self.assertIn("TypeRole::BodyCompact", self.t("div().text_size(Kosmos::get(cx).theme.type_scale.body_compact.size).child(\"a\")")[0])
+
+    def test_imports_della_regola(self):
+        nuovo, _, _ = r('fn v() { x.child(div().text_dim(cx).child("a")) }\n', base="")
+        self.assertTrue(nuovo.startswith(KT))
+
+    def test_saltate_col_motivo(self):
+        for src, motivo in [
+            ("div().text_dim(cx).child(e)", "figlio di tipo non noto"),
+            ('div().text_dim(cx).text_color(p.fg).child("a")', "più di un colore"),
+            ('div().text_note(cx).text_color(p.fg).child("a")', "text_note con altra"),
+            ('div().font_weight(FontWeight::BOLD).child("a")', "solo MEDIUM e SEMIBOLD"),
+            ('div().text_color(theme_color).child("a")', "non è un colore di Palette"),
+            ('div().text_size(px(12.)).child("a")', "non è un gradino"),
+        ]:
+            nuovo, n, saltate = self.t(src)
+            self.assertEqual(n, 0, src)
+            self.assertTrue(any(motivo in m for _, m in saltate), (src, saltate))
+        # non è solo testo (sfondo, nessun figlio, più figli): resta «classe superficie» o non si tocca
+        for src in ['div().text_dim(cx).bg(c).child("a")', 'div().text_dim(cx).child("a").child("b")', 'div().text_dim(cx).child("a").id("k")']:
+            self.assertEqual(self.t(src)[1], 0, src)
+
+    def test_idempotente(self):
+        una, _, _ = self.t('div().text_dim(cx).child("a")')
+        self.assertEqual(r(una, base="")[1], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

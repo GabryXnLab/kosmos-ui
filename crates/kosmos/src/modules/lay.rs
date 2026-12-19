@@ -68,6 +68,7 @@ pub(crate) struct Lay {
     pub(crate) fixed: bool,
     pub(crate) fill: bool,
     pub(crate) fill_w: bool,
+    pub(crate) fill_h: bool,
     pub(crate) hug: bool,
     pub(crate) no_min_w: bool,
     pub(crate) no_min_h: bool,
@@ -92,6 +93,7 @@ impl Lay {
             fixed: false,
             fill: false,
             fill_w: false,
+            fill_h: false,
             hug: false,
             no_min_w: false,
             no_min_h: false,
@@ -187,6 +189,7 @@ impl Lay {
         d = if self.fixed { d.flex_none() } else { d };
         d = if self.fill { d.size_full() } else { d };
         d = if self.fill_w { d.w_full() } else { d };
+        d = if self.fill_h { d.h_full() } else { d };
         d = if self.no_min_w { d.min_w_0() } else { d };
         d = if self.no_min_h { d.min_h_0() } else { d };
         self.div = match self.align_self {
@@ -355,6 +358,12 @@ macro_rules! primitive {
             /// Tutta la larghezza del genitore (`w_full`).
             pub fn fill_w(mut self) -> Self {
                 self.0.fill_w = true;
+                self
+            }
+
+            /// Tutta l'altezza del genitore (`h_full`).
+            pub fn fill_h(mut self) -> Self {
+                self.0.fill_h = true;
                 self
             }
 

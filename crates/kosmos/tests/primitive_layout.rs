@@ -152,11 +152,12 @@ fn box_cases() -> Vec<Case> {
     }
     // Metodi comuni, dentro una riga (asse principale) e una colonna (trasversale).
     type Common = (&'static str, fn(Inset) -> Inset, fn(Div) -> Div);
-    let common: [Common; 9] = [
+    let common: [Common; 10] = [
         ("grow", Inset::grow, |d| d.flex_1()),
         ("fixed", Inset::fixed, |d| d.flex_none()),
         ("fill", Inset::fill, |d| d.size_full()),
         ("fill_w", Inset::fill_w, |d| d.w_full()),
+        ("fill_h", Inset::fill_h, |d| d.h_full()),
         ("no_min_w", |i| i.grow().no_min_w(), |d| d.flex_1().min_w_0()),
         ("no_min_h", |i| i.grow().no_min_h(), |d| d.flex_1().min_h_0()),
         ("align_self start", |i| i.align_self(Items::Start), |d| d.self_start()),
