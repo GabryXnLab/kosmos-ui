@@ -20,6 +20,7 @@ mod diff_view;
 mod elementi;
 mod field_revealable;
 mod focus_keys;
+mod rail_footer;
 mod fullscreen;
 mod grid12;
 mod inserimento;

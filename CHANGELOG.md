@@ -2,6 +2,7 @@
 
 Dai tag git (messaggio del tag, o i commit feat, fix e merge dal tag precedente); rotture di firma della v2 in `docs/MIGRAZIONE-2.md`. Si riscrive al rilascio con `python3 scripts/catalogo.py --changelog`.
 
+- **Non rilasciato** `Frame::fill_h` e `Text::role_size(TypeRole)`; il codemod `catene.py --riscrivi` riscrive le superficie di solo testo in `Text::inherit/caption` (AD-11d, M-1..M-3 di MANCA-ATHENA); `Rail::footer` (zona che scorre e piede fisso) e `NavItem` che tronca l'etichetta con tooltip se troncata (RQ-RAIL, richiesta Riftgate 2026-12-18)
 - **v2.0.0-alpha.18** (2026-12-18) Text::inherit e Ink::Inherit (K-RG-01, Ink::color ora Option<Hsla>), MasterDetail rifinito (K-RG-02), Chart e Sparkline con misure mancanti, BarChart::unmeasured, Timeline::hour_lanes (K-RG-03a), PipelineFlow, LinkDiagram, LinkRate (K-RG-03b), Stages con tappe verticali (K-RG-03c)
 - **v2.0.0-alpha.17** (2026-12-13) MasterDetail a colonne (RQ-18), Card::radius ed Elevation::Flat, ruoli micro e nano (RQ-19), scheletro pagina-dashboard e alias Eyebrow (A-09b)
 - **v2.0.0-alpha.16** (2026-12-13) MasterDetail: elenco a una sola fermata di Tab con frecce a focus reale (A-18, FocusGroup::no_arrows, GroupArrows::None); NumberInput con nome accessibile e SettingsForm che gli passa l'etichetta della riga (C-05); test del titolo bilanciato senza tetto a tempo di parete (C-04)

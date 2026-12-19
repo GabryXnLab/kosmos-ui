@@ -197,6 +197,7 @@ pub struct Text {
     tone: Option<Tone>,
     inherit: bool,
     weight: Option<Weight>,
+    size: Option<TypeRole>,
     selectable: Option<bool>,
     balanced: Option<bool>,
     lines: Option<usize>,
@@ -213,9 +214,11 @@ macro_rules! variants {
 }
 
 impl Text {
+    /// Con una variante esplicita. Il solo testo si scrive col costruttore del ruolo: `Text::hero`, `display`, `h1`, `h2`, `h3`,
+    /// `lead`, `body`, `body_strong`, `caption`, `detail`, `body_compact`, `overline`, `numeric`, `code`, `micro`, `nano`.
     #[track_caller]
     pub fn new(variant: TextVariant, text: impl Into<SharedString>) -> Self {
-        Self { text: text.into(), variant, ink: None, tone: None, inherit: false, weight: None, selectable: None, balanced: None, lines: None, leading: None, id: None, caller: std::panic::Location::caller(), style: StyleRefinement::default() }
+        Self { text: text.into(), variant, ink: None, tone: None, inherit: false, weight: None, size: None, selectable: None, balanced: None, lines: None, leading: None, id: None, caller: std::panic::Location::caller(), style: StyleRefinement::default() }
     }
 
     /// Testo che eredita dal genitore taglia, interlinea e colore (una riga di lista, una cella, un'etichetta dentro un
@@ -228,6 +231,13 @@ impl Text {
     /// Peso al posto di quello del ruolo (o ereditato).
     pub fn weight(mut self, w: Weight) -> Self {
         self.weight = Some(w);
+        self
+    }
+
+    /// Solo la taglia del gradino della scala (senza interlinea né peso): per un testo che eredita il resto
+    /// (`Text::inherit(..).role_size(TypeRole::Small)`, al posto di `text_size(type_scale.small.size)`).
+    pub fn role_size(mut self, r: TypeRole) -> Self {
+        self.size = Some(r);
         self
     }
 
@@ -310,6 +320,9 @@ impl Text {
         };
         if let Some(c) = color {
             d = d.text_color(c);
+        }
+        if let Some(r) = self.size {
+            d = d.text_size(theme.type_scale.style(r).size);
         }
         if let Some(r) = self.leading {
             d = d.line_height(relative(r));
@@ -413,6 +426,17 @@ mod tests {
             let r = st(super::Text::detail("x").ink(Ink::Inherit));
             assert!(r.text.font_size.is_some() && r.text.line_height.is_some() && r.text.color.is_none());
             assert!(st(super::Text::detail("x")).text.color.is_some());
+        }
+    }
+
+    #[test]
+    fn role_size_sets_only_the_size_of_the_step() {
+        for t in [presets::athena(), presets::riftgate_mono()] {
+            let p = t.palette(true);
+            let st = |x: super::Text| x.frame(&t, p).style().clone();
+            let a = st(super::Text::inherit("x").role_size(TypeRole::Small));
+            assert_eq!(a.text.font_size.map(|s| s.to_pixels(gpui_kit::px(16.))), Some(t.type_scale.small.size));
+            assert!(a.text.line_height.is_none() && a.text.color.is_none() && a.text.font_weight.is_none());
         }
     }
 

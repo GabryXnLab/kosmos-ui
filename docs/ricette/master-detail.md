@@ -75,7 +75,8 @@ impl Scheletro {
                 MetricTile::new("Revisioni", Some(4.), "").into_any_element(),
             ])).child(Row::new().child(ProgressRing::new(0.72).tile_size(TileSize::Lg)).child(ProgressRing::maybe(None).tile_size(TileSize::Lg))).into_any_element()
         };
-        let elenco = cx.new(|cx| MasterDetail::new("elementi", items, Some("Cerca un elemento"), detail, window, cx).columns(colonne));
+        // `.ratio` = quota iniziale dell'elenco (0,34 di default; più colonne servono, più va alzata: a 1440 px con 0,34 le colonne di priorità bassa spariscono); `.min(elenco, dettaglio)` i minimi in px
+        let elenco = cx.new(|cx| MasterDetail::new("elementi", items, Some("Cerca un elemento"), detail, window, cx).columns(colonne).ratio(0.45));
         elenco.update(cx, |l, cx| l.select("alfa", cx));
         let _sub = cx.subscribe(&elenco, |_, _, ev: &MasterDetailEvent, _| {
             let MasterDetailEvent::Selected(_id) = ev else { return }; // la scelta, se l'app la deve ricordare
@@ -86,7 +87,8 @@ impl Scheletro {
 
 impl Render for Scheletro {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        Page::new("Elementi").subtitle("Catalogo e dettaglio").child(Frame::new().h(Extent::Units(120)).child(self.elenco.clone()))
+        // le azioni della pagina stanno in alto a destra: `.action(..)`, una per pulsante
+        Page::new("Elementi").subtitle("Catalogo e dettaglio").action(Button::new("nuovo", "Nuovo").primary().icon(IconName::Plus)).child(Frame::new().h(Extent::Units(120)).child(self.elenco.clone()))
     }
 }
 // --- fine schermata

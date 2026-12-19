@@ -24,7 +24,8 @@ fn cella(body: Card) -> Col {
 
 impl Render for FocusPage {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-        let rail = Rail::new().children([("fr1", "Panoramica", true), ("fr2", "Attività", false), ("fr3", "Impostazioni", false)].map(|(id, l, on)| NavItem::new(id, IconName::LayoutDashboard, l).active(on)));
+        let rail = Rail::new().children([("fr1", "Panoramica", true), ("fr2", "Attività", false), ("fr3", "Accensione programmata del dispositivo", false)].map(|(id, l, on)| NavItem::new(id, IconName::LayoutDashboard, l).active(on)))
+            .footer(NavItem::new("fr-piede", IconName::Settings, "Impostazioni"));
         let dock = Dock::new(vec![
             DockItem::new("fd1", IconName::LayoutDashboard, "Oggi", true),
             DockItem::new("fd2", IconName::Calendar, "Agenda", false),

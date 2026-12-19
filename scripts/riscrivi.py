@@ -18,8 +18,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import catene
 import kpi
+import regola_testo
 
-NOMI = ("Cluster", "Inset", "Items", "Justify", "Row", "Spacer", "Spacing", "Stack")
+NOMI = ("Cluster", "Ink", "Inset", "Items", "Justify", "Row", "Spacer", "Spacing", "Stack", "Text", "Tone", "TypeRole", "Weight")
 # Metodi di stile: su una primitiva non esistono (nessuna manopola di stile), quindi una testa seguita da uno di questi, o
 # usata da un `.when(|d| d.bg(..))`, non compilerebbe: resta `div`.
 STILE = re.compile(r"gap\w*|p[xytblr]?(?:_\w+)?|m[xytblr]?(?:_\w+)?|flex\w*|bg|border\w*|rounded\w*|shadow\w*|text_\w+|"
@@ -189,10 +190,15 @@ def riscrivi_testo(app: str, testo: str, modo: str = "prelude", esatto: bool = T
             saltate.append((riga, "dentro la testa di un'altra"))
             continue
         cl = catene.classe(catene.normalizza(ctor, metodi))
+        diretto = None
         if cl == "superficie":
-            saltate.append((riga, "classe superficie"))
-            continue
-        corpo, fatti, liberi = testa_nuova(app, cl, ctor, metodi, esatto)
+            diretto, fine_d = regola_testo.sostituzione(scan, m.end())
+            if diretto is None:
+                saltate.append((riga, fine_d or "classe superficie"))
+                continue
+            corpo, fatti, liberi, fine = diretto, [], [], fine_d
+        else:
+            corpo, fatti, liberi = testa_nuova(app, cl, ctor, metodi, esatto)
         if corpo is None:
             saltate.append((riga, fatti))
             continue
@@ -213,6 +219,10 @@ def riscrivi_testo(app: str, testo: str, modo: str = "prelude", esatto: bool = T
         if "//" in scan[m.start():fine]:
             saltate.append((riga, "commento nella testa"))
             continue
+        if diretto:
+            modifiche.append((m.start(), fine, riga, corpo, [], [], True))
+            fine_prec = fine
+            continue
         if not metodi and not SEGUE_FIGLI.match(scan, fine):
             saltate.append((riga, "div() senza figli né metodi: valore"))
             continue
@@ -220,15 +230,15 @@ def riscrivi_testo(app: str, testo: str, modo: str = "prelude", esatto: bool = T
         if motivo:
             saltate.append((riga, motivo))
             continue
-        modifiche.append((m.start(), fine, riga, corpo, fatti, liberi))
+        modifiche.append((m.start(), fine, riga, corpo, fatti, liberi, False))
         fine_prec = fine
     usati = {n for n in NOMI if any(re.search(rf"\b{n}\b", c[3] + " ".join(c[4]) + " ".join(c[5])) for c in modifiche)}
     brutti = conflitti(testo, usati)
     if brutti:
         return testo, 0, saltate + [(c[2], f"nome in conflitto nel file: {', '.join(brutti)}") for c in modifiche]
     nuovo = testo
-    for ini, fine, riga, corpo, fatti, liberi in reversed(modifiche):
-        nuovo = nuovo[:ini] + componi(corpo, fatti, liberi, testo[ini:fine]) + nuovo[fine:]
+    for ini, fine, riga, corpo, fatti, liberi, intera in reversed(modifiche):
+        nuovo = nuovo[:ini] + (corpo if intera else componi(corpo, fatti, liberi, testo[ini:fine])) + nuovo[fine:]
     if modifiche:
         nuovo = aggiungi_import(nuovo, usati, modo)
     return nuovo, len(modifiche), sorted(saltate)

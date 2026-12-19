@@ -18,6 +18,8 @@ class Attese(unittest.TestCase):
         self.assertTrue(bash("cd /x && until ! pgrep -f cargo; do sleep 5; done"))
         self.assertTrue(bash("while pgrep -x cargo >/dev/null; do sleep 2; done"))
         self.assertTrue(bash("scripts/agent/attendi.sh 300"))
+        self.assertTrue(bash("scripts/agent/attendi.sh 300 log; tail -5 log"))
+        self.assertFalse(bash("tail -5 log"))
         self.assertTrue(uso.e_attesa("Monitor", {}))
         self.assertTrue(uso.e_attesa("TaskOutput", {}))
 
