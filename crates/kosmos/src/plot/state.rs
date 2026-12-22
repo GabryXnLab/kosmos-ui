@@ -160,19 +160,23 @@ impl PlotState {
         self.last_mouse = None;
     }
 
-    pub(super) fn drag_to(&mut self, pos: Point<Pixels>) {
-        let (Some(b), Some(prev)) = (self.plot_bounds, self.last_mouse.replace(pos)) else { return };
+    /// `true` se la vista è cambiata, come [`Self::hover_at`]: solo allora serve un disegno.
+    pub(super) fn drag_to(&mut self, pos: Point<Pixels>) -> bool {
+        let (Some(b), Some(prev)) = (self.plot_bounds, self.last_mouse.replace(pos)) else { return false };
         let (px, py) = self.per_pixel(&b);
         self.auto_fit = false;
         self.x_range = pan_range(self.x_range, -f64::from(pos.x - prev.x) * px);
         self.y_range = pan_range(self.y_range, f64::from(pos.y - prev.y) * py);
         self.hover = None;
+        true
     }
 
-    pub(super) fn hover_at(&mut self, pos: Point<Pixels>) {
+    pub(super) fn hover_at(&mut self, pos: Point<Pixels>) -> bool {
+        let before = self.hover;
         self.hover = self.plot_bounds.filter(|b| b.contains(&pos)).and_then(|b| {
             nearest_point(&self.series, &self.hidden, self.to_data(&b, pos), self.per_pixel(&b), SNAP_PX)
         });
+        self.hover != before
     }
 
     pub(super) fn legend_hit(&self, pos: Point<Pixels>) -> Option<usize> {

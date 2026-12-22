@@ -11,8 +11,13 @@ pub fn input_insert<M: InputModeKind>(state: &mut InputBaseState<M>, text: impl 
     let text: SharedString = text.into();
     let offset = cursor_offset.min(text.len());
     let len = text.len();
-    state.replace(text, window, cx);
+    let before = state.value();
+    state.replace(text.clone(), window, cx);
     let end = state.selected_range().end;
-    let at = end - (len - offset);
+    // Il campo può rifiutare il testo (`validate`, maschera): allora il cursore resta dov'è.
+    if state.value() == before && !before.get(..end).is_some_and(|b| b.ends_with(text.as_ref())) {
+        return;
+    }
+    let at = end.saturating_sub(len - offset);
     state.set_selected_range(at..at, cx);
 }

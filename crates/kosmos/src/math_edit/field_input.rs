@@ -38,8 +38,7 @@ impl EntityInputHandler for MathFieldState {
     }
 
     fn replace_and_mark_text_in_range(&mut self, _: Option<Range<usize>>, new_text: &str, _: Option<Range<usize>>, _: &mut Window, cx: &mut Context<Self>) {
-        self.type_text(new_text, cx);
-        self.marked = new_text.chars().filter(|c| !c.is_control()).count();
+        self.edit(cx, |s| s.marked = s.put_text(new_text));
     }
 
     fn bounds_for_range(&mut self, _: Range<usize>, element_bounds: Bounds<Pixels>, _: &mut Window, _: &mut Context<Self>) -> Option<Bounds<Pixels>> {

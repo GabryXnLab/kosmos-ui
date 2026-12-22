@@ -1,6 +1,6 @@
 //! Presenza degli overlay: un overlay chiuso resta montato per la durata dell'uscita e poi si toglie.
 //!
-//! Unico punto degli overlay che decide ingresso e uscita (la guardia `tests/presence_guard.rs` vieta `with_animation` fuori da qui): sopra `Presence`
+//! Unico punto degli overlay che decide ingresso e uscita (la guardia `tests/it/presence_guard.rs` vieta `with_animation` fuori da qui): sopra `Presence`
 //! di gpui-base, con durate e curve da `Motion` (ingresso `slow`, uscita `fast`) e, con il movimento ridotto,
 //! passaggio immediato fra presente e assente.
 use gpui_kit::base::{Presence, Transition, TransitionId};

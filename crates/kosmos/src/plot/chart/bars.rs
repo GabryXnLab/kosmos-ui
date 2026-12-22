@@ -88,7 +88,7 @@ pub struct BarChart {
     frame: Option<Bounds<Pixels>>,
     pub(super) cache: Option<Cache>,
     /// Fine di ogni categoria col suo testo, preparati una volta (non a ogni fotogramma); si invalidano con dati o formato.
-    end_text: Option<Vec<(f64, String)>>,
+    end_text: Option<(char, Vec<(f64, String)>)>,
     born: Option<Instant>,
 }
 
@@ -424,13 +424,13 @@ impl BarChart {
                 w.paint_quad(fill(bounds, paint).corner_radii(px(bar.radius)));
             }
         }
-        if self.labels && self.end_text.is_none() {
-            self.end_text = Some(self.end_labels(dec));
+        if self.labels && self.end_text.as_ref().is_none_or(|(d, _)| *d != dec) {
+            self.end_text = Some((dec, self.end_labels(dec)));
         }
         if let Some((v, name)) = &self.reference {
             let label = format!("{name} {}", self.v_text(*v, None, dec));
             let side = if vertical && self.labels {
-                let tops = self.end_text.iter().flatten().enumerate().filter(|(_, (e, _))| *e > 0.).map(|(c, (e, t))| (lay.pitch * (c as f32 + 0.5), vs.to_px(*e), t.chars().count()));
+                let tops = self.end_text.iter().flat_map(|t| &t.1).enumerate().filter(|(_, (e, _))| *e > 0.).map(|(c, (e, t))| (lay.pitch * (c as f32 + 0.5), vs.to_px(*e), t.chars().count()));
                 marks::reference_side(f32::from(area.size.width), label.chars().count(), f32::from(ink.size), tops)
             } else {
                 Align::Right
@@ -440,7 +440,7 @@ impl BarChart {
         if self.labels && k >= 1. {
             let line = self.reference.as_ref().map(|(r, _)| vs.to_px(*r));
             let lv = marks::Values { area, vertical, pitch: lay.pitch, line, highlight: self.highlight };
-            marks::values(w, cx, ink, &lv, self.end_text.iter().flatten().map(|(e, t)| (*e, vs.to_px(*e), t.as_str())));
+            marks::values(w, cx, ink, &lv, self.end_text.iter().flat_map(|t| &t.1).map(|(e, t)| (*e, vs.to_px(*e), t.as_str())));
         }
     }
 }

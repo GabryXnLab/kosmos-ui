@@ -149,9 +149,9 @@ fn month_view(id: &SharedString, pid: &ElementId, value: Option<CalDate>, today:
     let v = *view.read(cx);
     view.update(cx, |x, _| x.focus = false);
     let side = s.control_h_sm;
-    let nav = |slot: u64, name: IconName, label: SharedString, by: i32| {
+    let nav = |slot: &'static str, name: IconName, label: SharedString, by: i32| {
         let view = view.clone();
-        IconButton::new(ElementId::NamedInteger(id.clone(), u64::MAX - slot), name, label).side(Some(side)).on_click(move |_, w, cx| { // componente: IconButton
+        IconButton::new(ElementId::NamedChild(ElementId::from(id.clone()).into(), slot.into()), name, label).side(Some(side)).on_click(move |_, w, cx| { // componente: IconButton
             view.update(cx, |x, _| {
                 x.month = x.month.add_months(by);
                 x.cursor = x.month;
@@ -218,9 +218,9 @@ fn month_view(id: &SharedString, pid: &ElementId, value: Option<CalDate>, today:
                 .flex()
                 .items_center()
                 .justify_between()
-                .child(nav(1, IconName::ChevronLeft, l.previous_month.clone(), -1))
+                .child(nav("mese-prima", IconName::ChevronLeft, l.previous_month.clone(), -1))
                 .child(div().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).child(format!("{} {}", labels.months[v.month.m as usize - 1], v.month.y)))
-                .child(nav(2, IconName::ChevronRight, l.next_month.clone(), 1)),
+                .child(nav("mese-dopo", IconName::ChevronRight, l.next_month.clone(), 1)),
         )
         .child(div().flex().gap(sp.s0_5).children(labels.weekday_initials.iter().map(|w| div().flex().justify_center().w(side).type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(w.clone()))))
         .child(div().flex().flex_col().gap(sp.s0_5).children(rows))

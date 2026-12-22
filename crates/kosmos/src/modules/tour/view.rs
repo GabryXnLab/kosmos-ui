@@ -92,6 +92,8 @@ impl Render for Tour {
             .relative()
             .on_key_down(cx.listener(|t, ev: &KeyDownEvent, w, cx| match ev.keystroke.key.as_str() {
                 "escape" => t.skip(w, cx),
+                // Con un bottone a fuoco Invio è suo.
+                "enter" if !t.focus.is_focused(w) => {}
                 "enter" | "right" => t.next(w, cx),
                 "left" => t.back(w, cx),
                 _ => {}

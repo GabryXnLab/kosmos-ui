@@ -45,3 +45,20 @@ impl BarChart {
         Some(floating(card(self.cats[c].to_string(), rows, p, mono), sx, reach, top, frame.size.width, self.vertical, cx))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use gpui_kit::{TestAppContext, VisualTestContext};
+
+    use super::super::super::env_tests::{english, open};
+    use super::super::{BarChart, Bars};
+
+    #[gpui_kit::test]
+    fn value_labels_follow_the_language(cx: &mut TestAppContext) {
+        let (c, mut v) = open(cx, BarChart::new().categories(["a"]).series(vec![Bars::new("x", vec![38.5])]).value_labels());
+        let text = |v: &VisualTestContext| c.read_with(v, |c, _| format!("{:?}", c.end_text));
+        assert!(text(&v).contains("38,5"), "{}", text(&v));
+        english(&mut v);
+        assert!(text(&v).contains("\"38.5"), "{}", text(&v));
+    }
+}

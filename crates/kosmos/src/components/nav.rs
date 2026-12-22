@@ -63,8 +63,10 @@ impl RenderOnce for NavItem {
             let measure = |text: &SharedString, st: TypeStyle, weight: FontWeight, w: &mut Window| {
                 let mut f = font(k.theme.fonts.ui);
                 f.weight = weight;
+                // `shape_line` non accetta a capo.
+                let text = if text.contains('\n') { text.replace('\n', " ").into() } else { text.clone() };
                 let run = TextRun { len: text.len(), font: f, color: p.fg, background_color: None, underline: None, strikethrough: None };
-                w.text_system().shape_line(text.clone(), st.size, &[run], None).width
+                w.text_system().shape_line(text, st.size, &[run], None).width
             };
             let badge_w = self.badge.as_ref().map_or(Pixels::ZERO, |b| sp.s3 + sp.s2 * 2. + measure(b, k.theme.type_scale.small, FontWeight::SEMIBOLD, window));
             let avail = s.rail_width(false) - (sp.s3 * 2. + sp.s1 * 2.) - sp.s3 * 2. - s.icon - sp.s3 - badge_w;

@@ -8,10 +8,10 @@ ESECUTORE per voce: campo `esecutore` di voci.json (haiku|sonnet|opus|fable|deep
 EVIDENZE: l'analisi che ha generato il piano sta in docs/analisi-2026-11-23/ (passive, riuso, token, stack), la rimisura
 più recente in docs/analisi-2026-11-24/ (passive, riuso-token, stack): una voce
 legge la sezione che le serve (rg -n) invece di rimisurare; se una misura nuova la smentisce, si corregge lì e in PIANO.
-BUILD (target propria, ~/repos/kosmos/target, scripts/agent/target.sh): verifica = scripts/agent/verify.sh (cargo test -j 4,
+BUILD (target propria, ~/repos/kosmos/target, scripts/agent/target.sh): verifica = scripts/agent/verify.sh (tachys prova; cargo test -j 4 in worktree;
 clippy -D warnings, guardie style_guard e labels_guard). Ogni cargo passa dal lock di compilazione della target
 (filtra-output.sh); una sola build pesante per volta, -j 4 sui test (16 link insieme: swap, load 270, 2026-11-12). Prima di
-`cargo run --example X` un `touch` dell'esempio (altrimenti parte il binario di un altro ramo, 2026-11-09). Worktree solo
+`cargo run --features examples --example X` un `touch` dell'esempio (altrimenti parte il binario di un altro ramo, 2026-11-09). Worktree solo
 con scripts/agent/worktree.sh ([profile.dev.package.kosmos] codegen-units proprio; mai [profile.dev] codegen-units:
 gpui si ricompila per worktree, disco da 22 GB a 0 in un'ora il 2026-11-10).
 APP (proprietario, 2026-11-24): questo autopilota è autorizzato a modificare ~/repos/athena e ~/repos/Riftgate, che

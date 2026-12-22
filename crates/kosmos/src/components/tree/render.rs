@@ -113,13 +113,13 @@ impl Render for TreeView {
                     .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<TreeDrag>, _, cx| {
                         let d = e.drag(cx);
                         if d.view == me {
-                            let from = d.item;
-                            this.drag_over(from, e.event.position, e.bounds, cx);
+                            let from = d.item.clone();
+                            this.drag_over(&from, e.event.position, e.bounds, cx);
                         }
                     }))
                     .on_drop(cx.listener(move |this, d: &TreeDrag, _, cx| {
                         if d.view == me {
-                            this.drop_now(d.item, cx);
+                            this.drop_now(&d.item, cx);
                         }
                     }))
                     .child(canvas(move |b, _, _| bounds.set(b), |_, _, _, _| {}).absolute().size_full())
@@ -279,10 +279,10 @@ impl TreeView {
                 });
             })
             .when(it.draggable, |d| {
-                d.on_drag(TreeDrag { view, item }, move |d, _, _, cx| {
+                d.on_drag(TreeDrag { view, item: it.id.clone() }, move |_, _, _, cx| {
                     let t = t_ghost.read(cx);
-                    let n = t.drag_items(d.item).len();
-                    let label = t.items[d.item as usize].label.clone();
+                    let n = t.drag_items(item).len();
+                    let label = t.items[item as usize].label.clone();
                     cx.new(|_| DragGhost { label, more: n.saturating_sub(1) })
                 })
             })

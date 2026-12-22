@@ -24,12 +24,12 @@ grep -qE '(cargo[[:space:]]+fmt|rustfmt[[:space:]])' <<<"$bare" &&
 
 # Build e test senza timeout: il Bash chiude a 120 s e sposta il comando in background, poi seguono attese e rilanci
 # (Riftgate, 2026-10-10: 16 spostamenti su 16 subagenti).
-if grep -qE '(^|[;&|(])[[:space:]]*([A-Za-z_]+=[^[:space:]]+[[:space:]]+)*(time[[:space:]]+)?cargo[[:space:]]+(\+[a-z0-9.-]+[[:space:]]+)?(build|test|check|clippy|run|bench|nextest)\b|(^|[;&|(])[[:space:]]*([A-Za-z_]+=[^[:space:]]+[[:space:]]+)*(\./)?scripts/(agent/verify|scatta)\.sh' <<<"$bare" &&
+if grep -qE '(^|[;&|(])[[:space:]]*([A-Za-z_]+=[^[:space:]]+[[:space:]]+)*(time[[:space:]]+)?cargo[[:space:]]+(\+[a-z0-9.-]+[[:space:]]+)?(build|test|check|clippy|run|bench|nextest)\b|(^|[;&|(])[[:space:]]*tachys[[:space:]]+prova\b|(^|[;&|(])[[:space:]]*([A-Za-z_]+=[^[:space:]]+[[:space:]]+)*(\./)?scripts/(agent/verify|scatta)\.sh' <<<"$bare" &&
    ! grep -qE '(^|[;&|(][[:space:]]*)timeout[[:space:]]+[0-9]' <<<"$bare"; then
   t="$(jq -r '.tool_input.timeout // 0' <<<"$input")"
   bg="$(jq -r '.tool_input.run_in_background // false' <<<"$input")"
   [ "$bg" != true ] && [ "$t" -lt 300000 ] &&
-    deny "cargo, verify.sh o scatta.sh senza timeout adeguato: rilancia lo stesso comando col parametro timeout: 600000 del Bash, in primo piano."
+    deny "cargo, tachys prova, verify.sh o scatta.sh senza timeout adeguato: rilancia lo stesso comando col parametro timeout: 600000 del Bash, in primo piano."
 fi
 
 # Una target nuova pesa decine di GB e ricompila gpui: solo quella di Kosmos, di Athena (worktree vecchie) o quella propria di

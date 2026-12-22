@@ -135,7 +135,7 @@ class StessiNumeriDiKpi(unittest.TestCase):
 
 
 class FixtureCondivisa(unittest.TestCase):
-    """`crates/kosmos/tests/fixtures/guard/conteggi.txt` è contata anche da `tests/guard_rules.rs` (kosmos::guard):
+    """`crates/kosmos/tests/fixtures/guard/conteggi.txt` è contata anche da `tests/it/guard_rules.rs` (kosmos::guard):
     catena e spaziatura qui, con le funzioni di kpi.py, devono dare gli stessi numeri."""
 
     def test_conteggi_uguali_al_test_rust(self):

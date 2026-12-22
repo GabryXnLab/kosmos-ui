@@ -34,7 +34,8 @@ pub fn parse_number(text: &str) -> Option<f64> {
 
 /// Porta `value` nell'intervallo e, con un passo, al suo multiplo più vicino a partire da `min`.
 pub fn snap(value: f64, min: f64, max: f64, step: Option<f64>) -> f64 {
-    if value.is_nan() {
+    // `clamp` va in panico con estremi invertiti o NaN.
+    if value.is_nan() || min.is_nan() || max.is_nan() || min > max {
         return min;
     }
     let v = value.clamp(min, max);
@@ -46,7 +47,7 @@ pub fn snap(value: f64, min: f64, max: f64, step: Option<f64>) -> f64 {
 
 /// Posizione normalizzata in 0..=1 (f64: da qui si ricava l'inversa esatta).
 pub(crate) fn unit_pos(value: f64, min: f64, max: f64, scale: Scale) -> f64 {
-    if max <= min {
+    if max <= min || min.is_nan() || max.is_nan() {
         return 0.;
     }
     let v = value.clamp(min, max);
@@ -190,5 +191,11 @@ mod tests {
         for v in [0.25, 12.5, 1e-6, 4200.] {
             assert!(near(parse_number(&format_param(v, None)).unwrap(), v));
         }
+    }
+
+    #[test]
+    fn snap_with_an_impossible_range_does_not_panic() {
+        assert_eq!(snap(3., 5., 1., Some(1.)), 5.);
+        assert!(snap(3., f64::NAN, 1., None).is_nan());
     }
 }

@@ -1,5 +1,5 @@
 //! Testo tipografico: scala dei ruoli (`TypeScale`), componente [`Text`] e trait [`TypeStyled`] per i `div`.
-//! È l'unico punto, con `tokens/` e `presets/`, dove si imposta la dimensione del testo (guardia in `tests/style_guard.rs`).
+//! È l'unico punto, con `tokens/` e `presets/`, dove si imposta la dimensione del testo (guardia in `tests/it/style_guard.rs`).
 
 use std::sync::OnceLock;
 

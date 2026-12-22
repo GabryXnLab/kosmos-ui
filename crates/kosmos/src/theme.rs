@@ -38,7 +38,7 @@ pub struct Kosmos {
     /// Il tema in uso: `base` con alto contrasto e scala del testo applicati.
     pub theme: Theme,
     /// Il tema come lo ha dato l'app, senza le preferenze di accessibilità.
-    base: Theme,
+    pub(crate) base: Theme,
     pub dark: bool,
     pub high_contrast: bool,
     pub text_scale: f32,

@@ -152,3 +152,10 @@ fn range_text_in_italiano() {
     let r = CalRange::new(CalMoment::new(day, 1380), CalMoment::new(day.add_days(1), 60));
     assert_eq!(l.range_text(r), "ven 13 nov, 23:00 – sab 14 nov, 01:00");
 }
+
+#[test]
+fn a_still_pointer_gives_back_the_same_range() {
+    // Fine a mezzanotte scritta come (giorno dopo, 0): stesso istante di (giorno, 1440), ma va restituita com'era.
+    let r = CalRange::new(CalMoment::new(d(2026, 11, 12), 1380), CalMoment::new(d(2026, 11, 13), 0));
+    assert_eq!(move_range(r, 0, 0), r);
+}

@@ -17,6 +17,11 @@ fn nice_step(span: f64, max_count: usize) -> f64 {
     nice * mag
 }
 
+/// Decimali di un passo: fino a 300, oltre `10^d` non è più un `f64`.
+pub(super) fn step_decimals(step: f64) -> i32 {
+    (-step.log10().floor()).clamp(0., 300.) as i32
+}
+
 fn clean_zero(v: f64) -> f64 {
     if v == 0. { 0. } else { v }
 }
@@ -33,13 +38,17 @@ pub fn nice_ticks(min: f64, max: f64, max_count: usize) -> Vec<f64> {
     }
     let span = hi - lo;
     let mut step = nice_step(span, max_count);
+    // Ampiezza subnormale o oltre `f64::MAX`: nessun passo rappresentabile.
+    if !step.is_normal() {
+        return vec![clean_zero(lo)];
+    }
     loop {
         let tol = step * 1e-9;
         let first = ((lo - tol) / step).ceil() as i64;
         let last = ((hi + tol) / step).floor() as i64;
         if (last - first + 1).max(0) as usize <= max_count {
             // Arrotondato ai decimali del passo: 3·0.1 non deve diventare 0.30000000000000004.
-            let scale = 10f64.powi((-step.log10().floor()).clamp(0., 12.) as i32);
+            let scale = 10f64.powi(step_decimals(step));
             return (first..=last).map(|k| clean_zero((k as f64 * step * scale).round() / scale)).collect();
         }
         step = nice_step(step * 1.0001, 1);
@@ -127,6 +136,18 @@ mod tests {
         assert!(nice_ticks(0., f64::INFINITY, 5).is_empty());
         assert!(nice_ticks(0., 1., 0).is_empty());
         assert_eq!(nice_ticks(0., 0., 4), vec![0.]);
+    }
+
+    #[test]
+    fn tiny_ranges_keep_distinct_ticks_and_extremes_never_give_nan() {
+        for hi in [5e-13, 3e-15, 7e-20, 2e-100] {
+            let t = nice_ticks(0., hi, 6);
+            assert!(t.len() >= 3 && t.windows(2).all(|w| w[1] > w[0]) && t.iter().all(|v| (0. ..=hi * (1. + 1e-9)).contains(v)), "{hi}: {t:?}");
+        }
+        for (lo, hi) in [(0., 5e-324), (-1.7e308, 1.7e308)] {
+            let t = nice_ticks(lo, hi, 6);
+            assert!(t.len() <= 6 && t.iter().all(|v| v.is_finite()), "{lo} {hi}: {t:?}");
+        }
     }
 
     #[test]

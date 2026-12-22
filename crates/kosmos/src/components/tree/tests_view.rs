@@ -195,3 +195,62 @@ fn left_and_right_collapse_and_expand(cx: &mut gpui_kit::TestAppContext) {
     vcx.simulate_keystrokes("right");
     assert!(matches!(log.borrow().last(), Some(TreeEvent::Toggle { id, open: true }) if id.as_ref() == "A"));
 }
+
+#[gpui_kit::test]
+fn items_replaced_during_a_drag_never_move_the_wrong_item(cx: &mut gpui_kit::TestAppContext) {
+    use gpui_kit::{Modifiers, MouseButton, VisualTestContext};
+    let (view, vcx, log) = events(cx);
+    let m = Modifiers::default();
+    let redraw = |vcx: &mut VisualTestContext| {
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+    };
+    let lift = |vcx: &mut VisualTestContext| {
+        view.update(vcx, |t, cx| t.set_items(tree().into_iter().map(|t| t.draggable(true)).collect(), cx));
+        redraw(vcx);
+        log.borrow_mut().clear();
+        // Ultima riga (Gamma): la quinta con «A» aperta e «B» chiusa.
+        let y = view.read_with(vcx, |t, _| f32::from(t.bounds.get().origin.y)) + super::view::ROW_H * 4.5;
+        for (i, dy) in [0., 6., 8.].into_iter().enumerate() {
+            let at = point(px(60.), px(y + dy));
+            if i == 0 { vcx.simulate_mouse_down(at, MouseButton::Left, m) } else { vcx.simulate_mouse_move(at, Some(MouseButton::Left), m) }
+        }
+        assert!(vcx.update(|_, cx| cx.has_active_drag()), "il trascinamento è partito");
+        redraw(vcx);
+        y
+    };
+    let top = |y: f32| point(px(60.), px(y - super::view::ROW_H * 4.4));
+    // L'elenco si riordina con la voce in mano: si muove ancora Gamma.
+    let y = lift(vcx);
+    let mut turned: Vec<TreeItem> = tree().into_iter().map(|t| t.draggable(true)).collect();
+    turned.rotate_left(1);
+    turned.swap(4, 3);
+    view.update(vcx, |t, cx| t.set_items(turned, cx));
+    redraw(vcx);
+    vcx.simulate_mouse_move(top(y), Some(MouseButton::Left), m);
+    vcx.simulate_mouse_up(top(y), MouseButton::Left, m);
+    vcx.run_until_parked();
+    let moved: Vec<_> = log.borrow().iter().filter_map(|e| match e { TreeEvent::Move { ids, .. } => Some(ids.clone()), _ => None }).collect();
+    assert_eq!(moved, [ids(&["C"])]);
+    // La voce presa sparisce e l'elenco si accorcia: nessun evento, nessun panico.
+    let y = lift(vcx);
+    view.update(vcx, |t, cx| t.set_items(vec![TreeItem::new("A", "Alfa")], cx));
+    redraw(vcx);
+    vcx.simulate_mouse_move(top(y), Some(MouseButton::Left), m);
+    vcx.simulate_mouse_up(top(y), MouseButton::Left, m);
+    vcx.run_until_parked();
+    assert!(!log.borrow().iter().any(|e| matches!(e, TreeEvent::Move { .. })));
+}
+
+#[gpui_kit::test]
+fn reveal_opens_a_closed_section(cx: &mut gpui_kit::TestAppContext) {
+    let (view, vcx, _) = events(cx);
+    vcx.update(|_, cx| {
+        view.update(cx, |t, cx| {
+            t.set_sections(vec![TreeSection::new("s0", "S0", "A"), TreeSection::new("s1", "S1", "C")], cx);
+            t.toggle_section(0, cx);
+            t.reveal("a2", cx);
+            assert_eq!(t.selected_ids(), ids(&["a2"]));
+        });
+    });
+}

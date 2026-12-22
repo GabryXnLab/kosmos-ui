@@ -191,6 +191,7 @@ impl ValueRow {
 
     fn apply(&mut self, v: ParamValue, cx: &mut Context<Self>) {
         if v != self.value {
+            self.error = None;
             self.value = v.clone();
             cx.emit(ParamEvent::Value { id: self.spec.id.clone(), value: v });
         }

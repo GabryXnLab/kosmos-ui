@@ -1,5 +1,5 @@
 //! `galleria`: `KOSMOS_PAGE` sconosciuto non cade più in silenzio sulla pagina 0.
-#[path = "../examples/vetrina/scelta_pagina.rs"]
+#[path = "../../examples/vetrina/scelta_pagina.rs"]
 mod scelta;
 
 const T: &[&str] = &["Base", "Grafo di rete", "Lotto K-23 (c)", "Layout animato"];

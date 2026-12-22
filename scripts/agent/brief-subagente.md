@@ -31,12 +31,12 @@ build: riporta «già fatto, commit X, test Y» (ricetta §5: 8 subagenti su 20 
   (hook `filtra-output.sh`). Se il lock è occupato oltre 580 s lo shim esce 101: non è il codice, riporta e chiudi il turno
   invece di aspettare in ciclo.
 - Build e test in primo piano col parametro `timeout: 600000` del Bash (l'hook lo chiede). Controllo veloce:
-  `cargo check --all-targets`; test mirati: `cargo test -j 4 --test integrazione <filtro>` (un solo binario: ogni file di `tests/` è un modulo, filtro = nome del file o del test; le guardie su sorgenti sono `--test guardie`); la suite intera e clippy:
-  `scripts/agent/verify.sh --fast` durante la voce (clippy, lib, guardie, campione ~10% dei moduli di integrazione, poche righe, log su file) e `scripts/agent/verify.sh` intero una volta a fine voce. `-j 4` sempre sui test: 16 link da ~1 GB insieme hanno mandato
+  `cargo check --all-targets --features examples`; test mirati: `cargo test -j 4 --test it <filtro>` (un solo binario: ogni file di `tests/it/` è un modulo dichiarato in `main.rs`, filtro = nome del file o del test; le guardie su sorgenti sono i moduli `*_guard` e `guard_*`); la suite intera e clippy:
+  `scripts/agent/verify.sh --fast` durante la voce (clippy, lib, guardie, campione ~10% degli altri moduli, poche righe, log su file) e `scripts/agent/verify.sh` intero (test con `tachys prova`; in worktree `cargo test`) una volta a fine voce. `-j 4` sempre sui test: 16 link da ~1 GB insieme hanno mandato
   in swap la macchina (2026-11-12).
 - Un test che accende l'ispettore (`inspect::set_active`) o `interact::set_forced` prende `crate::serial()` alla prima riga
-  (tests/main.rs): lo stato è globale al processo e i test girano in un binario solo.
-- Esempi: `touch crates/kosmos/examples/<esempio>.rs` (o `<esempio>/main.rs`) prima di `cargo run --example <esempio>`,
+  (tests/it/main.rs): lo stato è globale al processo e i test girano in un binario solo.
+- Esempi: `touch crates/kosmos/examples/<esempio>.rs` (o `<esempio>/main.rs`) prima di `cargo run --features examples --example <esempio>`,
   altrimenti con la target condivisa parte il binario dell'ultimo ramo che l'ha compilato (2026-11-09, un collaudo perso).
 - Correggi tutti gli errori di un output prima di ricompilare; oltre ~8 build senza chiudere la voce, fermati e riporta.
 - Build o test oltre ~2 min (anche nelle app): `run_in_background` e `~/.claude/skills/ottimizza-claude/kit/attendi.sh <file>` una volta per giro; non cicli di `tail --pid`/`sleep` (misura 2026-12-14: un subagente, 115 attese da ~3 min su 199 chiamate, 7,2 h, 94% in build e attese).
@@ -57,9 +57,9 @@ build: riporta «già fatto, commit X, test Y» (ricetta §5: 8 subagenti su 20 
 
 ## Regole del repo che un subagente violerebbe senza saperlo
 
-- Nessun colore, raggio, ombra o durata nei componenti: si leggono da `Kosmos::get(cx)`; `tests/style_guard.rs` vieta
+- Nessun colore, raggio, ombra o durata nei componenti: si leggono da `Kosmos::get(cx)`; `tests/it/style_guard.rs` vieta
   `rgb(`, `rgba(`, `hsla(`, `Duration::from_millis(` fuori da `tokens.rs`, `tokens_tests.rs` e `presets/`.
-- Testi per l'utente solo in `src/labels.rs` (`tests/labels_guard.rs`); lessico neutro.
+- Testi per l'utente solo in `src/labels.rs` (`tests/it/labels_guard.rs`); lessico neutro.
 - Un componente pubblico cambiato aggiorna `docs/CATALOGO.md` e la vetrina nella stessa voce.
 - I repo delle app (`~/repos/athena`, `~/repos/Riftgate`) si modificano solo se il prompt lo dice, e allora con le regole §APP di `scripts/agent/autopilota-nota.md`, incollate nel prompt.
 - Niente formattatori su file interi; niente `unwrap()` fuori dai test; errori con `thiserror`.

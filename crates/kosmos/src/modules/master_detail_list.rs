@@ -143,7 +143,11 @@ impl MasterDetail {
             });
             let el = div().id(eid).w_full().child(body);
             match self.reorder {
-                true => el.on_drag_move(cx.listener(|t, _: &DragMoveEvent<MdDrag>, _, cx| t.set_drop(None, cx))).into_any_element(),
+                true => el.on_drag_move(cx.listener(move |t, e: &DragMoveEvent<MdDrag>, _, cx| {
+                    if e.drag(cx).view == view && e.bounds.contains(&e.event.position) {
+                        t.set_drop(None, cx);
+                    }
+                })).into_any_element(),
                 false => el.into_any_element(),
             }
         } else {
@@ -233,17 +237,17 @@ impl MasterDetail {
                 });
             let el = match self.reorder {
                 true => el
-                    .on_drag(MdDrag { view, item: from }, move |d, _, window, cx| {
+                    .on_drag(MdDrag { view, item: it.id.clone() }, move |_, _, window, cx| {
                         // Esc annulla il trascinamento solo se il focus sta sul contenitore che ascolta i tasti.
                         let focus = t_ghost.read(cx).focus.clone();
                         window.focus(&focus, cx);
-                        let (label, more) = t_ghost.read(cx).ghost_data(d.item);
+                        let (label, more) = t_ghost.read(cx).ghost_data(from);
                         cx.new(|_| DragGhost { label, more })
                     })
                     .on_drag_move(cx.listener(move |t, e: &DragMoveEvent<MdDrag>, _, cx| {
-                        let d = e.drag(cx);
+                        let d = e.drag(cx).clone();
                         if d.view == view {
-                            t.over_row(d.item, from, e.event.position, e.bounds, cx);
+                            t.over_row(&d.item, from, e.event.position, e.bounds, cx);
                         }
                     }))
                     .into_any_element(),
@@ -367,7 +371,7 @@ impl MasterDetail {
                 }))
                 .on_drop(cx.listener(|t, d: &MdDrag, _, cx| {
                     if d.view == cx.entity_id() {
-                        t.drop_now(d.item, cx);
+                        t.drop_now(&d.item, cx);
                     }
                 }))
             })

@@ -15,7 +15,7 @@ gpui-kit = { version = "=0.11.0", default-features = false, features = ["compone
 # Ciclo corto della vetrina (S-07, docs/MISURE.md): il link dell'esempio, non la sua compilazione, è metà del tempo
 # (binario da ~950 MB per i DWARF di gpui). Valgono solo per il pacchetto kosmos (esempi e test): le dipendenze e
 # le app che usano kosmos non cambiano. Per gdb o backtrace con righe:
-# CARGO_PROFILE_DEV_PACKAGE_KOSMOS_DEBUG=2 CARGO_PROFILE_DEV_PACKAGE_KOSMOS_STRIP=none cargo run --example vetrina
+# CARGO_PROFILE_DEV_PACKAGE_KOSMOS_DEBUG=2 CARGO_PROFILE_DEV_PACKAGE_KOSMOS_STRIP=none cargo run --features examples --example vetrina
 [profile.dev.package.kosmos]
 debug = 0
 strip = "debuginfo"

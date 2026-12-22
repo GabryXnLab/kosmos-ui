@@ -30,7 +30,7 @@ Kosmos was extracted from three desktop apps of one author so they would share c
 font tokens). Two rules follow from that:
 
 - **Views never write style.** Components read colours, radii, shadows and durations from tokens; a guard test
-  (`crates/kosmos/tests/style_guard.rs`) fails on a literal `rgb(`, `px(N)` spacing or `Duration::from_millis(`
+  (`crates/kosmos/tests/it/style_guard.rs`) fails on a literal `rgb(`, `px(N)` spacing or `Duration::from_millis(`
   outside the token files.
 - **Agents are first-class users.** A screen is built from three levels (tokens, components, whole-screen modules such
   as `AppShell`, `Page`, `MasterDetail`, `DataView`); there is a compact catalog and compiled screen skeletons.
@@ -64,18 +64,18 @@ Requirements:
 
 ```bash
 git clone <repository-url> kosmos && cd kosmos
-cargo run --example vetrina                      # every component, Athena preset
-KOSMOS_THEME=mono KOSMOS_LIGHT=1 cargo run --example vetrina
-KOSMOS_SMOKE_SECS=3 cargo run --example vetrina  # open, render, exit (smoke test)
+cargo run --features examples --example vetrina                      # every component, Athena preset
+KOSMOS_THEME=mono KOSMOS_LIGHT=1 cargo run --features examples --example vetrina
+KOSMOS_SMOKE_SECS=3 cargo run --features examples --example vetrina  # open, render, exit (smoke test)
 ```
 
 Headless (no GPU): `scripts/scatta.sh vetrina -o out.png` runs it under Xvfb with Mesa lavapipe
 (`VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json`) and saves a screenshot.
 
-Tested from a clean clone: `cargo build --example vetrina` finished in 41 min on a loaded 16-core aarch64 machine (cold, ~570
+Tested from a clean clone: `cargo build --features examples --example vetrina` finished in 41 min on a loaded 16-core aarch64 machine (cold, ~570
 crates). Opening the window in that clone with plain `xvfb-run` failed because Mesa picked a hardware Vulkan driver that
 was not usable; use the lavapipe setting above or a real GPU. The window itself was run on 2026-12-12 in a development checkout
-(not a fresh clone, warm build): `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json KOSMOS_SMOKE_SECS=3 xvfb-run -a -s '-screen 0 1440x900x24' cargo run --example vetrina`
+(not a fresh clone, warm build): `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json KOSMOS_SMOKE_SECS=3 xvfb-run -a -s '-screen 0 1440x900x24' cargo run --features examples --example vetrina`
 exited 0 in 7 s, and `scripts/scatta.sh vetrina -o out.png` saved a screenshot (its frame-stability check timed out on the animated
 page, the capture is still a full render). A run on a real GPU or on a fresh clone with lavapipe is **not** verified.
 
@@ -90,9 +90,9 @@ builds running, so they are indicative.
 
 | Claim | Number | Where / how to reproduce |
 |---|---|---|
-| Renderer: radial gradient computed in Rust, cached as an image (400x240 card, release, single thread) | 1.7 ms once; +0.01 ms per frame afterwards | `docs/RENDERER.md`, `docs/f0/SPIKE-A.md`; bench `KOSMOS_FX_BENCH=1 cargo run --release --example fx_spike` |
+| Renderer: radial gradient computed in Rust, cached as an image (400x240 card, release, single thread) | 1.7 ms once; +0.01 ms per frame afterwards | `docs/RENDERER.md`, `docs/f0/SPIKE-A.md`; bench `KOSMOS_FX_BENCH=1 cargo run --release --features examples --example fx_spike` |
 | Renderer: background blur for a known backdrop (box blur x3, sigma 18, same card) | 3.6 ms once (a true Gaussian: 28.7 ms, rejected) | same |
-| Frame cost of the animated "Movement" page (release, software Vulkan, CPU time of layout + prepaint + paint, no GPU raster) | mean 1.27 ms, 0 frames over 8 ms in 164 | `docs/MISURE.md` §K-05; `KOSMOS_FRAME_STATS=1 KOSMOS_MOTION_LOOP=1 KOSMOS_PAGE=Movimento KOSMOS_SMOKE_SECS=8 cargo run --release --example vetrina` |
+| Frame cost of the animated "Movement" page (release, software Vulkan, CPU time of layout + prepaint + paint, no GPU raster) | mean 1.27 ms, 0 frames over 8 ms in 164 | `docs/MISURE.md` §K-05; `KOSMOS_FRAME_STATS=1 KOSMOS_MOTION_LOOP=1 KOSMOS_PAGE=Movimento KOSMOS_SMOKE_SECS=8 cargo run --release --features examples --example vetrina` |
 | Agent catalog size | 845 public symbols; `docs/catalogo/INDICE.md` is about 24 KB (about 6k tokens) | `python3 scripts/catalogo.py --controlla`; the `catalogo_guard` test fails if the catalog is behind the code |
 | A cheap coding agent builds a screen from an 11-line brief | DeepSeek V4.1 Flash: 57 turns, 185 s, about 0.05 USD, 174 lines; Sonnet: 8 calls, 55 s, 115 lines. Both compiled, passed clippy and the style guard, with no serious visual deviation | `docs/MISURE.md` §K4b, screenshots in `docs/screenshots/k4b/` |
 
@@ -120,7 +120,7 @@ Not reproduced for this README: the figures in the table are as recorded in the 
 - `CLAUDE.md`, `scripts/agent/`, `docs/`: working notes and tooling for AI agents. **In Italian**, kept as they are.
   (`handoff/` and `richieste/`, the agents' planning files, live only in the private development repository.)
 
-Checks: `cargo test -j 4`, `cargo clippy --all-targets -- -D warnings`, `scripts/pubblico.sh` (no personal or
+Checks: `cargo test -j 4`, `cargo clippy --all-targets --features examples -- -D warnings`, `scripts/pubblico.sh` (no personal or
 infrastructure data in tracked files).
 
 ## Licence

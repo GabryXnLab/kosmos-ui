@@ -115,7 +115,7 @@ pub fn spacing_counts(text: &str) -> (u32, u32, u32) {
 
 `kosmos::guard::style_literal` · `crates/kosmos/src/guard/rules.rs`
 
-Il primo colore o la prima durata scritti a mano in una riga: la lista che `tests/style_guard.rs` di Kosmos applica ai propri sorgenti.
+Il primo colore o la prima durata scritti a mano in una riga: la lista che `tests/it/style_guard.rs` di Kosmos applica ai propri sorgenti.
 
 ```rust
 pub fn style_literal(line: &str) -> Option<&'static str> {

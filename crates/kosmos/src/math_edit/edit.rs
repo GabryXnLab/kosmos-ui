@@ -152,11 +152,13 @@ impl Doc {
 
     /// Toglie la selezione (se c'è) e la restituisce; il cursore va al suo inizio.
     pub(super) fn take_selection(&mut self) -> Option<Row> {
-        let (lo, hi) = self.sel_range()?;
+        let range = self.sel_range();
+        // Anche un'ancora senza selezione (Ctrl+A su un documento vuoto) finisce qui, o si estenderebbe scrivendo.
+        self.anchor = None;
+        let (lo, hi) = range?;
         let row = self.root.at_mut(&self.cursor.path)?;
         let taken = row.0.drain(lo..hi).collect();
         self.cursor.index = lo;
-        self.anchor = None;
         Some(Row(taken))
     }
 

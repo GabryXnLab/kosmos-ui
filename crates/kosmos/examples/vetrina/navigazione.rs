@@ -1,5 +1,5 @@
 //! Pagina «Navigazione»: `Breadcrumb` a larghezze diverse (accorciato in mezzo), `PageHeader::back` e una `NavHistory`
-//! viva con pagine finte. Il guscio con indietro/avanti e tasti sta in `cargo run --example navigazione`.
+//! viva con pagine finte. Il guscio con indietro/avanti e tasti sta in `cargo run --features examples --example navigazione`.
 
 use gpui_kit::prelude::*;
 use gpui_kit::*;

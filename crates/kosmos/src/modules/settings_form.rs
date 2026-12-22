@@ -243,7 +243,7 @@ fn store(control: &mut SettingControl, value: &SettingValue) {
 
 /// Valore dello slider come testo: intero senza decimali, altrimenti fino a due.
 fn value_text(v: f32) -> String {
-    if v.fract() == 0. { format!("{v:.0}") } else { format!("{v:.2}").trim_end_matches('0').to_string() }
+    if v.fract() == 0. { format!("{v:.0}") } else { format!("{v:.2}").trim_end_matches('0').trim_end_matches('.').to_string() }
 }
 
 impl Render for SettingsForm {
@@ -306,5 +306,10 @@ mod tests {
         assert_eq!(value_text(4.), "4");
         assert_eq!(value_text(4.5), "4.5");
         assert_eq!(value_text(0.25), "0.25");
+    }
+
+    #[test]
+    fn a_tiny_value_has_no_dangling_point() {
+        assert_eq!([0.001, 0.5, 2.].map(value_text), ["0", "0.5", "2"]);
     }
 }

@@ -60,7 +60,7 @@ pub fn count(id: &str, text: &str) -> u32 {
     (rule(id).unwrap_or_else(|| panic!("regola sconosciuta `{id}`")).count)(&code_lines(text))
 }
 
-/// Il primo colore o la prima durata scritti a mano in una riga: la lista che `tests/style_guard.rs` di Kosmos applica
+/// Il primo colore o la prima durata scritti a mano in una riga: la lista che `tests/it/style_guard.rs` di Kosmos applica
 /// ai propri sorgenti.
 pub fn style_literal(line: &str) -> Option<&'static str> {
     COLOR.iter().chain([&DURATION_LITERAL]).find(|w| tokens(&[line], &[w]) > 0).copied()

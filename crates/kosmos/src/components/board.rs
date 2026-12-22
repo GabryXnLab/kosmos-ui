@@ -93,6 +93,8 @@ pub(crate) fn visible(scroll: f32, view: f32, pitch: f32, n: usize, pad: usize) 
     if pitch <= 0. {
         return 0..n;
     }
+    // Una colonna che si è accorciata ha ancora lo scorrimento di prima: si ferma alla fine.
+    let scroll = scroll.min((n as f32 * pitch - view).max(0.));
     let first = ((scroll / pitch).floor().max(0.) as usize).saturating_sub(pad).min(n);
     let last = (((scroll + view) / pitch).ceil().max(0.) as usize + pad).min(n);
     first..last.max(first)
@@ -116,19 +118,41 @@ pub struct BoardColumn {
     key: SharedString,
     title: SharedString,
     len: usize,
-    build: Box<dyn FnMut(usize) -> BoardCard>,
+    cards: Cards,
+}
+
+/// Le carte già pronte si prendono una volta sola; quelle a richiesta si possono ricostruire.
+enum Cards {
+    Ready(Vec<Option<BoardCard>>),
+    Lazy(Box<dyn FnMut(usize) -> BoardCard>),
+}
+
+impl Cards {
+    fn build(&mut self, i: usize) -> BoardCard {
+        match self {
+            Cards::Ready(v) => v[i].take().expect("carta chiesta una sola volta"),
+            Cards::Lazy(f) => f(i),
+        }
+    }
+
+    fn is_at(&mut self, i: usize, key: &SharedString) -> bool {
+        match self {
+            Cards::Ready(v) => v[i].as_ref().is_some_and(|c| c.key == *key),
+            Cards::Lazy(f) => f(i).key == *key,
+        }
+    }
 }
 
 impl BoardColumn {
     pub fn new(key: impl Into<SharedString>, title: impl Into<SharedString>) -> Self {
-        Self { key: key.into(), title: title.into(), len: 0, build: Box::new(|_| unreachable!("colonna senza carte")) }
+        Self { key: key.into(), title: title.into(), len: 0, cards: Cards::Ready(Vec::new()) }
     }
 
     /// Le carte della colonna, già pronte.
     pub fn cards(mut self, cards: impl IntoIterator<Item = BoardCard>) -> Self {
-        let mut cards: Vec<Option<BoardCard>> = cards.into_iter().map(Some).collect();
+        let cards: Vec<Option<BoardCard>> = cards.into_iter().map(Some).collect();
         self.len = cards.len();
-        self.build = Box::new(move |i| cards[i].take().expect("carta chiesta una sola volta"));
+        self.cards = Cards::Ready(cards);
         self
     }
 
@@ -136,7 +160,7 @@ impl BoardColumn {
     /// per le carte fuori schermo).
     pub fn lazy_cards(mut self, len: usize, build: impl FnMut(usize) -> BoardCard + 'static) -> Self {
         self.len = len;
-        self.build = Box::new(build);
+        self.cards = Cards::Lazy(Box::new(build));
         self
     }
 }
@@ -253,7 +277,7 @@ impl Render for Ghost {
 }
 
 impl RenderOnce for Board {
-    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let k = *Kosmos::get(cx);
         let (p, s, sp) = (*k.palette(), k.theme.shape, k.theme.space);
         let col_w = self.column_w.unwrap_or(s.control_h * 7.);
@@ -265,6 +289,20 @@ impl RenderOnce for Board {
         if state.read(cx).drag.is_some() && !cx.has_active_drag() {
             state.update(cx, |st, _| *st = State::default());
         }
+        // Il posto della carta presa segue le carte di adesso (si ricerca solo se non è più lì); se non c'è più il
+        // trascinamento finisce senza eventi.
+        if let Some(d) = state.read(cx).drag.clone() {
+            let mut is_at = |p: BoardPos| self.columns.get_mut(p.col).is_some_and(|c| p.idx < c.len && c.cards.is_at(p.idx, &d.card));
+            if !is_at(d.from) {
+                let lens: Vec<usize> = self.columns.iter().map(|c| c.len).collect();
+                let mut all = lens.iter().enumerate().flat_map(|(col, &n)| (0..n).map(move |idx| BoardPos { col, idx }));
+                let found = all.find(|&p| self.columns[p.col].cards.is_at(p.idx, &d.card));
+                state.update(cx, |st, _| {
+                    st.drag = found.map(|from| Drag { from, ..d });
+                    st.target = st.target.filter(|_| found.is_some());
+                });
+            }
+        }
         let (drag, target) = {
             let st = state.read(cx);
             (st.drag.clone(), st.target)
@@ -274,7 +312,7 @@ impl RenderOnce for Board {
         let card_r = Shape::inner(s.r_md, sp.s2);
         let mut cols: Vec<AnyElement> = Vec::with_capacity(self.columns.len());
         for (ci, col) in self.columns.into_iter().enumerate() {
-            let (n, mut build) = (col.len, col.build);
+            let (n, mut built) = (col.len, col.cards);
             let scroll = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), format!("scroll-{}", col.key).into()), cx, |_, _| ScrollHandle::new()).read(cx).clone();
             let view = f32::from(scroll.bounds().size.height);
             let range = visible(-f32::from(scroll.offset().y), if view > 0. { view } else { 1000. }, pf, n, 1);
@@ -283,7 +321,7 @@ impl RenderOnce for Board {
             let cards: Vec<AnyElement> = group.within(window, cx, |window, cx| {
                 let mut v = Vec::with_capacity(range.len());
                 for i in range.clone() {
-                    let card = build(i);
+                    let card = built.build(i);
                     let pos = BoardPos { col: ci, idx: i };
                     let held = drag.as_ref().is_some_and(|d| d.from == pos);
                     let rid = ElementId::NamedChild(self.id.clone().into(), card.key.clone());

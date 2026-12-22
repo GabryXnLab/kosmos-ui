@@ -88,9 +88,10 @@ struct Cache {
     ends: Vec<(usize, Pixels)>,
 }
 
-/// Valori finali formattati delle serie visibili e margine destro che servono per scriverli; per `version`.
+/// Valori finali formattati delle serie visibili e margine destro che servono per scriverli; per `version`, separatore
+/// decimale, carattere e corpo.
 struct Ends {
-    version: u64,
+    key: (u64, char, SharedString, Pixels),
     labels: Vec<(usize, SharedString)>,
     margin_r: f32,
 }
@@ -303,7 +304,8 @@ impl<K: Kind> Chart<K> {
 
     /// Valori finali e margine destro: si rifanno solo se cambiano serie visibili o dati.
     fn sync_ends(&mut self, w: &mut Window, ink: &Ink, dec: char) {
-        if !self.end_labels || self.ends.as_ref().is_some_and(|e| e.version == self.version) {
+        let key = (self.version, dec, ink.font.family.clone(), ink.size);
+        if !self.end_labels || self.ends.as_ref().is_some_and(|e| e.key == key) {
             return;
         }
         let labels: Vec<(usize, SharedString)> = self
@@ -311,7 +313,7 @@ impl<K: Kind> Chart<K> {
             .filter_map(|(i, s)| s.ys.iter().rev().find(|y| y.is_finite()).map(|&y| (i, SharedString::from(self.y_text(y, None, dec)))))
             .collect();
         let widest = labels.iter().map(|(_, t)| f32::from(text_width(w, ink, t))).fold(0., f32::max);
-        self.ends = Some(Ends { version: self.version, labels, margin_r: margin_for(widest, MARGIN_R) });
+        self.ends = Some(Ends { key, labels, margin_r: margin_for(widest, MARGIN_R) });
     }
 
     fn visible(&self) -> impl Iterator<Item = (usize, &Series)> {
@@ -353,5 +355,7 @@ impl<K: Kind> Chart<K> {
     }
 }
 
+#[cfg(test)]
+mod env_tests;
 #[cfg(test)]
 mod tests;

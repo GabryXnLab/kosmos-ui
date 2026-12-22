@@ -161,3 +161,59 @@ fn a_column_without_an_action_refuses_the_key_move(cx: &mut TestAppContext) {
     vcx.simulate_keystrokes("alt-down");
     assert_eq!(*log.borrow(), [mv("a", (0, 0), (0, 1))], "nella stessa colonna accetta");
 }
+
+#[test]
+fn a_shorter_column_still_shows_its_last_cards() {
+    // Lo scorrimento è ancora quello della colonna lunga: `gpui` lo riporta nei limiti solo dopo questo disegno.
+    assert_eq!(super::visible(5000., 400., 80., 3, 1), 0..3);
+    assert_eq!(super::visible(5000., 400., 80., 20, 1), 14..20);
+}
+
+/// Bacheca la cui prima colonna cambia mentre si trascina.
+struct Live(Log, Rc<RefCell<Vec<&'static str>>>);
+
+impl Render for Live {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let log = self.0.clone();
+        let col = |k: &'static str, cards: &[&'static str]| BoardColumn::new(k, k).cards(cards.iter().map(|c| BoardCard::new(*c, *c, *c)));
+        div().w(px(700.)).h(px(400.)).child(
+            Board::new("b")
+                .column_width(px(200.))
+                .card_height(px(40.))
+                .columns([col("todo", &self.1.borrow()), col("doing", &["z"])])
+                .on_move(move |m, _, _| log.borrow_mut().push(m.clone())),
+        )
+    }
+}
+
+#[gpui_kit::test]
+fn cards_changed_during_a_drag_keep_the_held_card(cx: &mut TestAppContext) {
+    let _ = setup(cx);
+    let (log, cards) = (Log::default(), Rc::new(RefCell::new(Vec::new())));
+    let view = cx.new(|_| Live(log.clone(), cards.clone()));
+    let window = cx.add_window(|w, cx| gpui_kit::base::Root::new(view.clone(), w, cx));
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    let mut drag = |after: &[&'static str]| {
+        *cards.borrow_mut() = vec!["c", "a", "b"];
+        log.borrow_mut().clear();
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        let m = Modifiers::default();
+        let start = point(px(100.), vcx.update(|_, cx| crate::Kosmos::get(cx).theme.shape.control_h_lg) + px(28.));
+        vcx.simulate_mouse_down(start, MouseButton::Left, m);
+        for dx in [10., 20.] {
+            vcx.simulate_mouse_move(start + point(px(dx), px(0.)), Some(MouseButton::Left), m);
+        }
+        *cards.borrow_mut() = after.to_vec();
+        for x in [230., 260.] {
+            vcx.update(|w, _| w.refresh());
+            vcx.run_until_parked();
+            vcx.simulate_mouse_move(point(px(x), start.y), Some(MouseButton::Left), m);
+        }
+        vcx.simulate_mouse_up(point(px(260.), start.y), MouseButton::Left, m);
+        vcx.run_until_parked();
+        log.borrow().clone()
+    };
+    assert_eq!(drag(&["a", "c"]), [mv("c", (0, 1), (1, 0))], "«c» ora è la seconda");
+    assert_eq!(drag(&["a", "b"]), [], "«c» non c'è più");
+}

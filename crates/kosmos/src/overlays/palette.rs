@@ -124,6 +124,8 @@ pub struct CommandPalette {
     selected: usize,
     on_run: RunHandler,
     scroll: ScrollHandle,
+    /// La selezione è cambiata da tastiera o dalla ricerca: il prossimo disegno la porta in vista (la rotella resta libera).
+    follow: bool,
     focus: FocusHandle,
 }
 
@@ -143,6 +145,7 @@ impl CommandPalette {
                 this.commands.extend(dynamic);
                 this.shown = arrange(&this.commands, this.base, &q);
                 this.selected = 0;
+                this.follow = true;
                 cx.notify();
             }
             InputEvent::PressEnter { .. } => this.run_selected(window, cx),
@@ -152,7 +155,7 @@ impl CommandPalette {
         input.update(cx, |i, cx| i.focus(window, cx));
         let base = commands.len();
         let shown = arrange(&commands, base, "");
-        Self { commands, base, query, input, shown, selected: 0, on_run, scroll: ScrollHandle::new(), focus: cx.focus_handle() }
+        Self { commands, base, query, input, shown, selected: 0, on_run, scroll: ScrollHandle::new(), follow: true, focus: cx.focus_handle() }
     }
 
     fn step(&mut self, delta: isize, cx: &mut Context<Self>) {
@@ -161,6 +164,7 @@ impl CommandPalette {
             return;
         }
         self.selected = (self.selected as isize + delta).rem_euclid(n as isize) as usize;
+        self.follow = true;
         cx.notify();
     }
 
@@ -171,7 +175,9 @@ impl CommandPalette {
         }
         let id = self.commands[ix].id.clone();
         cx.emit(DismissEvent);
-        (self.on_run)(&id, window, cx);
+        // Dopo la chiusura, che rende il fuoco a chi lo aveva: ciò che il comando apre lo tiene.
+        let run = self.on_run.clone();
+        window.defer(cx, move |w, cx| run(&id, w, cx));
     }
 }
 
@@ -239,7 +245,7 @@ impl Render for CommandPalette {
         }
         if self.shown.is_empty() {
             rows.push(div().p(sp.s4).type_style(k.theme.type_scale.body, None).text_color(p.fg3).child(Labels::get(cx).palette.empty.clone()).into_any_element());
-        } else {
+        } else if std::mem::take(&mut self.follow) {
             self.scroll.scroll_to_item(selected_child);
         }
         let hints = Labels::get(cx).palette.clone();
@@ -277,7 +283,8 @@ impl Render for CommandPalette {
             .on_key_down(cx.listener(|t, ev: &KeyDownEvent, w, cx| match ev.keystroke.key.as_str() {
                 "down" => t.step(1, cx),
                 "up" => t.step(-1, cx),
-                "enter" => t.run_selected(w, cx),
+                // Col fuoco nel campo Invio arriva già da `PressEnter`.
+                "enter" if !t.input.read(cx).focus_handle(cx).is_focused(w) => t.run_selected(w, cx),
                 "escape" => cx.emit(DismissEvent),
                 _ => {}
             }))

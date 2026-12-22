@@ -1,4 +1,4 @@
-//! Testi di `SettingsSchema` (in un file proprio perché `labels.rs` è già lungo; `tests/labels_guard.rs` lo conta fra
+//! Testi di `SettingsSchema` (in un file proprio perché `labels.rs` è già lungo; `tests/it/labels_guard.rs` lo conta fra
 //! i file dei testi). `Labels::settings_schema` li contiene: l'app li sostituisce come gli altri.
 
 use gpui_kit::gpui::SharedString;

@@ -54,7 +54,7 @@ exec 8>/tmp/kosmos-scatta-build.lock
 flock 8
 cd "$kosmos/crates/kosmos"
 touch examples/vetrina/main.rs
-cargo build -q --example vetrina 2>&1 | grep -E '^error' -A5 && exit 1
+cargo build -q --features examples --example vetrina 2>&1 | grep -E '^error' -A5 && exit 1
 bin=$(cargo metadata --format-version 1 --no-deps | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')/debug/examples/vetrina
 [ -x "$bin" ] || { echo "manca il binario $bin" >&2; exit 1; }
 cp "$bin" "$out/vetrina"

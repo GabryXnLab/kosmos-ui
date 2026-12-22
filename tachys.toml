@@ -1,0 +1,18 @@
+# Test che leggono fuori dalla cartella del crate (scheletri_guard, catalogo_guard, alias: ricette, catalogo, script):
+# codice precedente al contratto tachys. `input` sostituisce la cartella del crate, quindi la elenca.
+[ermetici]
+pacchetti = ["kosmos"]
+input = [
+  "crates/kosmos/**",
+  "docs/catalogo/**",
+  "docs/ricette/**",
+  "llms.txt",
+  "scripts/api.py",
+  "scripts/catalogo.py",
+  "scripts/non_esiste.py",
+  "Cargo.lock",
+]
+
+# File che nessun test legge: un handoff scritto durante la prova non la fa ripetere.
+[selezione]
+ignora = ["handoff/**", "richieste/**", "docs/mockup/**", "docs/analisi-*/**", "docs/ricognizioni/**"]

@@ -57,7 +57,8 @@ else
   [ -e "$src" ] || src=examples/$example/main.rs
   [ -e "$src" ] || { echo "esempio sconosciuto: $example" >&2; exit 2; }
   touch "$src"
-  cargo build -q --example "$example" 2>&1 | grep -E '^error' -A5 && exit 1
+  feat=examples; [ "$example" = pagina ] && feat=pagina
+  cargo build -q --features "$feat" --example "$example" 2>&1 | grep -E '^error' -A5 && exit 1
   bin=$(cargo metadata --format-version 1 --no-deps | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')/debug/examples/$example
 fi
 [ -x "$bin" ] || { echo "manca il binario $bin" >&2; exit 1; }

@@ -184,6 +184,10 @@ impl RenderOnce for ControlledSlider {
         };
         *change.borrow_mut() = self.on_change;
         *release.borrow_mut() = self.on_release;
+        let now = state.read(cx);
+        if (now.min_value(), now.max_value(), now.step_value()) != (min, max, step) {
+            state.update(cx, |s, _| *s = std::mem::replace(s, SliderState::new()).min(min).max(max).step(step));
+        }
         // Il valore della vista vince su quello dello stato interno (es. azzeramento dall'esterno).
         if (state.read(cx).value().end() - value).abs() > f32::EPSILON {
             state.update(cx, |s, cx| s.set_value(value, window, cx));

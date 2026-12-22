@@ -1,5 +1,7 @@
 //! Selezione a intervalli con Maiusc e a salti con Ctrl, sulle righe visibili.
 
+use std::collections::HashSet;
+
 use super::Row;
 
 /// Voci fra due righe visibili, estremi inclusi, in ordine di riga (`from` e `to` in qualunque ordine,
@@ -49,7 +51,8 @@ impl Selection {
             let a = self.anchor.and_then(|a| rows.iter().position(|x| x.item == a)).unwrap_or(row);
             let mut span = range(rows, a, row);
             if m.ctrl {
-                span.retain(|i| !self.items.contains(i));
+                let has: HashSet<u32> = self.items.iter().copied().collect();
+                span.retain(|i| !has.contains(i));
                 self.items.extend(span);
             } else {
                 self.items = span;
@@ -75,6 +78,10 @@ impl Selection {
 
     /// Toglie le voci non più visibili (dopo un filtro o un collasso).
     pub fn retain_visible(&mut self, rows: &[Row]) {
-        self.items.retain(|i| rows.iter().any(|r| r.item == *i));
+        if self.items.len() < 2 {
+            return self.items.retain(|i| rows.iter().any(|r| r.item == *i));
+        }
+        let seen: HashSet<u32> = rows.iter().map(|r| r.item).collect();
+        self.items.retain(|i| seen.contains(i));
     }
 }

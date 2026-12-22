@@ -27,7 +27,7 @@ pub(crate) fn snap(v: f64, min: Option<f64>, max: Option<f64>, decimals: usize) 
 
 /// Testo digitato come numero: virgola o punto decimale, `None` se non lo è (campo vuoto, «-», «1.2.3»).
 pub(crate) fn parse(text: &str) -> Option<f64> {
-    text.trim().replace(',', ".").parse().ok()
+    text.trim().replace(',', ".").parse().ok().filter(|v: &f64| v.is_finite())
 }
 
 struct Inner {
@@ -269,5 +269,13 @@ mod tests {
         assert_eq!(snap(0.1 + 0.2, None, None, 1), 0.3);
         assert_eq!(snap(150., Some(0.), Some(100.), 0), 100.);
         assert_eq!(snap(-3., Some(0.), None, 0), 0.);
+    }
+
+    #[test]
+    fn only_finite_numbers_are_numbers() {
+        for t in ["nan", "NaN", "inf", "-infinity", "1e400"] {
+            assert_eq!(parse(t), None, "{t}");
+        }
+        assert_eq!(parse("1e3"), Some(1000.));
     }
 }

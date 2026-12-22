@@ -2,7 +2,7 @@
 
 use super::super::decimate::decimate_minmax;
 use super::super::series::{Range, Series};
-use super::super::ticks::{nice_ticks, tick_step};
+use super::super::ticks::{nice_ticks, step_decimals, tick_step};
 
 /// Mappa lineare fra un intervallo di dati e un intervallo di pixel (anche invertito: l'asse y cresce verso l'alto).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -45,13 +45,17 @@ pub fn nice_domain(lo: f64, hi: f64, max_ticks: usize) -> (Range, f64) {
     ((((lo + tol) / step).floor() * step, ((hi - tol) / step).ceil() * step), step)
 }
 
+const MAX_TICKS: f64 = 1000.;
+
 /// Tacche a multipli di `step` dentro `[lo, hi]` (il passo del dominio «bello», che è un multiplo del passo 1-2-5).
 pub fn ticks_every((lo, hi): Range, step: f64) -> Vec<f64> {
-    if step <= 0. || !step.is_finite() || !lo.is_finite() || !hi.is_finite() {
+    if step <= 0. || !step.is_finite() || !(hi - lo).is_finite() {
         return Vec::new();
     }
+    // Un passo imposto troppo fitto per il dominio (giorni su un asse in secondi) si dirada a un suo multiplo.
+    let step = step * ((hi - lo) / step / MAX_TICKS).ceil().max(1.);
     let tol = step * 1e-9;
-    let scale = 10f64.powi((-step.log10().floor()).clamp(0., 12.) as i32);
+    let scale = 10f64.powi(step_decimals(step));
     let (first, last) = (((lo - tol) / step).ceil() as i64, ((hi + tol) / step).floor() as i64);
     (first..=last).map(|k| (k as f64 * step * scale).round() / scale + 0.).collect()
 }
@@ -204,6 +208,15 @@ mod tests {
         assert_eq!(ticks_every((20., 120.), 20.), vec![20., 40., 60., 80., 100., 120.]);
         assert_eq!(ticks_every((0., 0.5), 0.1), vec![0., 0.1, 0.2, 0.3, 0.4, 0.5]);
         assert!(ticks_every((0., 1.), 0.).is_empty());
+    }
+
+    #[test]
+    fn ticks_every_is_bounded_and_keeps_tiny_steps() {
+        let t = ticks_every((0., 1e6), 1.);
+        assert!(t.len() <= 1001 && t.iter().all(|v| v % 1. == 0.), "{}", t.len());
+        let ((lo, hi), step) = nice_domain(0., 5e-13, 5);
+        let t = ticks_every((lo, hi), step);
+        assert!(t.len() >= 3 && t.windows(2).all(|w| w[1] > w[0]), "{t:?}");
     }
 
     #[test]

@@ -1,5 +1,5 @@
 //! Pagina «Moduli» della vetrina: `Page` con i suoi stati e `CardGrid` adattiva. L'`AppShell` è la radice della
-//! finestra e ha un esempio proprio: `cargo run --example guscio`.
+//! finestra e ha un esempio proprio: `cargo run --features examples --example guscio`.
 
 use gpui_kit::{Styled, div};
 use kosmos::prelude::*;

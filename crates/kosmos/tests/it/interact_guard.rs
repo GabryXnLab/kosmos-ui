@@ -114,7 +114,7 @@ fn interaction_ratchet() {
     }
     assert!(
         wrong.is_empty(),
-        "interazione fuori dal nucleo (`components/interact`, `Control`); se hai portato un file sul nucleo, abbassa la sua riga in tests/interact_guard/ratchet.rs:\n{}",
+        "interazione fuori dal nucleo (`components/interact`, `Control`); se hai portato un file sul nucleo, abbassa la sua riga in tests/it/interact_guard/ratchet.rs:\n{}",
         wrong.join("\n")
     );
 }
