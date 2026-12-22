@@ -95,3 +95,39 @@ fn un_tour_si_puo_riavviare_dopo_averlo_saltato(cx: &mut TestAppContext) {
     assert_eq!(vcx.read(|cx| tour.read(cx).step()), 0);
     assert_eq!(*log.borrow(), [TourEvent::StepChanged(0), TourEvent::Skipped(0), TourEvent::StepChanged(0)]);
 }
+
+#[gpui_kit::test]
+fn dopo_un_clic_sui_bottoni_la_tastiera_guida_ancora_il_tour(cx: &mut TestAppContext) {
+    let (tour, mut vcx, _) = setup(cx);
+    start(&tour, &mut vcx);
+    // Tab porta sul bottone «Salta»: Invio lo aziona, non avanza.
+    fuoco_avanti(&mut vcx, 1);
+    frames(&mut vcx);
+    premi(&mut vcx, "enter");
+    frames(&mut vcx);
+    assert!(!vcx.read(|cx| tour.read(cx).is_active()), "Invio su «Salta» chiude");
+    assert_eq!(vcx.read(|cx| tour.read(cx).step()), 0);
+    // «Avanti» dal suo bottone smonta il bottone a fuoco: Esc deve chiudere lo stesso.
+    start(&tour, &mut vcx);
+    fuoco_avanti(&mut vcx, 2);
+    frames(&mut vcx);
+    premi(&mut vcx, "space");
+    frames(&mut vcx);
+    assert_eq!(vcx.read(|cx| tour.read(cx).step()), 1);
+    vcx.simulate_keystrokes("escape");
+    assert!(!vcx.read(|cx| tour.read(cx).is_active()), "Esc chiude dopo un clic su «Avanti»");
+}
+
+/// Tasto premuto e rilasciato: un bottone si aziona al rilascio.
+fn premi(vcx: &mut VisualTestContext, key: &'static str) {
+    vcx.simulate_keystrokes(key);
+    vcx.simulate_event(gpui_kit::KeyUpEvent { keystroke: gpui_kit::Keystroke::parse(key).unwrap() });
+}
+
+/// Come Tab, che senza `Root` non è legato.
+fn fuoco_avanti(vcx: &mut VisualTestContext, n: usize) {
+    for _ in 0..n {
+        vcx.update(|w, cx| w.focus_next(cx));
+        frames(vcx);
+    }
+}

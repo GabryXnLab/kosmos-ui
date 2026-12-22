@@ -222,3 +222,65 @@ fn placeholder_shows_while_empty_even_focused(cx: &mut TestAppContext) {
     f.update(vcx, |s, cx| s.set_text("", cx));
     assert!(shown(&f, vcx).is_some(), "svuotato torna");
 }
+
+#[gpui_kit::test]
+fn testo_sostituito_durante_il_trascinamento(cx: &mut TestAppContext) {
+    use gpui_kit::{Modifiers, MouseButton, point};
+    let (view, vcx) = prova(true, cx);
+    let f = view.read_with(vcx, |p, _| p.field.clone());
+    f.update(vcx, |s, cx| s.set_text("123456789", cx));
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    let m = Modifiers::default();
+    vcx.simulate_mouse_down(point(px(400.), px(16.)), MouseButton::Left, m);
+    f.update(vcx, |s, cx| s.set_text("1", cx));
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    vcx.simulate_mouse_move(point(px(1.), px(16.)), Some(MouseButton::Left), m);
+    vcx.simulate_mouse_up(point(px(1.), px(16.)), MouseButton::Left, m);
+    vcx.simulate_input("7");
+    assert!(f.read_with(vcx, |s, _| s.text()).contains('7'));
+    // Lo stesso accorciando il testo da tastiera con il bottone del mouse premuto.
+    f.update(vcx, |s, cx| s.set_text("123456789", cx));
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    vcx.simulate_mouse_down(point(px(400.), px(16.)), MouseButton::Left, m);
+    vcx.simulate_keystrokes("backspace backspace backspace");
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    vcx.simulate_mouse_move(point(px(1.), px(16.)), Some(MouseButton::Left), m);
+    vcx.simulate_input("8");
+    assert!(f.read_with(vcx, |s, _| s.text()).contains('8'));
+}
+
+#[gpui_kit::test]
+fn la_composizione_non_cancella_testo_di_una_parola_automatica(cx: &mut TestAppContext) {
+    use gpui_kit::EntityInputHandler;
+    let (view, vcx) = prova(true, cx);
+    let f = view.read_with(vcx, |p, _| p.field.clone());
+    f.update(vcx, |s, cx| s.set_text("x+", cx));
+    vcx.update(|w, cx| {
+        f.update(cx, |s, cx| {
+            s.replace_and_mark_text_in_range(None, "pi", None, w, cx);
+            s.replace_text_in_range(None, "a", w, cx);
+        })
+    });
+    assert_eq!(f.read_with(vcx, |s, _| s.text()), "x+a");
+}
+
+#[gpui_kit::test]
+fn il_rilascio_fuori_dal_campo_chiude_la_selezione(cx: &mut TestAppContext) {
+    use gpui_kit::{Modifiers, MouseButton, point};
+    let (view, vcx) = prova(true, cx);
+    let f = view.read_with(vcx, |p, _| p.field.clone());
+    f.update(vcx, |s, cx| s.set_text("123456789", cx));
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    let (m, left) = (Modifiers::default(), MouseButton::Left);
+    vcx.simulate_mouse_down(point(px(400.), px(16.)), left, m);
+    vcx.simulate_mouse_up(point(px(400.), px(290.)), left, m);
+    // Un altro trascinamento, partito altrove, passa sul campo.
+    vcx.simulate_mouse_down(point(px(400.), px(290.)), left, m);
+    vcx.simulate_mouse_move(point(px(1.), px(16.)), Some(left), m);
+    assert!(f.read_with(vcx, |s, _| s.doc().selection()).is_none());
+}

@@ -1,7 +1,7 @@
 //! Ricarica dei token a caldo (feature `dev-tokens`, solo esempi): `KOSMOS_TOKENS=<file.toml>` rilegge il tema
 //! dal file quando cambia e ridisegna; `KOSMOS_TOKENS_DUMP=<file.toml>` scrive il preset corrente e chiude.
 //!
-//! Flusso: `KOSMOS_TOKENS=/tmp/t.toml cargo run --example vetrina` (se il file non esiste lo crea dai valori veri del
+//! Flusso: `KOSMOS_TOKENS=/tmp/t.toml cargo run --features examples --example vetrina` (se il file non esiste lo crea dai valori veri del
 //! preset), si modifica il file, entro ~0,5 s la finestra cambia. Il valore scelto si riporta a mano nel `.rs` del
 //! preset (`presets/`): il file non è un formato di produzione. I campi assenti restano quelli del preset.
 //! Coperti: colori dei due aspetti (`[light]`, `[dark]`, `series`), `[shape]` (raggi, misure,
@@ -156,7 +156,8 @@ fn reload(path: &Path, mtime: SystemTime, first: bool, cx: &mut App) {
         Ok(t) => t,
         Err(e) => return eprintln!("[kosmos] {}: {e}", path.display()),
     };
-    let mut theme = Kosmos::get(cx).theme;
+    // Dal tema dell'app, non da quello in uso: contrasto e scala del testo si riapplicano dopo, una volta sola.
+    let mut theme = Kosmos::get(cx).base;
     match apply(&mut theme, &text) {
         Ok(()) => {
             replace_theme(theme, cx);
@@ -175,7 +176,7 @@ fn reload(path: &Path, mtime: SystemTime, first: bool, cx: &mut App) {
 /// lo applica e poi ne controlla la data ogni 500 ms. Senza variabili non fa nulla.
 pub fn watch_from_env(cx: &mut App) {
     if let Ok(out) = std::env::var("KOSMOS_TOKENS_DUMP") {
-        match std::fs::write(&out, dump(&Kosmos::get(cx).theme)) {
+        match std::fs::write(&out, dump(&Kosmos::get(cx).base)) {
             Ok(()) => eprintln!("[kosmos] preset scritto in {out}"),
             Err(e) => eprintln!("[kosmos] {out}: {e}"),
         }
@@ -184,7 +185,7 @@ pub fn watch_from_env(cx: &mut App) {
     }
     let Ok(path) = std::env::var("KOSMOS_TOKENS").map(PathBuf::from) else { return };
     if !path.exists() {
-        match std::fs::write(&path, dump(&Kosmos::get(cx).theme)) {
+        match std::fs::write(&path, dump(&Kosmos::get(cx).base)) {
             Ok(()) => eprintln!("[kosmos] creato {} dal preset", path.display()),
             Err(e) => return eprintln!("[kosmos] {}: {e}", path.display()),
         }
@@ -237,5 +238,22 @@ mod tests {
         assert_eq!(t.shape.r_lg, base.shape.r_lg);
         assert!(apply(&mut t, "[dark]\nbg = \"rosso\"").is_err());
         assert!(apply(&mut t, "non toml [").is_err());
+    }
+
+    #[gpui_kit::test]
+    fn reloading_does_not_pile_up_the_text_scale(cx: &mut gpui_kit::TestAppContext) {
+        let path = std::env::temp_dir().join(format!("kosmos-tokens-{}.toml", std::process::id()));
+        std::fs::write(&path, "[space]\ns2 = 9\n").expect("scrittura");
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            crate::install(presets::athena(), true, cx);
+            crate::set_accessibility(false, 1.5, cx);
+            let before = Kosmos::get(cx).theme.type_scale.body.size;
+            for _ in 0..3 {
+                reload(&path, SystemTime::now(), false, cx);
+            }
+            assert_eq!(Kosmos::get(cx).theme.type_scale.body.size, before);
+        });
+        let _ = std::fs::remove_file(&path);
     }
 }

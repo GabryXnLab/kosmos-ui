@@ -26,7 +26,7 @@ fn at(min: f32, max: f32, v: f32) -> f32 {
 /// Un intervallo oltre i bordi si taglia; uno interamente fuori scala non si disegna; estremi invertiti si scambiano;
 /// un valore fuori scala si ferma al bordo.
 pub(crate) fn layout(min: f32, max: f32, value: Option<f32>, interval: Option<(f32, f32)>) -> BandLayout {
-    if min.is_nan() || max.is_nan() || max <= min {
+    if !(max - min).is_finite() || max <= min {
         return BandLayout { range: None, point: None };
     }
     let point = value.filter(|v| !v.is_nan()).map(|v| at(min, max, v));
@@ -231,5 +231,12 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn an_infinite_scale_draws_nothing() {
+        let none = BandLayout { range: None, point: None };
+        assert_eq!(layout(f32::NEG_INFINITY, f32::INFINITY, Some(1.), Some((0., 2.))), none);
+        assert_eq!(layout(0., f32::INFINITY, Some(f32::INFINITY), None), none);
     }
 }

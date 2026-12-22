@@ -2,6 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui_kit::component::IndexPath;
+use gpui_kit::component::searchable_list::SearchableListItem;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -10,7 +11,25 @@ use crate::inspect::{Inspect, Probe, Role};
 use crate::{Kosmos, Labels};
 
 type OnChange = Rc<dyn Fn(usize, &mut Window, &mut App)>;
-type State = SelectState<SearchableVec<SharedString>>;
+type State = SelectState<SearchableVec<Choice>>;
+
+/// Voce riconosciuta dal posto nell'elenco: due etichette uguali restano due voci.
+#[derive(Clone)]
+struct Choice(usize, SharedString);
+
+impl SearchableListItem for Choice {
+    type Value = usize;
+    fn title(&self) -> SharedString {
+        self.1.clone()
+    }
+    fn value(&self) -> &usize {
+        &self.0
+    }
+}
+
+fn choices(options: &[SharedString]) -> SearchableVec<Choice> {
+    SearchableVec::new(options.iter().cloned().enumerate().map(|(i, o)| Choice(i, o)).collect::<Vec<_>>())
+}
 
 struct Inner {
     state: Entity<State>,
@@ -64,15 +83,14 @@ impl RenderOnce for Combobox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let (options, selected) = (self.options.clone(), self.selected.filter(|i| *i < self.options.len()));
         let inner = window.use_keyed_state(ElementId::NamedChild(ElementId::from(self.id.clone()).into(), "combo".into()), cx, |window, cx| {
-            let state = cx.new(|cx| State::new(SearchableVec::new(options.clone()), selected.map(|i| IndexPath::default().row(i)), window, cx).searchable(true));
+            let state = cx.new(|cx| State::new(choices(&options), selected.map(|i| IndexPath::default().row(i)), window, cx).searchable(true));
             let (opts, slot) = (Rc::new(RefCell::new(options.clone())), Rc::new(RefCell::new(None::<OnChange>)));
             let (o, s) = (opts.clone(), slot.clone());
-            let sub = window.subscribe(&state, cx, move |_, ev: &SelectEvent<SearchableVec<SharedString>>, window, cx| {
-                let SelectEvent::Confirm(Some(label)) = ev else { return };
-                let at = o.borrow().iter().position(|x| x == label);
+            let sub = window.subscribe(&state, cx, move |_, ev: &SelectEvent<SearchableVec<Choice>>, window, cx| {
+                let SelectEvent::Confirm(Some(at)) = ev else { return };
                 let f = s.borrow().clone();
-                if let (Some(at), Some(f)) = (at, f) {
-                    f(at, window, cx);
+                if let Some(f) = f.filter(|_| *at < o.borrow().len()) {
+                    f(*at, window, cx);
                 }
             });
             Inner { state, options: opts, on_change: slot, _sub: sub }
@@ -82,15 +100,16 @@ impl RenderOnce for Combobox {
             (i.state.clone(), i.options.clone(), i.on_change.clone())
         };
         *slot.borrow_mut() = self.on_change;
-        if *opts.borrow() != self.options {
+        let changed = *opts.borrow() != self.options;
+        if changed {
             *opts.borrow_mut() = self.options.clone();
-            let items = SearchableVec::new(self.options.clone());
+            let items = choices(&self.options);
             state.update(cx, |s, cx| s.set_items(items, window, cx));
         }
         // L'app comanda: una scelta diversa da quella mostrata (azzeramento, altro controllo) si riflette.
         // `selected_index` è il cursore della lista, non la scelta fatta: si confronta il valore confermato.
-        let shown = state.read(cx).selected_value().and_then(|v| self.options.iter().position(|o| o == v));
-        if shown != selected {
+        let shown = state.read(cx).selected_value().copied();
+        if changed || shown != selected {
             state.update(cx, |s, cx| s.set_selected_index(selected.map(|i| IndexPath::default().row(i)), window, cx));
         }
         let k = *Kosmos::get(cx);

@@ -137,11 +137,12 @@ impl Guard {
                 errors.push(format!("{path}: nel cricchetto ma non esiste più o non è in una cartella di viste: aggiorna con `{UPDATE_CMD}`"));
             }
         }
-        if update && let Some(p) = ratchet_path.filter(|_| new != old) {
-            new.exceptions.retain(|path, _| seen.contains(path));
-            if let Err(e) = fs::write(&p, new.render()) {
-                errors.push(format!("{}: {e}", p.display()));
-            }
+        new.exceptions.retain(|path, _| seen.contains(path));
+        if update
+            && let Some(p) = ratchet_path.filter(|_| new != old)
+            && let Err(e) = fs::write(&p, new.render())
+        {
+            errors.push(format!("{}: {e}", p.display()));
         }
         if errors.is_empty() { Ok(()) } else { Err(errors) }
     }

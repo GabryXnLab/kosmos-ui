@@ -47,3 +47,34 @@ fn replace_group_cambia_solo_quel_gruppo_e_remove_lo_toglie(cx: &mut TestAppCont
         assert_eq!(ids(view.read(cx).values(cx)), ["m", "z"]);
     });
 }
+
+#[gpui_kit::test]
+fn la_modifica_di_una_scelta_toglie_l_errore(cx: &mut TestAppContext) {
+    use kosmos::inspect::{self, Role};
+    let _serial = crate::serial();
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        install(presets::athena(), true, cx);
+    });
+    let window = cx.add_window(|_, _| ParamInspector::new());
+    let view = window.root(cx).unwrap();
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.simulate_resize(size(px(400.), px(600.)));
+    vcx.update(|w, cx| {
+        view.update(cx, |i, cx| {
+            i.add_group("G", vec![ParamSpec::bool("v", "Verifica", false), ParamSpec::text("t", "Testo")], w, cx);
+            i.set_error("v", Some("no".into()), cx);
+        })
+    });
+    inspect::set_active(true);
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    let at = inspect::nodes().iter().find(|n| n.probe.role == Role::Switch).map(|n| n.bounds.center());
+    inspect::set_active(false);
+    vcx.simulate_click(at.expect("l'interruttore"), Default::default());
+    vcx.run_until_parked();
+    vcx.update(|_, cx| {
+        assert_eq!(view.read(cx).get("v", cx), Some(ParamValue::Bool(true)));
+        assert!(!view.read(cx).has_errors(cx), "la prima modifica toglie l'errore");
+    });
+}

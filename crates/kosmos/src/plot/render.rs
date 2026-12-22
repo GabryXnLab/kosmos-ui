@@ -121,15 +121,16 @@ impl RenderOnce for Plot {
             .on_mouse_up(MouseButton::Left, move |_, _, cx| up.update(cx, |st, _| st.end_drag()))
             .on_mouse_up_out(MouseButton::Left, move |_, _, cx| up_out.update(cx, |st, _| st.end_drag()))
             .on_mouse_move(move |e, w, cx| {
-                moved.update(cx, |st, _| match e.pressed_button {
+                let changed = moved.update(cx, |st, _| match e.pressed_button {
                     Some(MouseButton::Left) => st.drag_to(e.position),
                     _ => st.hover_at(e.position),
                 });
-                w.refresh();
+                if changed {
+                    w.refresh();
+                }
             })
             .on_hover(move |inside, w, cx| {
-                if !*inside {
-                    leave.update(cx, |st, _| st.hover = None);
+                if !*inside && leave.update(cx, |st, _| st.hover.take()).is_some() {
                     w.refresh();
                 }
             })
@@ -201,7 +202,7 @@ fn paint(st: &mut PlotState, b: Bounds<Pixels>, ink: &Ink, w: &mut Window, cx: &
                 }
                 style => {
                     let line = Stroke { step: style == SeriesStyle::Step, dashed: series.dashed, width: px(series.width.unwrap_or(1.5)) };
-                    paint_line(w, pts, line, color, &to_px)
+                    paint_line(w, area, pts, line, color, &to_px)
                 }
             }
         }
@@ -250,28 +251,48 @@ struct Stroke {
 const DASH: f32 = 6.;
 const GAP: f32 = 4.;
 
-/// Spezza una polilinea in pixel in tratti `DASH` / spazi `GAP`.
-fn dash_segments(poly: &[Point<Pixels>]) -> Vec<[Point<Pixels>; 2]> {
-    let mut out = Vec::new();
-    let (mut on, mut left) = (true, DASH);
-    for pair in poly.windows(2) {
-        let (a, b) = (pair[0], pair[1]);
-        let (dx, dy) = (f32::from(b.x - a.x), f32::from(b.y - a.y));
-        let len = dx.hypot(dy);
-        let mut at = 0.;
-        while len - at > 1e-3 {
-            let step = left.min(len - at);
-            if on {
-                let (t0, t1) = (at / len, (at + step) / len);
-                out.push([point(a.x + px(dx * t0), a.y + px(dy * t0)), point(a.x + px(dx * t1), a.y + px(dy * t1))]);
+/// Tratto (px dall'inizio) del segmento `a` → `a + d`, lungo `len`, che attraversa `clip`; `None` se resta fuori.
+pub(super) fn inside(a: [f64; 2], d: [f64; 2], len: f64, clip: Bounds<Pixels>) -> Option<(f64, f64)> {
+    let (lo, hi) = (clip.origin, clip.bottom_right());
+    let (mut t0, mut t1) = (0f64, 1f64);
+    for (a, d, lo, hi) in [(a[0], d[0], f64::from(lo.x), f64::from(hi.x)), (a[1], d[1], f64::from(lo.y), f64::from(hi.y))] {
+        if d == 0. {
+            if a < lo || a > hi {
+                return None;
             }
-            at += step;
-            left -= step;
-            if left <= 1e-3 {
-                on = !on;
-                left = if on { DASH } else { GAP };
+            continue;
+        }
+        let (u, v) = ((lo - a) / d, (hi - a) / d);
+        (t0, t1) = (t0.max(u.min(v)), t1.min(u.max(v)));
+    }
+    (t0 <= t1).then_some((t0 * len, t1 * len))
+}
+
+/// Spezza una polilinea in pixel in tratti `DASH` / spazi `GAP`. I trattini fuori da `clip` non si costruiscono (una
+/// serie molto ingrandita ne avrebbe milioni), ma contano per la fase.
+fn dash_segments(poly: &[Point<Pixels>], clip: Bounds<Pixels>) -> Vec<[Point<Pixels>; 2]> {
+    let (dash, cycle) = (f64::from(DASH), f64::from(DASH + GAP));
+    let mut out = Vec::new();
+    let mut phase = 0f64;
+    for pair in poly.windows(2) {
+        let a = [f64::from(pair[0].x), f64::from(pair[0].y)];
+        let d = [f64::from(pair[1].x) - a[0], f64::from(pair[1].y) - a[1]];
+        let len = d[0].hypot(d[1]);
+        if !len.is_finite() || len <= 0. {
+            continue;
+        }
+        if let Some((from, to)) = inside(a, d, len, clip) {
+            let at = |s: f64| point(px((a[0] + d[0] * s / len) as f32), px((a[1] + d[1] * s / len) as f32));
+            let first = ((from + phase) / cycle).floor();
+            for k in 0..=((to - from) / cycle).ceil() as u32 {
+                let start = (first + f64::from(k)) * cycle - phase;
+                let (u, v) = (start.max(0.), (start + dash).min(len));
+                if v - u > 1e-3 && u <= to {
+                    out.push([at(u), at(v)]);
+                }
             }
         }
+        phase = (phase + len) % cycle;
     }
     out
 }
@@ -288,11 +309,12 @@ fn stroke_path(w: &mut Window, poly: &[Point<Pixels>], width: Pixels, color: Hsl
     }
 }
 
-fn paint_line(w: &mut Window, pts: &[(f64, f64)], line: Stroke, color: Hsla, to_px: &impl Fn(f64, f64) -> Point<Pixels>) {
+fn paint_line(w: &mut Window, clip: Bounds<Pixels>, pts: &[(f64, f64)], line: Stroke, color: Hsla, to_px: &impl Fn(f64, f64) -> Point<Pixels>) {
     let mut run: Vec<Point<Pixels>> = Vec::new();
     let flush = |w: &mut Window, run: &mut Vec<Point<Pixels>>| {
         if line.dashed {
-            for [a, b] in dash_segments(run) {
+            // Lo spessore sporge dal trattino: quelli appena fuori dal bordo si vedono.
+            for [a, b] in dash_segments(run, clip.dilate(line.width)) {
                 stroke_path(w, &[a, b], line.width, color);
             }
         } else {
@@ -342,15 +364,31 @@ fn paint_cursor(st: &PlotState, h: super::decimate::Nearest, area: Bounds<Pixels
 
 #[cfg(test)]
 mod tests {
-    use gpui_kit::{point, px};
+    use gpui_kit::{Bounds, Pixels, Point, point, px, size};
 
     use super::dash_segments;
 
+    fn clip() -> Bounds<Pixels> {
+        Bounds::new(point(px(0.), px(0.)), size(px(100.), px(100.)))
+    }
+
     #[test]
     fn dashes_alternate() {
-        let segs = dash_segments(&[point(px(0.), px(0.)), point(px(25.), px(0.))]);
+        let segs = dash_segments(&[point(px(0.), px(0.)), point(px(25.), px(0.))], clip());
         assert_eq!(segs.len(), 3);
         assert!((f32::from(segs[0][1].x) - 6.).abs() < 1e-3);
         assert!((f32::from(segs[1][0].x) - 10.).abs() < 1e-3);
+    }
+
+    /// Una serie tratteggiata molto ingrandita: i trattini fuori dall'area non si costruiscono e la fase non cambia.
+    #[test]
+    fn dashes_outside_the_clip_are_skipped_in_phase() {
+        let line = |x0: f32, x1: f32| -> [Point<Pixels>; 2] { [point(px(x0), px(50.)), point(px(x1), px(50.))] };
+        let segs = dash_segments(&line(-1_000_000., 1_000_000.), clip());
+        assert!((10..=12).contains(&segs.len()), "{}", segs.len());
+        assert!(segs.iter().all(|s| (f32::from(s[0].x) / 10.).fract().abs() < 1e-2), "{segs:?}");
+        assert!(dash_segments(&[point(px(-1_000_000.), px(-9.)), point(px(1_000_000.), px(-9.))], clip()).is_empty());
+        let bent = dash_segments(&[point(px(-100_004.), px(50.)), point(px(0.), px(50.)), point(px(50.), px(50.))], clip());
+        assert!((f32::from(bent.iter().find(|s| f32::from(s[0].x) > 1.).expect("trattino")[0].x) - 6.).abs() < 1e-2, "{bent:?}");
     }
 }

@@ -63,7 +63,8 @@ struct Built {
 }
 
 struct Cache {
-    key: (Bounds<Pixels>, u64),
+    /// Con carattere e corpo: le etichette sono già misurate e spezzate.
+    key: (Bounds<Pixels>, u64, SharedString, Pixels),
     /// Anelli (l'ultimo è il bordo) e raggi.
     rings: Vec<Path>,
     spokes: Vec<Path>,
@@ -207,7 +208,7 @@ impl RadarChart {
     }
 
     fn rebuild(&mut self, b: Bounds<Pixels>, ink: &Ink, win: &mut Window) {
-        let key = (b, self.version);
+        let key = (b, self.version, ink.font.family.clone(), ink.size);
         if self.cache.as_ref().is_some_and(|c| c.key == key) {
             return;
         }
@@ -380,7 +381,25 @@ impl Render for RadarChart {
 
 #[cfg(test)]
 mod tests {
+    use gpui_kit::{TestAppContext, VisualTestContext};
+
+    use super::super::env_tests::{open, redraw};
     use super::{Radar, RadarChart};
+
+    #[gpui_kit::test]
+    fn axis_labels_follow_the_text_scale(cx: &mut TestAppContext) {
+        let one = || RadarChart::new().axes(["Limiti", "Derivate", "Serie"]).series(vec![Radar::new("Ora", vec![60., 45., 30.])]);
+        let (c, mut v) = open(cx, one());
+        let at = |v: &VisualTestContext| c.read_with(v, |c, _| c.cache.as_ref().map(|c| c.labels.iter().map(|l| l.1).collect::<Vec<_>>()));
+        let small = at(&v);
+        v.update(|_, cx| crate::set_accessibility(false, 2., cx));
+        redraw(&mut v);
+        let scaled = at(&v);
+        assert_ne!(scaled, small);
+        c.update(&mut v, |c, _| c.version += 1);
+        redraw(&mut v);
+        assert_eq!(at(&v), scaled, "come un grafico appena calcolato");
+    }
 
     fn chart() -> RadarChart {
         RadarChart::new().axes(["Limiti", "Derivate", "Integrali", "Serie", "Vettori"]).series(vec![Radar::new("Ora", vec![60., 45., 30., 20., 55.]), Radar::new("Obiettivo", vec![80.; 5]).dashed()])

@@ -75,3 +75,33 @@ fn typing_starts_an_edit_and_completion_fills_the_name(cx: &mut gpui_kit::TestAp
     vcx.simulate_keystrokes("enter");
     assert_eq!(*log.borrow(), [(0, 1, "=sqrt".to_owned())], "Tab accetta il suggerimento, Invio conferma");
 }
+
+#[gpui_kit::test]
+fn the_app_can_give_the_rows_back_inside_on_commit(cx: &mut gpui_kit::TestAppContext) {
+    let (grid, log, vcx) = setup(cx);
+    let (me, l) = (grid.clone(), log.clone());
+    grid.update(vcx, |g, _| {
+        g.on_commit(move |r, c, t, _, cx| {
+            l.borrow_mut().push((r, c, t.to_string()));
+            me.update(cx, |g, cx| g.set_rows([GridRow::new([GridCell::new("n"), GridCell::new(t)]), GridRow::new(["b", "c"])], cx));
+        });
+    });
+    vcx.simulate_keystrokes("right enter end 3 enter");
+    vcx.simulate_keystrokes("up delete");
+    assert_eq!(*log.borrow(), [(0, 1, "=2*23".to_owned()), (0, 1, String::new())]);
+}
+
+#[gpui_kit::test]
+fn an_edited_cell_that_disappears_is_not_committed_elsewhere(cx: &mut gpui_kit::TestAppContext) {
+    let (grid, log, vcx) = setup(cx);
+    vcx.simulate_keystrokes("down enter x");
+    grid.update(vcx, |g, cx| g.set_rows([GridRow::new(["a", "b"])], cx));
+    vcx.simulate_keystrokes("enter");
+    assert!(log.borrow().is_empty(), "{:?}", log.borrow());
+    // Senza più colonne la selezione resta nella griglia.
+    grid.update(vcx, |g, cx| {
+        g.select(0, 1, cx);
+        g.set_columns([GridColumn::new("Nome")], cx);
+        assert_eq!(g.selected(), (0, 0));
+    });
+}

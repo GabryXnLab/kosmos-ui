@@ -165,6 +165,9 @@ impl Tour {
         let Some(ev) = ev else { return };
         if !self.flow.is_active() {
             self.release_focus(window, cx);
+        } else {
+            // Il bottone premuto è del passo di prima e si smonta: i tasti tornano al tour.
+            window.focus(&self.focus, cx);
         }
         cx.emit(ev);
         cx.notify();

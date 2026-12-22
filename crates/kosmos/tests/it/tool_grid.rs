@@ -71,3 +71,16 @@ fn freccia_destra_dalla_ricerca_sposta_la_selezione(cx: &mut TestAppContext) {
     frames(&mut vcx);
     assert_eq!(*log.borrow(), vec![SharedString::from("limite")]);
 }
+
+#[gpui_kit::test]
+fn preferiti_cambiati_non_spostano_la_card_scelta(cx: &mut TestAppContext) {
+    let (grid, mut vcx, log) = setup(cx);
+    vcx.simulate_keystrokes("down");
+    frames(&mut vcx);
+    // La sezione dei preferiti compare davanti: la posizione scelta indicherebbe un altro strumento.
+    vcx.update(|_, cx| grid.update(cx, |g, cx| g.set_favorites(vec!["equazioni".into()], cx)));
+    frames(&mut vcx);
+    vcx.simulate_keystrokes("enter");
+    frames(&mut vcx);
+    assert!(!log.borrow().contains(&SharedString::from("equazioni")), "{:?}", log.borrow());
+}

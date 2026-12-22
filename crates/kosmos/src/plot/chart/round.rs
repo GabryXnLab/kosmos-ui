@@ -66,7 +66,8 @@ pub trait Form: 'static {
 }
 
 struct Cache {
-    key: (Bounds<Pixels>, u64),
+    /// La palette fa parte della chiave: gli archi hanno già il colore dentro.
+    key: (Bounds<Pixels>, u64, Palette),
     center: Point<Pixels>,
     arcs: Vec<(Arc, Path)>,
 }
@@ -170,7 +171,7 @@ impl<F: Form> Round<F> {
     }
 
     fn rebuild(&mut self, b: Bounds<Pixels>, p: &Palette) {
-        let key = (b, self.version);
+        let key = (b, self.version, *p);
         if self.cache.as_ref().is_some_and(|c| c.key == key) {
             return;
         }
@@ -301,8 +302,26 @@ impl<F: Form> Render for Round<F> {
 
 #[cfg(test)]
 mod size_tests {
-    use super::super::rounds::RadialBar;
+    use gpui_kit::{Bounds, point, px, size};
+
+    use super::super::rounds::{Donut, RadialBar, Slice};
     use super::Extent;
+    use crate::presets;
+
+    #[test]
+    fn arcs_follow_the_palette_when_the_theme_changes() {
+        let t = presets::athena();
+        let b = Bounds::new(point(px(0.), px(0.)), size(px(120.), px(120.)));
+        let mut d = Donut::new().slices(vec![Slice::new("a", 30.), Slice::new("b", 10.)]);
+        let colors = |d: &mut Donut, p| {
+            d.rebuild(b, p);
+            d.cache.as_ref().map(|c| c.arcs.iter().map(|(a, _)| a.color).collect::<Vec<_>>())
+        };
+        let dark = colors(&mut d, &t.dark);
+        let fresh = colors(&mut Donut::new().slices(vec![Slice::new("a", 30.), Slice::new("b", 10.)]), &t.light);
+        assert_ne!(dark, fresh);
+        assert_eq!(colors(&mut d, &t.light), fresh);
+    }
 
     #[test]
     fn legend_size_variants_set_the_token_side_and_below() {

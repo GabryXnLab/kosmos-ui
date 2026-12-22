@@ -83,3 +83,48 @@ fn dragging_a_row_emits_one_event_on_drop(cx: &mut TestAppContext) {
     // y 20-30), quindi il centro della riga cade fra 130 e 140 → posto 3.
     assert_eq!(*log.borrow(), [(0, 3)]);
 }
+
+/// Lista le cui righe cambiano mentre si trascina.
+struct Live(Log, Rc<RefCell<Vec<&'static str>>>);
+
+impl Render for Live {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let log = self.0.clone();
+        let rows: Vec<_> = self.1.borrow().iter().map(|k| ReorderRow::new(*k, *k, *k)).collect();
+        div().w(px(300.)).child(ReorderList::new("r").row_height(px(40.)).rows(rows).on_reorder(move |&(a, b), _, _| log.borrow_mut().push((a, b))))
+    }
+}
+
+#[gpui_kit::test]
+fn rows_changed_during_a_drag_keep_the_held_row(cx: &mut TestAppContext) {
+    let _ = setup(cx);
+    let (log, rows) = (Log::default(), Rc::new(RefCell::new(vec!["a", "b", "c", "d"])));
+    let view = cx.new(|_| Live(log.clone(), rows.clone()));
+    let window = cx.add_window(|w, cx| gpui_kit::base::Root::new(view.clone(), w, cx));
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    let m = Modifiers::default();
+    // Prende «d», cambia le righe, porta in cima e lascia.
+    let mut drag = |after: &[&'static str]| {
+        *rows.borrow_mut() = vec!["a", "b", "c", "d"];
+        log.borrow_mut().clear();
+        let draw = |vcx: &mut VisualTestContext| {
+            vcx.update(|w, _| w.refresh());
+            vcx.run_until_parked();
+        };
+        draw(&mut vcx);
+        vcx.simulate_mouse_down(point(px(100.), px(140.)), MouseButton::Left, m);
+        for y in [130., 120.] {
+            vcx.simulate_mouse_move(point(px(100.), px(y)), Some(MouseButton::Left), m);
+        }
+        draw(&mut vcx);
+        *rows.borrow_mut() = after.to_vec();
+        draw(&mut vcx);
+        vcx.simulate_mouse_move(point(px(100.), px(10.)), Some(MouseButton::Left), m);
+        draw(&mut vcx);
+        vcx.simulate_mouse_up(point(px(100.), px(10.)), MouseButton::Left, m);
+        vcx.run_until_parked();
+        log.borrow().clone()
+    };
+    assert_eq!(drag(&["b", "d"]), [(1, 0)], "«d» ora è la seconda");
+    assert_eq!(drag(&["a", "b"]), [], "«d» non c'è più");
+}

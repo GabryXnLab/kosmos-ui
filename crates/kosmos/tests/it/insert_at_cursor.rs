@@ -217,3 +217,16 @@ fn insert_at_cursor_focusable_key_refocus_restores_focus(cx: &mut TestAppContext
     assert_eq!(line_text(&view, vcx), ("sqrt()".to_string(), 5));
     assert!(line_focused(&view, vcx), "focus() al mouse up rende il focus (non nel mouse down)");
 }
+
+#[gpui_kit::test]
+fn un_campo_che_rifiuta_il_testo_resta_com_era(cx: &mut TestAppContext) {
+    let (view, vcx) = prova(cx, false, false, false);
+    let line = vcx.update(|window, cx| cx.new(|cx| InputState::new(window, cx).validate(|t, _| t.len() <= 2)));
+    vcx.update(|window, cx| {
+        line.update(cx, |s, cx| {
+            input_insert(s, "sqrt()", 5, window, cx);
+            assert_eq!((s.value().as_ref(), s.selected_range().end), ("", 0));
+        })
+    });
+    let _ = view;
+}

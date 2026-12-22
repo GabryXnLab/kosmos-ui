@@ -5,17 +5,23 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish.workspace = true
-# Test accorpati in due binari (OPT-1): ogni binario linka gpui (~1 GB), 50 binari saturavano CPU e disco.
-autotests = false
+autoexamples = false
 
 [dependencies]
 gpui-kit.workspace = true
 # Solo per gli esempi (ricarica dei token a caldo, M-02): le app non compilano toml.
 toml = { version = "0.8", optional = true }
 
+# I doctest erano tutti `ignore`: nessuno da eseguire (ADOZIONE tachys §2 passo 5).
+[lib]
+doctest = false
+
 [features]
 dev-tokens = ["dep:toml"]
-
+# Gli esempi si compilano solo se chiesti (`--features examples`): `cargo test` non ne linka nessuno.
+examples = ["dev-tokens"]
+# `pagina` è generato da scripts/pagina.sh e ignorato da git: feature propria, o `--all-targets` fallirebbe su un clone.
+pagina = ["examples"]
 
 [dev-dependencies]
 # Attiva dev-tokens per esempi e test senza `--features` (le app, che non hanno questa dev-dependency, no).
@@ -24,10 +30,51 @@ gpui-kit = { workspace = true, features = ["test-support"] }
 # Solo per l'esempio fx_spike (S-10): costruire RenderImage da pixel calcolati. Stessa 0.25 di gpui, nessuna feature in più.
 image = { version = "0.25", default-features = false }
 
-[[test]]
-name = "integrazione"
-path = "tests/main.rs"
+[[example]]
+name = "anteprima"
+required-features = ["examples"]
 
-[[test]]
-name = "guardie"
-path = "tests/guardie.rs"
+[[example]]
+name = "catalogo"
+required-features = ["examples"]
+
+[[example]]
+name = "fx_spike"
+required-features = ["examples"]
+
+[[example]]
+name = "galleria"
+required-features = ["examples"]
+
+[[example]]
+name = "galleria_oggi"
+required-features = ["examples"]
+
+[[example]]
+name = "guscio"
+required-features = ["examples"]
+
+[[example]]
+name = "misura_grafici"
+required-features = ["examples"]
+
+[[example]]
+name = "misura_plot"
+required-features = ["examples"]
+
+[[example]]
+name = "navigazione"
+required-features = ["examples"]
+
+[[example]]
+name = "scheletri"
+required-features = ["examples"]
+
+[[example]]
+name = "vetrina"
+required-features = ["examples"]
+
+[[example]]
+name = "pagina"
+path = "examples/pagina.rs"
+required-features = ["pagina"]

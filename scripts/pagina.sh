@@ -3,7 +3,7 @@
 # quella pagina, non le 38 (S-07, docs/MISURE.md §S-07). Come `galleria` (finestra piena, stesse variabili KOSMOS_*),
 # ma la pagina si sceglie alla generazione, non a runtime.
 #   scripts/pagina.sh <modulo|titolo> [run|build]    (default run; modulo = nome del file in examples/vetrina, es. campi)
-# Poi `cargo run --example pagina` o `scripts/scatta.sh pagina …` rifanno solo quella pagina finché non si cambia scelta.
+# Poi `cargo run --features pagina --example pagina` o `scripts/scatta.sh pagina …` rifanno solo quella pagina finché non si cambia scelta.
 set -euo pipefail
 cd "$(dirname "$0")/../crates/kosmos/examples"
 want=${1:?uso: pagina.sh <modulo|titolo> [run|build]}; mode=${2:-run}
@@ -40,4 +40,4 @@ tmp=$(mktemp)
 } >"$tmp"
 cmp -s "$tmp" pagina.rs 2>/dev/null && rm "$tmp" || mv "$tmp" pagina.rs
 cd ../../..
-case $mode in run) exec cargo run --example pagina ;; build) exec cargo build --example pagina ;; esac
+case $mode in run) exec cargo run --features pagina --example pagina ;; build) exec cargo build --features pagina --example pagina ;; esac

@@ -1,7 +1,7 @@
 //! Testi che i componenti mostrano da soli (K-17 di ui-v2): nessun componente scrive un testo per l'utente nel
 //! proprio codice, lo legge da [`Labels::get`]. L'app li sostituisce in blocco con [`set_labels`] (un'altra lingua,
 //! un altro lessico) o uno per uno partendo da [`Labels::italian`]; i setter per istanza dei componenti vincono
-//! sul global. Il test `tests/labels_guard.rs` vieta i testi cablati fuori da questo file.
+//! sul global. Il test `tests/it/labels_guard.rs` vieta i testi cablati fuori da questo file.
 //!
 //! I modelli con segnaposto (`{n}`, `{q}`…) si riempiono con [`fill`].
 

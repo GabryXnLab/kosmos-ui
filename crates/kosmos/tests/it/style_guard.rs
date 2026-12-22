@@ -117,7 +117,7 @@ fn spacing_ratchet() {
     }
     assert!(
         wrong.is_empty(),
-        "spaziatura fuori dalla scala del tema (`.gap(sp.s2)`, non `.gap_2()` o `.gap(px(8.))`); se hai convertito, abbassa la riga in tests/style_guard/ratchet.rs:\n{}",
+        "spaziatura fuori dalla scala del tema (`.gap(sp.s2)`, non `.gap_2()` o `.gap(px(8.))`); se hai convertito, abbassa la riga in tests/it/style_guard/ratchet.rs:\n{}",
         wrong.join("\n")
     );
 }

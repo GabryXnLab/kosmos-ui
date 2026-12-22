@@ -1,5 +1,5 @@
 //! Gli snippet di `docs/CATALOGO.md` e delle ricette in `docs/ricette/`, come funzioni che compilano: se questo esempio
-//! non compila, il catalogo mente. Si lancia (`cargo run --example catalogo`) per vedere un guscio minimo.
+//! non compila, il catalogo mente. Si lancia (`cargo run --features examples --example catalogo`) per vedere un guscio minimo.
 
 #![allow(dead_code)]
 

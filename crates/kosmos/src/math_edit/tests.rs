@@ -293,3 +293,11 @@ fn module_is_generic() {
     }
     assert!(include_str!("../../../../docs/CATALOGO.md").contains("math_edit"));
 }
+
+#[test]
+fn select_all_on_an_empty_row_leaves_no_anchor() {
+    let mut d = typed("");
+    d.select_all();
+    key(&mut d, "ab");
+    assert_eq!(d.debug_string(), "ab▮");
+}

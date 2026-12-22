@@ -245,3 +245,79 @@ fn la_cartella_dichiara_stato_e_conteggio(cx: &mut TestAppContext) {
     assert_eq!(folder_probe().label.as_deref(), Some("Cartella, chiusa, elementi: 2"));
     inspect::set_active(false);
 }
+
+/// Come `setup`, ma con un gruppo in mezzo e l'entità in mano al test.
+fn setup_gruppo(cx: &mut TestAppContext) -> (VisualTestContext, Log<MasterDetailMove>, Entity<MasterDetail>) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        install(presets::athena(), true, cx);
+    });
+    let moves: Log<MasterDetailMove> = Default::default();
+    let slot: Rc<RefCell<Option<Entity<MasterDetail>>>> = Rc::default();
+    let (m, s) = (moves.clone(), slot.clone());
+    let window = cx.add_window(move |window, cx| {
+        let md = cx.new(|cx| MasterDetail::new("md", voci(), None, |_, _, _| div().into_any_element(), window, cx).reorder());
+        cx.subscribe(&md, move |_, _, ev: &MasterDetailMove, _| m.borrow_mut().push(ev.clone())).detach();
+        *s.borrow_mut() = Some(md.clone());
+        gpui_kit::base::Root::new(cx.new(|_| Vista(md)), window, cx)
+    });
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.simulate_resize(size(px(900.), px(500.)));
+    vcx.update(|w, _| w.activate_window());
+    inspect::set_active(true);
+    draw(&mut vcx);
+    draw(&mut vcx);
+    let md = slot.borrow().clone().unwrap();
+    (vcx, moves, md)
+}
+
+fn voci() -> Vec<ListItem> {
+    vec![ListItem::new("a", "Alfa"), ListItem::new("b", "Beta"), ListItem::group("g", "Gruppo"), ListItem::new("c", "Gamma"), ListItem::new("d", "Delta")]
+}
+
+#[gpui_kit::test]
+fn un_gruppo_altrove_non_annulla_il_bersaglio(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    let (mut vcx, moves, _) = setup_gruppo(cx);
+    press(&mut vcx, center("Delta"));
+    let to = at("Alfa", 0.1);
+    hover(&mut vcx, to);
+    vcx.simulate_mouse_move(to + gpui_kit::point(px(1.), px(0.)), MouseButton::Left, Modifiers::default());
+    release(&mut vcx, to);
+    inspect::set_active(false);
+    assert_eq!(*moves.borrow(), [MasterDetailMove { ids: vec!["d".into()], into: None, before: Some("a".into()) }]);
+}
+
+#[gpui_kit::test]
+fn voci_sostituite_durante_il_trascinamento(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    let (mut vcx, moves, md) = setup_gruppo(cx);
+    let senza_gruppo = |ids: &[&'static str]| ids.iter().map(|i| ListItem::new(*i, *i)).collect::<Vec<_>>();
+    // L'elenco si riordina con Delta in mano: si muove ancora Delta.
+    press(&mut vcx, center("Delta"));
+    draw(&mut vcx);
+    md.update(&mut vcx, |m, cx| m.set_items(senza_gruppo(&["d", "c", "b", "a", "z"]), cx));
+    draw(&mut vcx);
+    let to = at("a", 0.1);
+    hover(&mut vcx, to);
+    release(&mut vcx, to);
+    assert_eq!(*moves.borrow(), [MasterDetailMove { ids: vec!["d".into()], into: None, before: Some("a".into()) }]);
+    // Delta sparisce e l'elenco si accorcia: nessun evento, nessun panico, anche senza altri movimenti.
+    for sposta in [true, false] {
+        moves.borrow_mut().clear();
+        md.update(&mut vcx, |m, cx| m.set_items(voci(), cx));
+        draw(&mut vcx);
+        press(&mut vcx, center("Delta"));
+        let to = at("Gamma", 0.1);
+        hover(&mut vcx, to);
+        md.update(&mut vcx, |m, cx| m.set_items(senza_gruppo(&["a"]), cx));
+        draw(&mut vcx);
+        let to = if sposta { at("a", 0.1) } else { to };
+        if sposta {
+            hover(&mut vcx, to);
+        }
+        release(&mut vcx, to);
+        assert!(moves.borrow().is_empty(), "{:?}", moves.borrow());
+    }
+    inspect::set_active(false);
+}

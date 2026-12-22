@@ -121,6 +121,8 @@ struct Drag {
 #[derive(Default)]
 struct State {
     drag: Option<Drag>,
+    /// Chiave della riga presa: le righe possono cambiare durante il trascinamento.
+    held: Option<SharedString>,
     /// Per chiave: posto nell'ultimo fotogramma, posizione vista (in righe) e corsa verso lo scostamento voluto.
     last: HashMap<SharedString, (usize, f32)>,
     tweens: HashMap<SharedString, Tween>,
@@ -130,6 +132,7 @@ struct State {
 struct RowDrag {
     list: ElementId,
     from: usize,
+    key: SharedString,
 }
 
 /// Il fantasma del trascinamento è la riga stessa, disegnata dalla lista: GPUI ne chiede comunque una vista.
@@ -154,6 +157,11 @@ impl RenderOnce for ReorderList {
         if state.read(cx).drag.is_some() && !cx.has_active_drag() {
             state.update(cx, |st, _| st.drag = None);
         }
+        // L'indice della riga presa segue le righe di adesso; se non c'è più il trascinamento finisce senza eventi.
+        state.update(cx, |st, _| {
+            let at = self.rows.iter().position(|r| Some(&r.key) == st.held.as_ref());
+            st.drag = st.drag.take().zip(at).map(|(d, from)| Drag { from, ..d });
+        });
         let drag = state.read(cx).drag;
         let to = drag.map(|d| drop_slot(d.top, hf, n));
         let mut running = false;
@@ -242,9 +250,12 @@ impl RenderOnce for ReorderList {
                             f(a, b, w, cx);
                         }
                     })
-                    .on_drag(RowDrag { list, from: i }, move |d, grab, _, cx| {
+                    .on_drag(RowDrag { list, from: i, key: row.key.clone() }, move |d, grab, _, cx| {
                         let (from, grab) = (d.from, f32::from(grab.y));
-                        st_down.update(cx, |st, _| st.drag = Some(Drag { from, grab, top: from as f32 * hf }));
+                        st_down.update(cx, |st, _| {
+                            st.drag = Some(Drag { from, grab, top: from as f32 * hf });
+                            st.held = Some(d.key.clone());
+                        });
                         cx.new(|_| NoGhost)
                     });
                 let placed = div().absolute().left_0().right_0().top(h * positions[i]).h(h).child(el).into_any_element();

@@ -13,7 +13,8 @@ use super::master_detail_tree::{DropAt, MasterDetailMove, MasterDetailToggle, Na
 #[derive(Clone)]
 pub(super) struct MdDrag {
     pub view: EntityId,
-    pub item: usize,
+    /// Per id: le voci possono cambiare durante il trascinamento.
+    pub item: SharedString,
 }
 
 impl MasterDetail {
@@ -75,10 +76,11 @@ impl MasterDetail {
     }
 
     /// Il trascinamento passa sul punto `pos` della riga `item` (`bounds` = la riga): bersaglio dalla frazione verticale.
-    pub(super) fn over_row(&mut self, from: usize, item: usize, pos: Point<Pixels>, bounds: Bounds<Pixels>, cx: &mut Context<Self>) {
+    pub(super) fn over_row(&mut self, from: &str, item: usize, pos: Point<Pixels>, bounds: Bounds<Pixels>, cx: &mut Context<Self>) {
         if !bounds.contains(&pos) || self.strip.is_some_and(|b| b.contains(&pos)) {
             return;
         }
+        let Some(from) = self.items.iter().position(|it| it.id == from) else { return };
         let Some(at) = self.rows.iter().position(|r| r.item == item) else { return };
         let frac = (pos.y - bounds.origin.y) / bounds.size.height;
         let to = drop_target(&self.rows, &self.items, &self.dragged(from), at, frac);
@@ -119,11 +121,12 @@ impl MasterDetail {
     }
 
     /// Rilascio sull'elenco: emette [`MasterDetailMove`] verso l'ultimo bersaglio (nessun evento senza bersaglio).
-    pub(super) fn drop_now(&mut self, from: usize, cx: &mut Context<Self>) {
+    pub(super) fn drop_now(&mut self, from: &str, cx: &mut Context<Self>) {
         let Some(to) = self.drop.take() else { return };
         self.hover_open = None;
         self.strip = None;
         cx.notify();
+        let Some(from) = self.items.iter().position(|it| it.id == from) else { return };
         let ids = self.dragged(from).into_iter().map(|i| self.items[i].id.clone()).collect();
         cx.emit(move_for(&self.items, ids, to));
     }

@@ -147,3 +147,13 @@ fn ratchet_file_round_trips_and_rejects_unknown_rules() {
     assert_eq!(Ratchet::parse(&r.render()).expect("rileggibile"), r);
     assert!(Ratchet::parse("[file.\"a.rs\"]\ninventata = 1\n").is_err());
 }
+
+#[test]
+fn updating_drops_an_orphan_exception() {
+    let t = Tmp::new("orfana");
+    t.write("src/a.rs", "fn f() {}\n");
+    t.write("cricchetto.toml", "[eccezione.\"src/sparito.rs\"]\nregole = \"colore\"\nmotivo = \"canvas\"\n");
+    assert!(t.guard().run().is_err(), "l'eccezione orfana si segnala");
+    t.guard().update(true).run().expect("aggiornamento");
+    t.guard().run().expect("dopo l'aggiornamento è pulito");
+}

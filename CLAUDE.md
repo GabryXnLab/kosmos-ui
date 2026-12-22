@@ -19,39 +19,40 @@ Rust 2024, solo **cargo**. `gpui-kit` a versione **esatta** (`=0.11.0` dal 2026-
 | Area | Dove |
 |---|---|
 | componenti pubblici, firme, esempi compilati (`examples/catalogo.rs`) | `docs/CATALOGO.md`: **leggilo prima di scrivere UI** |
-| ogni simbolo pubblico in una riga, firme e metodi per famiglia, icone, `llms.txt` | `docs/catalogo/INDICE.md` (generato da `scripts/catalogo.py`; il test `guardie` fallisce se è indietro: rigenera e committa); versioni in `CHANGELOG.md` |
+| ogni simbolo pubblico in una riga, firme e metodi per famiglia, icone, `llms.txt` | `docs/catalogo/INDICE.md` (generato da `scripts/catalogo.py`; il test `catalogo_guard` fallisce se è indietro: rigenera e committa); versioni in `CHANGELOG.md` |
 | schemi di schermata (guscio, pagina-dashboard, master-detail, banco-strumenti, vista-dati, impostazioni, stati) | `docs/ricette/`; **una schermata nuova parte dallo scheletro** (`scripts/nuova-schermata.sh <ricetta> <app> <nome>`, file in `crates/kosmos/examples/scheletri/`, la ricetta ne include il codice e un test fallisce se divergono). In testa `use kosmos::prelude::*;`; layout con le primitive `Row`/`Stack`/`Cluster`/`Inset`/`Spacer`/`Frame`, non con `div()`; l'app lancia `kosmos::guard::Guard` sulle sue viste (cricchetto) |
 | piano v2 (direttive, traguardi misurabili, strategia per il renderer, fasi F1 → F3 → F2 → F4, adozione continua nelle app) | `docs/PIANO.md`; evidenze in `docs/analisi-2026-11-23/`, rimisura in `docs/analisi-2026-11-24/` |
 | ricognizione di progetti GPUI altrui (gpui-kit, Zed `ui`/`picker`, gpui): schede, proposte, licenze | skill `ricognizione`; esiti in `docs/ricognizioni/<nome>/` (`PROPOSTE.md`, `MISURA.md`); fonti GPL solo clean-room (`barriera.py`, `somiglianza.py`); `scripts/ricognizione/vigila.sh` → `docs/ricognizioni/DELTA.md` (cron mensile) |
 | decisione sul renderer (A `kosmos::fx` per lo statico, B solo upstream/GPUI Fast, C riferimento) | `docs/RENDERER.md` |
 | valori di stile (Palette, Shape, Motion, Elevation, Fonts) | `crates/kosmos/src/tokens.rs`; preset in `src/presets/` (athena, riftgate_mono) con test di contrasto |
-| tutti i componenti con i due preset | `cargo run --example vetrina` (`KOSMOS_THEME=mono`, `KOSMOS_LIGHT=1`, `KOSMOS_SMOKE_SECS=n`) |
+| tutti i componenti con i due preset | `cargo run --features examples --example vetrina` (`KOSMOS_THEME=mono`, `KOSMOS_LIGHT=1`, `KOSMOS_SMOKE_SECS=n`) |
 
-`component_colors.rs` assegna i 140 colori di gpui-component dai token, campo per campo (`ThemeColor` è `#[non_exhaustive]` da 0.9; un test fallisce se ne manca uno). Il test `tests/style_guard.rs` vieta `rgb(`, `rgba(`,
+`component_colors.rs` assegna i 140 colori di gpui-component dai token, campo per campo (`ThemeColor` è `#[non_exhaustive]` da 0.9; un test fallisce se ne manca uno). Il test `tests/it/style_guard.rs` vieta `rgb(`, `rgba(`,
 `hsla(` e `Duration::from_millis(` fuori da `tokens.rs`, `tokens_tests.rs` e `presets/`.
 
 ## Comandi
 
 ```bash
-cargo test -j 4                 # su build-server col timeout 600000 del Bash; target propria. -j 4: ogni binario di
+tachys prova                    # suite intera: riesegue solo ciò che è cambiato (tachys.toml); in una worktree usare cargo test -j 4
+cargo test -j 4 --test it <filtro>   # test mirati; su build-server col timeout 600000 del Bash; target propria. -j 4: ogni binario di
                                 # test/esempio linka con ~1 GB, 16 link insieme hanno mandato in swap la macchina (2026-11-12, load 270, iowait 88%)
-cargo clippy --all-targets -- -D warnings
+cargo clippy --all-targets --features examples -- -D warnings   # gli esempi si compilano solo con --features examples (`pagina`: --features pagina)
 scripts/api.sh [Simbolo|famiglia]   # firme pub, doc e un esempio dal sorgente in ≤ 60 righe (senza argomenti: le famiglie); al posto dei rg esplorativi
 python3 scripts/catalogo.py [--controlla|--changelog]   # rigenera docs/catalogo/ e llms.txt dopo un cambio di API pubblica o di doc `///`; --changelog al rilascio
 scripts/scatta.sh <esempio> [--tema mono] [--chiaro] [--larghezza N] [VAR=v …] -o <png>   # cattura Xvfb, < 10 s a build calda
 scripts/fedelta.py docs/anteprima.html#oggi <cattura.png> -o <tavola.png> [--chiaro]   # tavola mockup | GPUI | differenze, % pixel diversi
 scripts/regressione.sh --app ~/repos/athena:athena-desktop --schermate subjects,study,settings --etichetta prima [--contro <altra>]   # schermate demo di un'app (C-02, C6): catture in ~/.cache/kosmos-regressione/<repo>-<pacchetto>/<etichetta>/, mai nei repo delle app; con --contro esce 1 su ogni pixel diverso. Altre app: nome:VAR=v;VAR2=w (Riftgate con CARGO_TARGET_DIR=<sua target> nel comando). Instabili (orologio): athena today, riftgate mono2, vedi l'intestazione di regressione-app.sh
 scripts/regressione.sh [--aggiorna] [--pagine a,b] [--tema scuro,chiaro,mono] [--larghezza 1280,760]   # 38 pagine × 3 temi × 2 larghezze contro docs/baseline, esce 1 oltre la soglia; tavole delle cambiate in $TMPDIR/kosmos-regressione/tavole; --aggiorna dopo un cambio voluto
-KOSMOS_TOKENS=/tmp/t.toml cargo run --example vetrina   # token a caldo: crea il file dal preset, poi lo rilegge a ogni modifica (<0,5 s); valore scelto → a mano nel .rs del preset
-KOSMOS_REDUCED_MOTION=1 cargo run --example vetrina   # movimento ridotto: ogni transizione al valore finale (K-05)
-KOSMOS_FORCE_STATE=hover|press|focus|disabled|drop KOSMOS_DENSITY=compatta|comoda cargo run --example vetrina   # stato forzato su ogni controllo (catture degli stati) e densità della scala Space
+KOSMOS_TOKENS=/tmp/t.toml cargo run --features examples --example vetrina   # token a caldo: crea il file dal preset, poi lo rilegge a ogni modifica (<0,5 s); valore scelto → a mano nel .rs del preset
+KOSMOS_REDUCED_MOTION=1 cargo run --features examples --example vetrina   # movimento ridotto: ogni transizione al valore finale (K-05)
+KOSMOS_FORCE_STATE=hover|press|focus|disabled|drop KOSMOS_DENSITY=compatta|comoda cargo run --features examples --example vetrina   # stato forzato su ogni controllo (catture degli stati) e densità della scala Space
 python3 scripts/albero.py [--tema athena,mono] [--pagine …]   # accessibilità sui dump dell'ispettore: nome, focus, bersaglio minimo; esce 1 sui difetti
 python3 scripts/albero.py --app ~/repos/athena:athena-desktop --schermate subjects,study   # lo stesso sulle schermate demo di un'app (scatta.sh --albero; l'app chiama inspect::dump_on_env); difetti nel suo handoff
-KOSMOS_FRAME_STATS=1 KOSMOS_MOTION_LOOP=1 KOSMOS_PAGE=Movimento KOSMOS_SMOKE_SECS=8 cargo run --release --example vetrina   # tempi CPU dei fotogrammi (docs/MISURE.md)
-KOSMOS_TOKENS_DUMP=/tmp/t.toml cargo run --example vetrina   # scrive il preset corrente in TOML e chiude
+KOSMOS_FRAME_STATS=1 KOSMOS_MOTION_LOOP=1 KOSMOS_PAGE=Movimento KOSMOS_SMOKE_SECS=8 cargo run --release --features examples --example vetrina   # tempi CPU dei fotogrammi (docs/MISURE.md)
+KOSMOS_TOKENS_DUMP=/tmp/t.toml cargo run --features examples --example vetrina   # scrive il preset corrente in TOML e chiude
 scripts/scatta.sh galleria KOSMOS_PAGE=elementi --albero <json> -o <png>   # albero dei controlli in JSON (id, rettangolo, ruolo, testo, stato) con la cattura: kosmos::inspect, limiti in CATALOGO §S-05
-KOSMOS_PAGE=elementi cargo run --example galleria   # una sola pagina della vetrina (nome o indice) a finestra piena, senza rail
-scripts/pagina.sh campi   # ciclo corto (~3 s a ogni modifica): compila solo quella pagina (modulo o titolo) come esempio `pagina`, poi `cargo run --example pagina` o `scatta.sh pagina`
+KOSMOS_PAGE=elementi cargo run --features examples --example galleria   # una sola pagina della vetrina (nome o indice) a finestra piena, senza rail
+scripts/pagina.sh campi   # ciclo corto (~3 s a ogni modifica): compila solo quella pagina (modulo o titolo) come esempio `pagina`, poi `cargo run --features pagina --example pagina` o `scatta.sh pagina`
 scripts/scatta.sh --app ~/repos/athena:athena-desktop ATHENA_DEV_DEMO=1 ATHENA_DEV_SCREEN=today -o <png>   # schermata di un'app con dati demo
 scripts/kpi.py [--data AAAA-MM-GG] [--etichetta nota]   # misura i traguardi di docs/PIANO.md e aggiunge una riga a docs/MISURE.md §KPI
 scripts/nuova-schermata.sh <ricetta> athena|riftgate|<radice-worktree> <nome>   # parte da uno scheletro di docs/ricette (examples/scheletri/): copia nelle schermate dell'app, rinomina il tipo, non sovrascrive, stampa i passi (mod, route, demo, `// DATI:`)
@@ -66,7 +67,7 @@ vale per tutte le dipendenze, gpui e gpui-component si ricompilano per worktree 
 in un'ora).
 
 Con la target condivisa `target/debug/examples/vetrina` è sovrascritto dall'ultimo ramo che compila. Per collaudare:
-`touch crates/kosmos/examples/<esempio>` e `cargo run --example <esempio>` dal checkout giusto, non il binario diretto.
+`touch crates/kosmos/examples/<esempio>` e `cargo run --features examples --example <esempio>` dal checkout giusto, non il binario diretto.
 Senza il `touch`, se il ramo è già compilato, `cargo run` esegue il binario dell'altro ramo (misurato 2026-11-09 con
 `prova_esame` in due worktree: un collaudo intero sprecato).
 
@@ -99,7 +100,7 @@ Senza il `touch`, se il ramo è già compilato, `cargo run` esegue il binario de
   (focus, anello, ruolo, etichetta, hover e pressione animati) solo da `components/interact` (`interact_guard`),
   presenza degli overlay con uscita animata (`presence_guard`). Un componente nuovo le usa, non le riscrive.
 - **Angoli concentrici**: annidato = raggio del contenitore meno il margine (`Shape::inner`).
-- **Testi per l'utente solo in `src/labels.rs`** (`Labels`, `set_labels`; guardia `tests/labels_guard.rs`): lessico neutro di default («elemento», non «strumento» o «materia»), italiano e inglese; l'app mette il suo lessico, mai un testo scritto nel componente. Audit e correzioni: `docs/GENERICITA.md`.
+- **Testi per l'utente solo in `src/labels.rs`** (`Labels`, `set_labels`; guardia `tests/it/labels_guard.rs`): lessico neutro di default («elemento», non «strumento» o «materia»), italiano e inglese; l'app mette il suo lessico, mai un testo scritto nel componente. Audit e correzioni: `docs/GENERICITA.md`.
 - **Componenti generici**: niente tipi di Athena o Riftgate qui; ciò che serve a una sola app resta nell'app.
 - **Prestazioni**: tabelle e grafici virtualizzati, nessuna allocazione per fotogramma nei percorsi caldi (le app
   che li usano devono restare fluide); ogni ottimizzazione con la misura prima/dopo (stessa regola D32 di Athena).
@@ -112,7 +113,7 @@ Kosmos si sviluppa da qui (prima da sessioni aperte in Athena); l'autopilota mod
 
 | Cosa | Dove |
 |---|---|
-| verifica (criterio di fine degli handoff) | `scripts/agent/verify.sh [--full]`: clippy `-D warnings` e `cargo test -j 4` con le guardie; salta se il diff tocca solo documenti o script. `--fast` (durante la voce): clippy più lib, guardie e un campione deterministico (~10%) dei moduli di `integrazione`, poche righe e log su file; il verify intero resta a fine voce |
+| verifica (criterio di fine degli handoff) | `scripts/agent/verify.sh [--full]`: clippy `-D warnings` e `tachys prova` con le guardie (worktree: `cargo test -j 4`; `--full`: nextest, albero, AT-SPI); salta se il diff tocca solo documenti o script. `--fast` (durante la voce): clippy più lib, guardie e un campione deterministico (~10%) degli altri moduli del binario `it` (`tests/it/`), poche righe e log su file; il verify intero resta a fine voce |
 | hook | `session-brief.sh` (avvio), `guard-bash.sh` e `filtra-output.sh` (ogni `cargo` passa dallo shim di Athena `~/repos/athena/scripts/agent/bin/cargo`: lock di compilazione della target, `-j 4` sui test), `stop-check.sh` (`cargo check` sui `.rs` toccati) |
 | worktree dei subagenti | `scripts/agent/worktree.sh <n>` / `worktree-done.sh <n>` (codegen-units proprio solo per `kosmos`; la pulizia della target la fa `pulisci-target.sh` di Athena con `--target`) |
 | subagenti | `.claude/agents/` (implementatore, correttore, integratore sonnet; collaudatore haiku con `scatta.sh` e `fedelta.py`); esploratore globale; brief comune `scripts/agent/brief-subagente.md` |

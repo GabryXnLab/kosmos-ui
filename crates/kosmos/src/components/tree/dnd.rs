@@ -11,7 +11,8 @@ use crate::{Kosmos, TypeStyled};
 #[derive(Clone)]
 pub(super) struct TreeDrag {
     pub view: EntityId,
-    pub item: u32,
+    /// Per id: le voci possono cambiare durante il trascinamento.
+    pub item: SharedString,
 }
 
 /// Fantasma sotto il puntatore: etichetta e quante altre voci porta.
@@ -61,8 +62,9 @@ pub(super) fn move_event(items: &[TreeItem], ids: Vec<SharedString>, to: Drop) -
 
 impl super::TreeView {
     /// Il trascinamento passa sul punto `pos` (finestra) di un elenco con `bounds`: aggiorna il bersaglio.
-    pub(super) fn drag_over(&mut self, from: u32, pos: Point<Pixels>, bounds: Bounds<Pixels>, cx: &mut Context<Self>) {
-        let to = if bounds.contains(&pos) { self.drop_at(from, f32::from(pos.y - bounds.origin.y - self.scroll.0.borrow().base_handle.offset().y)) } else { None };
+    pub(super) fn drag_over(&mut self, from: &str, pos: Point<Pixels>, bounds: Bounds<Pixels>, cx: &mut Context<Self>) {
+        let from = self.index_of(from).filter(|_| bounds.contains(&pos));
+        let to = from.and_then(|from| self.drop_at(from, f32::from(pos.y - bounds.origin.y - self.scroll.0.borrow().base_handle.offset().y)));
         if to != self.drop {
             self.drop = to;
             cx.notify();
@@ -82,9 +84,10 @@ impl super::TreeView {
     }
 
     /// Rilascio: emette `Move` con le voci prese per `from` verso il bersaglio dell'ultimo passaggio.
-    pub(super) fn drop_now(&mut self, from: u32, cx: &mut Context<Self>) {
-        let (Some(to), ids) = (self.drop.take(), self.drag_items(from)) else { return };
+    pub(super) fn drop_now(&mut self, from: &str, cx: &mut Context<Self>) {
+        let Some(to) = self.drop.take() else { return };
         cx.notify();
+        let ids = self.index_of(from).map(|i| self.drag_items(i)).unwrap_or_default();
         if !ids.is_empty() {
             let ids = ids.into_iter().map(|i| self.items[i as usize].id.clone()).collect();
             cx.emit(move_event(&self.items, ids, to));

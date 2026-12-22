@@ -30,7 +30,7 @@ Definizioni, e sezione dell'analisi (docs/analisi-2026-11-23/) da cui vengono:
          geometria di disegno e tokens/, presets/ sono i token (passive.md §A «Scala di spaziatura», PIANO.md «~460 px(
          letterali»). Un sito a posto passa dalla scala del tema (`.gap(sp.s2)`) e non si conta; nemmeno una larghezza di
          layout nominata `const NOME: Pixels = px(N.);` con N > 48 (PIANO-SCALA §1.3-1.4). Stesso perimetro e stesso
-         conteggio della guardia `spacing_ratchet` (`crates/kosmos/tests/style_guard.rs`), che congela anche le `const
+         conteggio della guardia `spacing_ratchet` (`crates/kosmos/tests/it/style_guard.rs`), che congela anche le `const
          NOME: f32|Pixels` per file perché la conversione in costante non azzeri il numero.
   nofocus  Siti `.on_click(`, `.on_mouse_down(`, `.on_mouse_up(`, `.on_key_down(` in Kosmos (test, nucleo `components/interact/` e file `eccezione`/`non-controllo` §C3 del cricchetto esclusi, da P-04a) nei file senza `tab_index`/`tab_stop`/`focus_visible` (passive.md §B,
          «grep a zero»); norole = stessi siti nei file senza `.aria_label(` né `.role(Role::` (passive.md §F).
@@ -194,7 +194,7 @@ def misura(da: str, a: str) -> dict:
     # Interazione: solo i siti fuori dal nucleo `components/interact/` (CONTRATTI §C3), che ne dà focus, ruolo e hover.
     outside = [(rel, p) for rel, p in kfiles if not rel.startswith("components/interact/")]
     # Come la guardia: le righe `// componente` (metodo di un componente) e i file con eccezione motivata §C3 nel cricchetto non sono siti.
-    ratchet = (Path(root) / sub / ".." / "tests/interact_guard/ratchet.rs").read_text()
+    ratchet = (Path(root) / sub / ".." / "tests/it/interact_guard/ratchet.rs").read_text()
     eccezioni = file_esenti(ratchet)
     # Come la guardia: `// componente: <Tipo>` esenta solo se Tipo è un `pub struct`/`pub trait` di Kosmos e il file lo nomina.
     tipi = {m.group(1) for _, p in kfiles for m in re.finditer(r"^\s*pub (?:struct|trait) (\w+)", p.read_text(errors="replace"), re.M)}

@@ -112,6 +112,8 @@ impl MathFieldState {
     pub fn set_text(&mut self, text: &str, cx: &mut Context<Self>) {
         self.doc = Doc::from_row(self.syntax.from_text(text));
         self.marked = 0;
+        // La presa del mouse indicava il documento di prima.
+        self.drag_from = None;
         self.rev += 1;
         cx.notify();
     }
@@ -159,6 +161,7 @@ impl MathFieldState {
         let before = self.doc.row().clone();
         f(self);
         if *self.doc.row() != before {
+            self.drag_from = None;
             self.rev += 1;
             cx.emit(MathFieldEvent::Changed);
         }
@@ -168,16 +171,26 @@ impl MathFieldState {
     /// Un carattere digitato, con le regole del §3.
     /// Digita `text` come l'utente: regole del §3 e parole automatiche della sintassi (emette `Changed`).
     pub fn type_text(&mut self, text: &str, cx: &mut Context<Self>) {
-        let auto = self.auto();
         self.edit(cx, |s| {
-            s.drop_marked();
-            for c in text.chars().filter(|c| !c.is_control()) {
-                match Self::opens(c) {
-                    Some(k) if !s.syntax.allows(&k) => s.doc.insert(Insert::Text(c.to_string().into())),
-                    _ => s.doc.type_char(c, &auto),
-                }
-            }
+            s.put_text(text);
         });
+    }
+
+    /// Scrive `text` al posto di quello in composizione; quanti nodi ha aggiunto (una parola automatica ne fa uno solo).
+    pub(super) fn put_text(&mut self, text: &str) -> usize {
+        self.drop_marked();
+        let auto = self.auto();
+        let path = self.doc.cursor.path.clone();
+        let start = self.doc.sel_range().map_or(self.doc.cursor.index, |(lo, _)| lo);
+        let mut typed = 0;
+        for c in text.chars().filter(|c| !c.is_control()) {
+            typed += 1;
+            match Self::opens(c) {
+                Some(k) if !self.syntax.allows(&k) => self.doc.insert(Insert::Text(c.to_string().into())),
+                _ => self.doc.type_char(c, &auto),
+            }
+        }
+        if self.doc.cursor.path == path { self.doc.cursor.index.saturating_sub(start) } else { typed }
     }
 
     /// Un inserimento strutturato (tasto della tastiera a schermo). `false` se la sintassi non ammette la sagoma.

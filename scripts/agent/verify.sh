@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Verifica di Kosmos, output filtrato agli errori: clippy -D warnings e cargo test -j 4 (due binari di integrazione:
-# `integrazione` e `guardie`, che comprende tests/style_guard.rs e tests/labels_guard.rs). È il comando che i criteri di fine degli handoff nominano.
+# Verifica di Kosmos, output filtrato agli errori: clippy -D warnings e `tachys prova` (un binario d'integrazione, `it`,
+# con le guardie tests/it/*_guard.rs e guard_*.rs). È il comando che i criteri di fine degli handoff nominano.
+# --full: cargo nextest (tutti i test, senza riuso di esiti) più albero e AT-SPI.
 #   scripts/agent/verify.sh [--full|--fast] [<base>]   (base: merge-base con main per i rami wt/*, altrimenti con origin/main)
-# --fast (durante la voce): clippy invariato; test = lib + binario `guardie` interi + campione deterministico (~10%, seme = ramo o
-# worktree) dei moduli del binario `integrazione`, più quelli i cui file di tests/ sono nel diff; output di poche righe, log completo
+# --fast (durante la voce): clippy invariato; test = lib + tutte le guardie + campione deterministico (~10%, seme = ramo o
+# worktree) degli altri moduli di `it`, più quelli i cui file di tests/it/ sono nel diff; output di poche righe, log completo
 # su file (ultima riga). A fine voce serve il verify intero.
 # Senza --full salta tutto se il diff tocca solo documenti o script (Kosmos è un crate solo: o tutto o niente).
 set -uo pipefail
@@ -44,34 +45,40 @@ run() {
   if [ $r = 0 ]; then echo "✓ $name"
   else rc=1; echo "✗ $name ($*)"
     # Se il filtro non trova nulla mostra la coda: mai un errore muto.
-    local f; f=$(grep -E '^(error|warning)|^\s+--> |panicked|FAILED|failures:|test result: FAILED|assertion' <<<"$out" | head -50)
+    local f; f=$(grep -E '^(error|warning)|^\s+--> |panicked|FAILED|^\s+FAIL |failures:|test result: FAILED|assertion' <<<"$out" | head -50)
     echo "${f:-$(tail -25 <<<"$out")}"
   fi
 }
-run clippy cargo clippy --all-targets --quiet -- -D warnings
+run clippy cargo clippy --all-targets --features examples --quiet -- -D warnings
 if [ $fast = 1 ]; then
   seed=$(git branch --show-current); [ -n "$seed" ] || seed=$(basename "$PWD")
   log="${TMPDIR:-/tmp}/verify-fast-${seed//\//_}.log"; : >"$log"
-  mods=$(sed -nE 's/^mod ([a-z0-9_]+);.*/\1/p' crates/kosmos/tests/main.rs | sort -u)
+  all=$(sed -nE 's/^mod ([a-z0-9_]+);.*/\1/p' crates/kosmos/tests/it/main.rs | sort -u)
+  guards=$(grep -E '_guard$|^guard_' <<<"$all")
+  mods=$(grep -vE '_guard$|^guard_' <<<"$all")
   n=$(wc -l <<<"$mods"); k=$(( (n + 9) / 10 ))
   pick=$( { while read -r m; do echo "$(printf %s "$seed:$m" | cksum | cut -d' ' -f1) $m"; done <<<"$mods" | sort -n | head -n "$k" | cut -d' ' -f2
-            grep -E '^crates/kosmos/tests/' <<<"$files" | sed -E 's|.*/tests/([a-z0-9_]+)(\.rs\|/.*)|\1|' | grep -Fxf <(echo "$mods"); } | sort -u)
-  filt=(); while read -r m; do [ -n "$m" ] && filt+=("$m::"); done <<<"$pick"
+            grep -E '^crates/kosmos/tests/it/' <<<"$files" | sed -E 's|.*/tests/it/([a-z0-9_]+)(\.rs\|/.*)|\1|' | grep -Fxf <(echo "$mods"); } | sort -u)
+  filt=(); while read -r m; do [ -n "$m" ] && filt+=("$m::"); done <<<"$guards"$'\n'"$pick"
   p=0; f=0; ft=0
-  for args in "--lib" "--test guardie" "--test integrazione -- ${filt[*]}"; do
+  for args in "--lib" "--test it -- ${filt[*]}"; do
     out=$(cargo test -j 4 --quiet $args 2>&1); r=$?
     { echo "=== cargo test $args"; echo "$out"; } >>"$log"
     [ $r = 0 ] || { rc=1; ft=1; }
     while read -r a b; do p=$((p+a)); f=$((f+b)); done < <(sed -nE 's/^test result: [A-Za-z]+\. ([0-9]+) passed; ([0-9]+) failed.*/\1 \2/p' <<<"$out")
   done
-  if [ $ft = 0 ]; then echo "✓ test --fast: $p test eseguiti, $f falliti; campione ${k}/${n} moduli di integrazione (seme $seed)"
+  if [ $ft = 0 ]; then echo "✓ test --fast: $p test eseguiti, $f falliti; campione ${k}/${n} moduli oltre alle guardie (seme $seed)"
   else echo "✗ test --fast: $p ok, $f falliti, campione ${k}/${n} (seme $seed)"; grep -E 'panicked|FAILED|^error' "$log" | head -30; fi
   echo "log completo: $log"
   [ $rc = 0 ] && echo "✓ verify --fast: ok (campione, non sostituisce il verify intero)" || echo "✗ verify --fast: errori sopra"
   exit $rc
 fi
 # -j 4: ogni binario di test/esempio linka con ~1 GB; 16 link insieme hanno mandato in swap la macchina (2026-11-12).
-run test   cargo test -j 4 --quiet
+# tachys prova riesegue solo i test il cui binario o input è cambiato (e lancia `tachys controlla`). In una worktree con
+# la target condivisa userebbe <worktree>/target, cioè una build intera da ~5 GB: lì, e dove tachys manca, cargo test.
+if [ $full = 1 ]; then run test cargo nextest run --workspace --build-jobs 4
+elif command -v tachys >/dev/null && [ "$CARGO_TARGET_DIR" = "$PWD/target" ]; then run test tachys prova
+else run test cargo test -j 4 --quiet; fi
 # Solo --full (~95 s di albero + 6 s di AT-SPI): ogni pagina della vetrina in athena e mono, nodi con ruolo e nome, e l'albero AccessKit vero (P-21).
 if [ $full = 1 ]; then
   run albero scripts/albero.py

@@ -150,7 +150,9 @@ pub fn fit_ranges(series: &[Series], hidden: &[bool], pad_y: f64) -> Option<(Ran
     }
     let widen = |r: Range, pad: f64| {
         let span = r.1 - r.0;
-        if span > 0. { (r.0 - span * pad, r.1 + span * pad) } else { (r.0 - 0.5, r.1 + 0.5) }
+        // Su un valore enorme mezza unità non cambia l'`f64`: l'intervallo resterebbe largo zero.
+        let half = (r.0.abs() * 1e-14).max(0.5);
+        if span > 0. { (r.0 - span * pad, r.1 + span * pad) } else { (r.0 - half, r.1 + half) }
     };
     Some((widen(x, 0.), widen(y, pad_y)))
 }
@@ -262,6 +264,10 @@ mod tests {
         assert!(fit_ranges(&s, &[true, true], 0.1).is_none());
         let flat = fit_ranges(&one(&[1.], &[3.]), &[false], 0.1).expect("dati");
         assert_eq!(flat.1, (2.5, 3.5));
+        for v in [1e16, -4e17, 1e300] {
+            let (x, y) = fit_ranges(&one(&[v, v], &[v, v]), &[false], 0.1).expect("dati");
+            assert!(x.1 > x.0 && y.1 > y.0, "{v}: {x:?} {y:?}");
+        }
     }
 
     #[test]

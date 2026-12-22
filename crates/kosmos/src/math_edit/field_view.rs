@@ -181,7 +181,7 @@ impl RenderOnce for MathField {
         .h(px(fh + 2. * GLOW));
 
         let id = self.state.entity_id().as_u64() as usize;
-        let (down, moved, up, keys) = (self.state.clone(), self.state.clone(), self.state.clone(), self.state.clone());
+        let (down, moved, up, up_out, keys) = (self.state.clone(), self.state.clone(), self.state.clone(), self.state.clone(), self.state.clone());
         let focus = self.state.read(cx).focus.clone();
         div()
             .id(("campo-formula", id))
@@ -218,6 +218,7 @@ impl RenderOnce for MathField {
                         }
                     })
                     .on_mouse_up(MouseButton::Left, move |ev, _, cx| up.update(cx, |s, cx| s.pointer(ev.position, Pointer::Up, false, cx)))
+                    .on_mouse_up_out(MouseButton::Left, move |_, _, cx| up_out.update(cx, |s, _| s.drag_from = None))
             })
             .child(canvas_el)
             .when_some(self.unit, |d, u| d.child(unit_chip(u, &k, &p)))

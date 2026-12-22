@@ -88,6 +88,8 @@ impl HoverMachine {
     /// Esc: chiude subito e annulla i timer (il puntatore deve uscire e rientrare per riaprirla).
     pub fn escape(&mut self) -> bool {
         self.epoch += 1;
+        // La scheda si smonta: la sua uscita del puntatore non arriva più.
+        self.over_content = false;
         std::mem::replace(&mut self.open, false)
     }
 }
@@ -166,5 +168,18 @@ mod tests {
         let d = Delays { open: Duration::from_secs(7), close: Duration::from_secs(3) };
         assert_eq!(Armed { epoch: 0, timer: Timer::Open }.after(d), d.open);
         assert_eq!(Armed { epoch: 0, timer: Timer::Close }.after(d), d.close);
+    }
+
+    #[test]
+    fn after_escape_over_the_card_the_next_opening_still_closes() {
+        let mut m = HoverMachine::default();
+        open_it(&mut m);
+        m.pointer(Zone::Content, true);
+        m.pointer(Zone::Trigger, false);
+        assert!(m.escape());
+        // La scheda smontata non manda più l'uscita del puntatore.
+        open_it(&mut m);
+        let c = m.pointer(Zone::Trigger, false).expect("uscendo si arma la chiusura");
+        assert!(m.fire(c) && !m.is_open());
     }
 }

@@ -297,6 +297,8 @@ impl MasterDetail {
         let cursor = self.cursor.map(|c| self.items[c].id.clone());
         self.tree = has_tree(&items);
         self.items = items;
+        // Il bersaglio del trascinamento indicava le voci di prima: lo rimette il prossimo movimento.
+        (self.drop, self.hover_open, self.strip) = (None, None, None);
         self.cursor = cursor.and_then(|id| self.items.iter().position(|it| it.id == id));
         let pos = |id: &SharedString| self.items.iter().position(|it| it.id == *id && !it.group && !it.folder);
         let keys: Vec<usize> = ids.iter().filter_map(pos).collect();

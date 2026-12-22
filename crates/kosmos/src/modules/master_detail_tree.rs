@@ -1,7 +1,7 @@
 //! Albero di [`MasterDetail`](super::MasterDetail): logica pura (appiattimento, filtro, bersaglio di rilascio, tasti)
 //! senza GPUI. Il cablaggio (drag, indicatore, tastiera) sta in `master_detail_dnd`.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use gpui_kit::SharedString;
 
@@ -96,8 +96,14 @@ pub(crate) fn visible_rows(items: &[ListItem], collapsed: &HashSet<SharedString>
     }
     let mut kids = vec![Vec::new(); items.len()];
     let mut roots = Vec::new();
-    for i in 0..items.len() {
-        match parent_ix(items, i) {
+    // Come `parent_ix` per ogni voce, con una passata sola: con id doppi vale la prima cartella.
+    let mut folders: HashMap<&str, usize> = HashMap::new();
+    for (i, it) in items.iter().enumerate().filter(|(_, it)| it.folder && !it.group) {
+        folders.entry(&it.id).or_insert(i);
+    }
+    for (i, it) in items.iter().enumerate() {
+        let parent = it.parent.as_ref().filter(|_| !it.group).and_then(|p| folders.get(p.as_ref()).copied());
+        match parent.filter(|&p| p != i) {
             Some(p) => kids[p].push(i),
             None => roots.push(i),
         }

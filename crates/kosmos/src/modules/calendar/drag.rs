@@ -47,6 +47,8 @@ impl Drag {
                 let days = day.to_days() - day0.to_days();
                 move_range(*orig, days, i64::from(snap_round((min - min0) as i32, s.step)))
             }
+            // Maniglia presa e non mossa: la fine resta com'è, anche fuori passo o oltre mezzanotte.
+            Drag::Resize { orig, end, .. } if *end == orig.end.minute as f32 => *orig,
             Drag::Resize { orig, end, .. } => resize_range(*orig, *end as i32, s.step),
         }
     }
@@ -70,6 +72,7 @@ impl Drag {
 
 #[cfg(test)]
 mod tests {
+    use super::super::date::CalMoment;
     use super::*;
 
     const S: Snap = Snap { step: 15, default_len: 60 };
@@ -105,5 +108,16 @@ mod tests {
         assert_eq!(c.clone().finish(S), None, "sotto un passo resta un clic");
         c.update(D, 640.);
         assert_eq!(c.finish(S), Some(CalendarEvent::Create(CalRange::on_day(D, 540, 645))));
+    }
+
+    #[test]
+    fn un_clic_sulla_maniglia_non_cambia_una_fine_fuori_passo() {
+        // Fine alle 10:50 con passo 15: la presa sulla maniglia parte da lì e il puntatore non si muove.
+        let orig = CalRange::on_day(D, 600, 650);
+        let r = Drag::Resize { id: "a".into(), orig, end: 650. };
+        assert_eq!(r.finish(S), None);
+        // Un evento oltre la mezzanotte non si accorcia da solo.
+        let orig = CalRange::new(CalMoment::new(D, 1380), CalMoment::new(D.add_days(1), 60));
+        assert_eq!(Drag::Resize { id: "a".into(), orig, end: 60. }.finish(S), None);
     }
 }

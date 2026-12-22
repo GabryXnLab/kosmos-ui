@@ -115,6 +115,9 @@ fn single_day(r: &CalRange) -> bool {
 /// Sposta un intervallo di `days` giorni e `minutes` minuti (già agganciati). Un evento di un solo giorno resta
 /// dentro il suo giorno: l'ora cambia al più fino a mezzanotte, la durata non cambia.
 pub fn move_range(r: CalRange, days: i64, minutes: i64) -> CalRange {
+    if days == 0 && minutes == 0 {
+        return r;
+    }
     let dur = r.minutes();
     if single_day(&r) && dur <= i64::from(DAY_MIN) {
         let start = (i64::from(r.start.minute) + minutes).clamp(0, i64::from(DAY_MIN) - dur) as i32;

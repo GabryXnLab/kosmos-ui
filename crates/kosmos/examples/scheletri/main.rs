@@ -1,5 +1,5 @@
 //! Gli scheletri di schermata (CONTRATTI §C7, `docs/ricette/`), uno alla volta a finestra piena:
-//! `KOSMOS_SCHELETRO=<ricetta> cargo run --example scheletri` (guscio, pagina-dashboard, master-detail, banco-strumenti,
+//! `KOSMOS_SCHELETRO=<ricetta> cargo run --features examples --example scheletri` (guscio, pagina-dashboard, master-detail, banco-strumenti,
 //! vista-dati, impostazioni, stati; default il primo). `KOSMOS_THEME=mono`, `KOSMOS_LIGHT=1`, `KOSMOS_SMOKE_SECS=n`.
 //! I file accanto a questo sono ciò che `scripts/nuova-schermata.sh` copia in un'app.
 

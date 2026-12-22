@@ -1,4 +1,4 @@
-//! Misura (D32) della decimazione: `cargo run --release --example misura_plot`. Obiettivo: < 2 ms per 1e5 punti.
+//! Misura (D32) della decimazione: `cargo run --release --features examples --example misura_plot`. Obiettivo: < 2 ms per 1e5 punti.
 
 use std::time::Instant;
 

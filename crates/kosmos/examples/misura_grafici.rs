@@ -1,6 +1,6 @@
 //! Misura (D32) del costo per fotogramma di `AreaChart`/`LineChart` con 1e4 punti su 800 px: costruire i path a ogni
 //! fotogramma (prima) contro clonare quelli in cache (dopo, ciò che fa il disegno).
-//! `cargo run --example misura_grafici` (debug: i tempi assoluti sono più alti, il rapporto è indicativo).
+//! `cargo run --features examples --example misura_grafici` (debug: i tempi assoluti sono più alti, il rapporto è indicativo).
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};

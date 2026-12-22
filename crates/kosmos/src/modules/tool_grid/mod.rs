@@ -116,11 +116,13 @@ impl ToolGrid {
     /// Strumenti usati di recente, id dal più recente.
     pub fn set_recents(&mut self, ids: Vec<SharedString>, cx: &mut Context<Self>) {
         self.recents = ids;
+        self.active = None;
         cx.notify();
     }
 
     pub fn set_favorites(&mut self, ids: Vec<SharedString>, cx: &mut Context<Self>) {
         self.favorites = ids;
+        self.active = None;
         cx.notify();
     }
 

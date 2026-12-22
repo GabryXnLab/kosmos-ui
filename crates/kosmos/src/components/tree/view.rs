@@ -119,6 +119,8 @@ impl TreeView {
         let (sel, cursor) = (self.selected_ids(), self.cursor.and_then(|c| self.items.get(c as usize)).map(|i| i.id.clone()));
         let renaming = self.rename.as_ref().map(|r| self.items[r.item as usize].id.clone());
         self.items = items;
+        // Il bersaglio indicava le voci di prima: lo rimette il prossimo movimento.
+        self.drop = None;
         self.rebuild();
         self.select_ids(sel);
         self.cursor = cursor.and_then(|id| self.index_of(&id));
@@ -152,7 +154,7 @@ impl TreeView {
     /// `Select`. Non fa nulla se la voce non esiste.
     pub fn reveal(&mut self, id: &str, cx: &mut Context<Self>) {
         let Some(at) = self.items.iter().position(|i| i.id == id) else { return };
-        let mut p = self.items[at].parent.clone();
+        let (mut p, mut root) = (self.items[at].parent.clone(), at);
         let mut guard = self.items.len();
         let mut opened = Vec::new();
         while let Some(pid) = p.take().filter(|_| guard > 0) {
@@ -160,10 +162,18 @@ impl TreeView {
             if self.open.set(pid.clone(), true) {
                 opened.push(pid.clone());
             }
-            p = self.items.iter().find(|i| i.id == pid).and_then(|i| i.parent.clone());
+            p = self.items.iter().position(|i| i.id == pid).and_then(|i| {
+                root = i;
+                self.items[i].parent.clone()
+            });
         }
         if self.filter.is_some() {
             self.filter = None;
+        }
+        if let Some(s) = self.starts.iter().rposition(|&s| s as usize <= root).map(|k| &self.sections[self.owner[k] as usize])
+            && self.closed_sections.remove(&s.id)
+        {
+            opened.push(s.id.clone());
         }
         self.rebuild();
         for id in opened {

@@ -131,14 +131,30 @@ impl CellGrid {
 
     pub fn set_columns(&mut self, columns: impl IntoIterator<Item = GridColumn>, cx: &mut Context<Self>) {
         self.columns = columns.into_iter().collect();
+        self.clamp_selection();
         cx.notify();
     }
 
     /// Dati correnti: la selezione resta se esiste ancora.
     pub fn set_rows(&mut self, rows: impl IntoIterator<Item = GridRow>, cx: &mut Context<Self>) {
         self.rows = rows.into_iter().collect();
-        self.sel = (self.sel.0.min(self.rows.len().saturating_sub(1)), self.sel.1.min(self.columns.len().saturating_sub(1)));
+        self.clamp_selection();
         cx.notify();
+    }
+
+    /// Selezione dentro i dati di adesso; se la cella in modifica non c'è più la modifica si annulla.
+    fn clamp_selection(&mut self) {
+        let sel = (self.sel.0.min(self.rows.len().saturating_sub(1)), self.sel.1.min(self.columns.len().saturating_sub(1)));
+        self.editing &= sel == self.sel && self.cell(sel).is_some();
+        self.sel = sel;
+    }
+
+    /// `on_commit` a griglia libera: l'app le ridà le righe da lì dentro.
+    fn emit_commit(&self, text: SharedString, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(f) = self.on_commit.clone() {
+            let (r, c) = self.sel;
+            window.defer(cx, move |w, cx| f(r, c, text, w, cx));
+        }
     }
 
     /// Nomi offerti dal completamento (es. funzioni): l'app li dà, la griglia non ne conosce nessuno.
@@ -201,8 +217,8 @@ impl CellGrid {
         let text = self.input.read(cx).value();
         let changed = self.cell(self.sel).is_some_and(|c| c.edit_text() != text);
         self.end_edit(window, cx);
-        if let (true, Some(f)) = (changed, self.on_commit.clone()) {
-            f(self.sel.0, self.sel.1, text, window, cx);
+        if changed {
+            self.emit_commit(text, window, cx);
         }
         true
     }
@@ -253,8 +269,8 @@ impl CellGrid {
             "up" | "down" | "left" | "right" | "tab" | "home" | "end" => self.mv(key, m.shift, cx),
             "enter" | "f2" => self.begin_edit(None, window, cx),
             "delete" | "backspace" => {
-                if let (Some(_), Some(f)) = (self.cell(self.sel), self.on_commit.clone()) {
-                    f(self.sel.0, self.sel.1, SharedString::default(), window, cx);
+                if self.cell(self.sel).is_some() {
+                    self.emit_commit(SharedString::default(), window, cx);
                 }
             }
             _ => match ev.keystroke.key_char.as_deref() {
@@ -271,6 +287,10 @@ impl Render for CellGrid {
         let k = *Kosmos::get(cx);
         let (p, s, sp) = (*k.palette(), k.theme.shape, k.theme.space);
         let me = cx.entity();
+        // Modifica annullata perché la cella è sparita: la tastiera torna alla griglia.
+        if !self.editing && self.input.read(cx).focus_handle(cx).is_focused(window) {
+            self.focus.focus(window, cx);
+        }
         let focused = self.focus.contains_focused(window, cx);
         let sugg = self.suggestions(cx);
         let table_label = crate::Labels::get(cx).chart.table.clone();

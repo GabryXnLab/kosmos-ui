@@ -1,4 +1,4 @@
-# Conteggi attesi della fixture: file regola conteggio. Li verificano tests/guard_rules.rs (Rust) e scripts/test_catene.py
+# Conteggi attesi della fixture: file regola conteggio. Li verificano tests/it/guard_rules.rs (Rust) e scripts/test_catene.py
 # (catena e spaziatura, con le funzioni di kpi.py): se divergono, una delle due implementazioni conta in modo diverso.
 rosso/colore.rs colore 3
 rosso/raggio.rs raggio 2

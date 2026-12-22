@@ -67,7 +67,7 @@ impl Element for BalancedText {
 
     fn request_layout(&mut self, id: Option<&GlobalElementId>, iid: Option<&InspectorElementId>, window: &mut Window, cx: &mut App) -> (LayoutId, Self::RequestLayoutState) {
         let style = window.text_style();
-        if style.white_space == WhiteSpace::Nowrap || style.line_clamp.is_some() || style.text_overflow.is_some() {
+        if style.white_space == WhiteSpace::Nowrap || style.line_clamp.is_some() || style.text_overflow.is_some() || self.text.contains('\n') {
             let (layout, ()) = self.plain.request_layout(id, iid, window, cx);
             return (layout, None);
         }

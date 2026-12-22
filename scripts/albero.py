@@ -111,7 +111,7 @@ def build(tmp):
         fcntl.flock(lock, fcntl.LOCK_EX)
         crate = KOSMOS / "crates/kosmos"
         (crate / "examples/vetrina/main.rs").touch()
-        r = subprocess.run(["cargo", "build", "-q", "--example", "vetrina"], cwd=crate, capture_output=True, text=True)
+        r = subprocess.run(["cargo", "build", "-q", "--features", "examples", "--example", "vetrina"], cwd=crate, capture_output=True, text=True)
         if r.returncode != 0:
             sys.exit(f"build fallita:\n{r.stderr[-3000:]}")
         meta = json.loads(subprocess.run(["cargo", "metadata", "--format-version", "1", "--no-deps"], cwd=crate, check=True, capture_output=True, text=True).stdout)

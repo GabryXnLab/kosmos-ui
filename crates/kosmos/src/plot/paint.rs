@@ -4,6 +4,7 @@
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use super::render::inside;
 use crate::Kosmos;
 
 /// Spezzata di colore e spessore dati (grafici e miniature di scena).
@@ -26,36 +27,61 @@ const GAP: f32 = 5.;
 /// Spezza una spezzata in trattini alternati (`dash` acceso, `gap` spento); il motivo prosegue
 /// attraverso i vertici. Ogni trattino è una spezzata di almeno due punti.
 pub fn dash_polyline(pts: &[(f32, f32)], dash: f32, gap: f32) -> Vec<Vec<(f32, f32)>> {
+    dash_within(pts, dash, gap, None)
+}
+
+/// Oltre questi motivi in un solo segmento senza ritaglio (milioni di pixel) il segmento si salta.
+const MAX_CYCLES: f64 = 1e6;
+
+/// [`dash_polyline`] senza costruire i trattini fuori da `clip`: contano solo per la fase del motivo.
+fn dash_within(pts: &[(f32, f32)], dash: f32, gap: f32, clip: Option<Bounds<Pixels>>) -> Vec<Vec<(f32, f32)>> {
     let mut out: Vec<Vec<(f32, f32)>> = Vec::new();
     if pts.len() < 2 || dash <= 0. || gap <= 0. {
         return out;
     }
+    let (dash, gap) = (f64::from(dash), f64::from(gap));
+    let cycle = dash + gap;
     let mut on = true;
     let mut left = dash;
     let mut cur: Vec<(f32, f32)> = vec![pts[0]];
     for w in pts.windows(2) {
-        let (a, b) = (w[0], w[1]);
-        let len = (b.0 - a.0).hypot(b.1 - a.1);
-        if len <= f32::EPSILON {
+        let a = [f64::from(w[0].0), f64::from(w[0].1)];
+        let d = [f64::from(w[1].0) - a[0], f64::from(w[1].1) - a[1]];
+        let len = d[0].hypot(d[1]);
+        if len <= f64::from(f32::EPSILON) {
             continue;
         }
+        if !len.is_finite() || (clip.is_none() && len / cycle > MAX_CYCLES) {
+            cur = if on { vec![w[1]] } else { Vec::new() };
+            continue;
+        }
+        let (from, to) = match clip {
+            Some(c) => inside(a, d, len, c).unwrap_or((len, len)),
+            None => (0., len),
+        };
         let mut pos = 0.;
         while len - pos > left {
+            // Oltre la precisione di `f64` non si avanza più.
+            if pos + left <= pos {
+                break;
+            }
             pos += left;
             let t = pos / len;
-            let p = (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t);
+            let p = ((a[0] + d[0] * t) as f32, (a[1] + d[1] * t) as f32);
             if on {
                 cur.push(p);
                 out.push(std::mem::take(&mut cur));
+                let next = if pos < from { from } else if pos > to { len } else { pos };
+                pos += ((next - pos) / cycle).floor() * cycle;
             } else {
                 cur = vec![p];
             }
             on = !on;
             left = if on { dash } else { gap };
         }
-        left -= len - pos;
+        left = (left - (len - pos)).max(0.);
         if on {
-            cur.push(b);
+            cur.push(w[1]);
         }
     }
     if on && cur.len() >= 2 {
@@ -70,7 +96,9 @@ pub fn stroke_styled(window: &mut Window, pts: &[Point<Pixels>], color: Hsla, wi
         return stroke(window, pts, color, width);
     }
     let raw: Vec<(f32, f32)> = pts.iter().map(|p| (f32::from(p.x), f32::from(p.y))).collect();
-    for seg in dash_polyline(&raw, DASH, GAP) {
+    // Lo spessore sporge dal trattino: quelli appena fuori dal bordo si vedono.
+    let clip = window.content_mask().bounds.dilate(px(width));
+    for seg in dash_within(&raw, DASH, GAP, Some(clip)) {
         let seg: Vec<Point<Pixels>> = seg.into_iter().map(|(x, y)| point(px(x), px(y))).collect();
         stroke(window, &seg, color, width);
     }
@@ -134,6 +162,8 @@ pub fn span_bar(thickness: f32, cx: &App) -> Div {
 
 #[cfg(test)]
 mod tests {
+    use gpui_kit::{Bounds, point, px, size};
+
     use super::dash_polyline;
 
     fn len(seg: &[(f32, f32)]) -> f32 {
@@ -166,5 +196,27 @@ mod tests {
         let one = dash_polyline(&[(0., 0.), (3., 0.)], 8., 5.);
         assert_eq!(one, vec![vec![(0., 0.), (3., 0.)]]);
     }
-}
 
+    #[test]
+    fn a_line_far_beyond_the_canvas_ends() {
+        // Lunghezza infinita in `f32`: il tratto si salta, il resto si disegna.
+        let d = dash_polyline(&[(-3e38, 0.), (3e38, 0.), (3e38, 0.)], 8., 5.);
+        assert!(d.is_empty(), "{}", d.len());
+    }
+
+    #[test]
+    fn only_the_visible_dashes_are_built_and_they_are_the_same() {
+        let clip = Bounds::new(point(px(0.), px(0.)), size(px(300.), px(200.)));
+        let line = [(-1000., 10.), (150., 40.), (160., 90.), (40_000., 95.)];
+        let all = super::dash_polyline(&line, 8., 5.);
+        let seen = super::dash_within(&line, 8., 5., Some(clip));
+        let hit = |d: &Vec<(f32, f32)>| d.iter().any(|p| (0. ..=300.).contains(&p.0));
+        let close = |a: &[(f32, f32)], b: &[(f32, f32)]| a.len() == b.len() && a.iter().zip(b).all(|(a, b)| (a.0 - b.0).abs() < 0.05 && (a.1 - b.1).abs() < 0.05);
+        let expected: Vec<_> = all.iter().filter(|d| hit(d)).collect();
+        assert!(seen.len() < expected.len() + 8 && all.len() > 3000, "{} su {}", seen.len(), all.len());
+        for d in expected {
+            assert!(seen.iter().any(|s| close(s, d)), "manca {d:?}");
+        }
+        assert!(super::dash_within(&[(0., 5.), (2e7, 5.)], 8., 5., Some(clip)).len() < 30);
+    }
+}

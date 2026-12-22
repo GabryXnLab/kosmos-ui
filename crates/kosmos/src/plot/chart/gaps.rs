@@ -40,7 +40,11 @@ pub(crate) fn time_ticks(r: Range, max: usize) -> Vec<f64> {
     let span = r.1 - r.0;
     match STEPS.iter().find(|s| span / **s <= max.max(1) as f64) {
         Some(&s) => ticks_every(r, s),
-        None => ticks_every(r, STEPS[STEPS.len() - 1]),
+        // Oltre: multipli dell'ultimo passo, quanti ne servono per restare in `max`.
+        None => {
+            let last = STEPS[STEPS.len() - 1];
+            ticks_every(r, last * (span / last / max.max(1) as f64).ceil())
+        }
     }
 }
 
@@ -71,6 +75,9 @@ mod tests {
         assert_eq!(t[1], 3600.);
         let t = time_ticks((1000., 1000. + 24. * 3600.), 6);
         assert!(t.iter().all(|v| v % 3600. == 0. || v % 1800. == 0.) && t.len() <= 6, "{t:?}");
+        let day = 86400.;
+        let t = time_ticks((0., 3650. * day), 8);
+        assert!((2..=9).contains(&t.len()) && t.iter().all(|v| v % (30. * day) == 0.), "{}", t.len());
         assert_eq!(time_label(3600. * 13. + 60. * 5.), "13:05");
         assert_eq!(time_label(-60.), "23:59");
     }
