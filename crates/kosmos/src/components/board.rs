@@ -1,7 +1,7 @@
 //! `Board` (P-13e): bacheca a colonne di carte che si spostano fra colonne (e dentro la colonna) trascinando o con
 //! Alt+←/→/↑/↓ sulla carta a fuoco. Un solo evento `on_move` con origine e destinazione `(colonna, indice)`; l'ordine
 //! lo cambia l'app. Le carte hanno altezza uguale: ogni colonna disegna solo quelle visibili (500 carte restano
-//! leggere). Si appoggia ai calcoli del riordino di P-12 (`drop_slot`).
+//! leggere). Il trascinamento sta in `board_drag.rs`, la tastiera di una colonna lunga in `board_focus.rs`.
 
 use std::rc::Rc;
 
@@ -9,12 +9,16 @@ use gpui_kit::prelude::*;
 use gpui_kit::component::scroll::ScrollableElement as _;
 use gpui_kit::*;
 
-use super::interact::{Control, FocusGroup};
+use self::drag::{CardDrag, DropZone, Held, State, draggable};
+use self::focus::Drawn;
+#[cfg(test)]
+use self::drag::{target_now, target_slot};
+use super::interact::{Control, FocusGroup, control_focus};
 use super::mix;
 use super::scroll_area::{VeilLevel, veil_x};
-use super::reorder::{MoveDown, MoveUp, drop_slot};
+use super::reorder::{MoveDown, MoveUp};
 use crate::inspect::{Inspect, Probe, Role};
-use crate::{Elevation, Ink, Kosmos, Labels, Palette, Shape, Text};
+use crate::{Ink, Kosmos, Labels, Palette, Shape, Text};
 
 actions!(kosmos_board, [
     /// Sposta la carta a fuoco nella colonna a sinistra.
@@ -70,12 +74,6 @@ pub(crate) fn key_target(from: BoardPos, dir: Dir, lens: &[usize]) -> Option<Boa
         Dir::Right if from.col + 1 < lens.len() => Some(BoardPos { col: from.col + 1, idx: from.idx.min(lens[from.col + 1]) }),
         _ => None,
     }
-}
-
-/// Indice d'arrivo di una carta con il bordo superiore a `top` (carte con passo `pitch`) in una colonna di `n` carte;
-/// `same`: è la colonna d'origine (la carta presa non conta, quindi non c'è il posto in fondo).
-pub(crate) fn target_slot(top: f32, pitch: f32, n: usize, same: bool) -> usize {
-    drop_slot(top, pitch, if same { n } else { n + 1 })
 }
 
 /// La carta `card` presa in `from` si può lasciare nella colonna `col` (senza regola: sì).
@@ -228,54 +226,6 @@ impl Board {
     }
 }
 
-/// Carta presa: da dove, dove aveva il punto di presa (px dal bordo alto della carta).
-#[derive(Clone)]
-struct Drag {
-    card: SharedString,
-    from: BoardPos,
-    grab: f32,
-}
-
-#[derive(Default)]
-struct State {
-    drag: Option<Drag>,
-    target: Option<BoardPos>,
-}
-
-/// Valore trascinato: la bacheca d'origine (le altre lo ignorano), la carta e il suo posto.
-struct CardDrag {
-    board: ElementId,
-    card: SharedString,
-    from: BoardPos,
-    label: SharedString,
-    size: Size<Pixels>,
-}
-
-/// Il fantasma che segue il puntatore: la carta con il suo nome, sollevata.
-struct Ghost {
-    label: SharedString,
-    size: Size<Pixels>,
-}
-
-impl Render for Ghost {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let k = *Kosmos::get(cx);
-        let (p, s, sp) = (*k.palette(), k.theme.shape, k.theme.space);
-        div()
-            .w(self.size.width)
-            .h(self.size.height)
-            .px(sp.s3)
-            .flex()
-            .items_center()
-            .rounded(Shape::inner(s.r_md, sp.s2))
-            .border_1()
-            .border_color(p.accent)
-            .bg(p.raised)
-            .shadow(p.shadow(Elevation::Float, s.card_shadow))
-            .child(Text::body(self.label.clone()))
-    }
-}
-
 impl RenderOnce for Board {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let k = *Kosmos::get(cx);
@@ -285,52 +235,43 @@ impl RenderOnce for Board {
         let pitch = card_h + sp.s2;
         let pf = f32::from(pitch);
         let state = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "board".into()), cx, |_, _| State::default());
-        // Rilasciato fuori da ogni colonna: GPUI ha chiuso il trascinamento senza `on_drop`.
-        if state.read(cx).drag.is_some() && !cx.has_active_drag() {
-            state.update(cx, |st, _| *st = State::default());
-        }
-        // Il posto della carta presa segue le carte di adesso (si ricerca solo se non è più lì); se non c'è più il
-        // trascinamento finisce senza eventi.
-        if let Some(d) = state.read(cx).drag.clone() {
-            let mut is_at = |p: BoardPos| self.columns.get_mut(p.col).is_some_and(|c| p.idx < c.len && c.cards.is_at(p.idx, &d.card));
-            if !is_at(d.from) {
-                let lens: Vec<usize> = self.columns.iter().map(|c| c.len).collect();
-                let mut all = lens.iter().enumerate().flat_map(|(col, &n)| (0..n).map(move |idx| BoardPos { col, idx }));
-                let found = all.find(|&p| self.columns[p.col].cards.is_at(p.idx, &d.card));
-                state.update(cx, |st, _| {
-                    st.drag = found.map(|from| Drag { from, ..d });
-                    st.target = st.target.filter(|_| found.is_some());
-                });
-            }
-        }
-        let (drag, target) = {
-            let st = state.read(cx);
-            (st.drag.clone(), st.target)
-        };
-        let lens: Rc<Vec<usize>> = Rc::new(self.columns.iter().map(|c| c.len).collect());
+        let Held { drag, target, lens } = drag::follow(&state, &mut self.columns, self.accepts.as_ref(), cx);
+        let lens = Rc::new(lens);
+        let moved = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "moved".into()), cx, |_, _| None);
+        let arrived = focus::arrived(&moved, &mut self.columns, window, cx);
         let empty = Labels::get(cx).board.empty.clone();
         let card_r = Shape::inner(s.r_md, sp.s2);
         let mut cols: Vec<AnyElement> = Vec::with_capacity(self.columns.len());
+        let hs = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "hscroll".into()), cx, |_, _| ScrollHandle::new()).read(cx).clone();
         for (ci, col) in self.columns.into_iter().enumerate() {
             let (n, mut built) = (col.len, col.cards);
             let scroll = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), format!("scroll-{}", col.key).into()), cx, |_, _| ScrollHandle::new()).read(cx).clone();
-            let view = f32::from(scroll.bounds().size.height);
-            let range = visible(-f32::from(scroll.offset().y), if view > 0. { view } else { 1000. }, pf, n, 1);
+            let drawn = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), format!("drawn-{}", col.key).into()), cx, |_, _| Drawn::default());
+            let here = arrived.filter(|p| p.col == ci).map(|p| p.idx);
+            let (shown, reached) = drawn.update(cx, |d, _| d.next(&scroll, n, pf, f32::from(sp.s2), here, window));
+            // La colonna della carta raggiunta da tastiera torna in vista anche di lato (il figlio `ci` della bacheca).
+            if reached {
+                hs.scroll_to_item(ci);
+            }
             let mut group = FocusGroup::new(ElementId::NamedChild(self.id.clone().into(), format!("col-{}", col.key).into())).vertical();
             let title = col.title.clone();
             let cards: Vec<AnyElement> = group.within(window, cx, |window, cx| {
-                let mut v = Vec::with_capacity(range.len());
-                for i in range.clone() {
+                let mut v = Vec::with_capacity(shown.len());
+                for i in shown {
                     let card = built.build(i);
                     let pos = BoardPos { col: ci, idx: i };
                     let held = drag.as_ref().is_some_and(|d| d.from == pos);
                     let rid = ElementId::NamedChild(self.id.clone().into(), card.key.clone());
-                    let (st_down, board, key, label) = (state.clone(), self.id.clone(), card.key.clone(), card.label.clone());
+                    let focus = control_focus(&rid, window, cx);
+                    drawn.update(cx, |d, _| d.cards.push((i, focus)));
+                    let label = card.label.clone();
                     let moves = |dir: Dir| {
                         let (f, lens, key, ok) = (self.on_move.clone(), lens.clone(), card.key.clone(), self.accepts.clone());
+                        let moved = moved.clone();
                         move |_: &dyn Action, w: &mut Window, cx: &mut App| {
                             let to = key_target(pos, dir, &lens).filter(|t| allowed(ok.as_ref(), &key, pos, t.col));
                             if let (Some(f), Some(to)) = (&f, to) {
+                                focus::expect(&moved, key.clone(), pos, to, w, cx);
                                 f(&BoardMove { card: key.clone(), from: pos, to }, w, cx);
                             }
                         }
@@ -354,16 +295,8 @@ impl RenderOnce for Board {
                         .on_action(move |a: &MoveUp, w, cx| up(a, w, cx))
                         .on_action(move |a: &MoveDown, w, cx| down(a, w, cx))
                         .on_action(move |a: &MoveLeft, w, cx| left(a, w, cx))
-                        .on_action(move |a: &MoveRight, w, cx| right(a, w, cx))
-                        .on_drag(CardDrag { board, card: key, from: pos, label, size: size(col_w - sp.s2 * 2., card_h) }, move |d, grab, _, cx| {
-                            let (card, from, grab) = (d.card.clone(), d.from, f32::from(grab.y));
-                            st_down.update(cx, |st, _| {
-                                st.drag = Some(Drag { card, from, grab });
-                                st.target = None;
-                            });
-                            let (label, size) = (d.label.clone(), d.size);
-                            cx.new(|_| Ghost { label, size })
-                        });
+                        .on_action(move |a: &MoveRight, w, cx| right(a, w, cx));
+                    let el = draggable(el, state.clone(), CardDrag { board: self.id.clone(), card: card.key.clone(), from: pos, label, size: size(col_w - sp.s2 * 2., card_h) });
                     v.push(div().absolute().left_0().right_0().top(pitch * i as f32).h(card_h).child(el).into_any_element());
                 }
                 v
@@ -373,49 +306,17 @@ impl RenderOnce for Board {
                 let at = if d.from.col == ci && t.idx > d.from.idx { t.idx + 1 } else { t.idx };
                 div().absolute().left_0().right_0().top(pitch * at as f32 - sp.s1).h(k.theme.controls.focus_ring_w).rounded_full().bg(p.accent)
             });
-            let (st_move, st_drop) = (state.clone(), state.clone());
-            let (b_move, b_drop) = (self.id.clone(), self.id.clone());
-            let (sc_move, on_move) = (scroll.clone(), self.on_move.clone());
-            let ok_move = self.accepts.clone();
+            let zone = DropZone { state: state.clone(), board: self.id.clone(), scroll: scroll.clone(), col: ci, n, pitch: pf, on_move: self.on_move.clone(), accepts: self.accepts.clone() };
             let open = drag.as_ref().is_some_and(|d| allowed(self.accepts.as_ref(), &d.card, d.from, ci));
-            let body = div()
+            let base = div()
                 .id(ElementId::NamedChild(self.id.clone().into(), format!("body-{}", col.key).into()))
                 .flex_1()
                 .min_h_0()
                 .overflow_y_scroll()
                 .track_scroll(&scroll)
-                .p(sp.s2)
-                .on_drag_move(move |e: &DragMoveEvent<CardDrag>, w: &mut Window, cx: &mut App| {
-                    if e.drag(cx).board != b_move {
-                        return;
-                    }
-                    let inside = e.bounds.contains(&e.event.position);
-                    let y = f32::from(e.event.position.y - e.bounds.top() - sc_move.offset().y);
-                    st_move.update(cx, |st, _| {
-                        let Some(d) = st.drag.as_ref() else { return };
-                        if inside {
-                            // Su una colonna che rifiuta nessun posto: il drop lì non fa nulla.
-                            let slot = target_slot(y - d.grab, pf, n, d.from.col == ci);
-                            st.target = allowed(ok_move.as_ref(), &d.card, d.from, ci).then_some(BoardPos { col: ci, idx: slot });
-                        } else if st.target.is_some_and(|t| t.col == ci) {
-                            st.target = None;
-                        }
-                    });
-                    w.refresh();
-                })
-                .on_drop(move |d: &CardDrag, w, cx| {
-                    if d.board != b_drop {
-                        return;
-                    }
-                    let (drag, to) = st_drop.update(cx, |st, _| (st.drag.take(), st.target.take()));
-                    if let (Some(dr), Some(to), Some(f)) = (drag, to, &on_move)
-                        && to != dr.from
-                        && to.col == ci
-                    {
-                        f(&BoardMove { card: dr.card, from: dr.from, to }, w, cx);
-                    }
-                    w.refresh();
-                })
+                .p(sp.s2);
+            let body = zone
+                .attach(base)
                 .child(
                     group
                         .key_context(KEY_CONTEXT)
@@ -468,13 +369,17 @@ impl RenderOnce for Board {
                     .into_any_element(),
             );
         }
-        let hs = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "hscroll".into()), cx, |_, _| ScrollHandle::new()).read(cx).clone();
         let veil = self.level.color(k.palette(), false);
         let scroller = div().id(self.id).size_full().flex().gap(sp.s3).overflow_x_scroll().track_scroll(&hs).children(cols).horizontal_scrollbar(&hs);
         // Le colonne oltre il bordo non si vedono: velo verso `desk` (su cui poggiano le colonne) dove c'è altro contenuto, come `ScrollArea` in verticale.
         div().relative().size_full().child(scroller).child(veil_x(hs.clone(), veil, sp.s6, true)).child(veil_x(hs, veil, sp.s6, false))
     }
 }
+
+#[path = "board_drag.rs"]
+mod drag;
+#[path = "board_focus.rs"]
+mod focus;
 
 #[cfg(test)]
 #[path = "board_tests.rs"]

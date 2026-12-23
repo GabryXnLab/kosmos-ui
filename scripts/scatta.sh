@@ -39,6 +39,11 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$out" ] || { echo "manca -o <png>" >&2; exit 2; }
 [ -n "$app$example" ] || { echo "manca l'esempio o --app <repo>:<pacchetto>" >&2; exit 2; }
+# Senza Cargo.toml proprio, cargo risalirebbe a quello di una cartella sopra (per una worktree: un altro ramo).
+if [ -n "$app" ] && [ ! -f "${app%%:*}/Cargo.toml" ]; then
+  echo "--app: in ${app%%:*} non c'è un Cargo.toml: passa la cartella che lo contiene (<cartella>:<pacchetto>), non la radice del repo" >&2
+  exit 2
+fi
 out=$(realpath -m "$out")
 mkdir -p "$(dirname "$out")"
 t0=$(date +%s.%N)
@@ -46,10 +51,18 @@ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 exec 8>/tmp/kosmos-scatta-build.lock
 flock 8
 
+# Un `cargo build | grep && exit 1` con pipefail non esce mai: la build fallita proseguiva col binario di prima.
+build() {
+  local log
+  log=$(cargo build -q "$@" 2>&1) && return
+  grep -E '^error' -A5 <<<"$log" >&2 || printf '%s\n' "$log" >&2
+  exit 1
+}
+
 if [ -n "$app" ]; then
   repo=${app%%:*} pkg=${app#*:}
   cd "$repo"
-  cargo build -q -p "$pkg" 2>&1 | grep -E '^error' -A5 && exit 1
+  build -p "$pkg"
   bin=$(cargo metadata --format-version 1 --no-deps | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')/debug/$pkg
 else
   cd "$kosmos/crates/kosmos"
@@ -58,7 +71,7 @@ else
   [ -e "$src" ] || { echo "esempio sconosciuto: $example" >&2; exit 2; }
   touch "$src"
   feat=examples; [ "$example" = pagina ] && feat=pagina
-  cargo build -q --features "$feat" --example "$example" 2>&1 | grep -E '^error' -A5 && exit 1
+  build --features "$feat" --example "$example"
   bin=$(cargo metadata --format-version 1 --no-deps | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')/debug/examples/$example
 fi
 [ -x "$bin" ] || { echo "manca il binario $bin" >&2; exit 1; }

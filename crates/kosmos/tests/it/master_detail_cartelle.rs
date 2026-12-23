@@ -321,3 +321,38 @@ fn voci_sostituite_durante_il_trascinamento(cx: &mut TestAppContext) {
     }
     inspect::set_active(false);
 }
+
+#[gpui_kit::test]
+fn le_stesse_voci_ricaricate_non_perdono_il_bersaglio(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    let (mut vcx, moves, md) = setup_gruppo(cx);
+    let con_cartella = || {
+        let mut v = voci();
+        v.insert(0, ListItem::folder("F", "Cartella"));
+        v
+    };
+    let ricaricate: [(Vec<ListItem>, bool); 3] = [
+        (con_cartella(), true),
+        // Cambia solo un sottotitolo: la struttura è la stessa.
+        (con_cartella().into_iter().map(|v| v.subtitle("ora")).collect(), true),
+        // Un'altra voce davanti: gli indici non valgono più.
+        (std::iter::once(ListItem::new("n", "Nuova")).chain(con_cartella()).collect(), false),
+    ];
+    for (voci, resta) in ricaricate {
+        moves.borrow_mut().clear();
+        md.update(&mut vcx, |m, cx| m.set_items(con_cartella(), cx));
+        draw(&mut vcx);
+        press(&mut vcx, center("Delta"));
+        let to = at("Cartella", 0.5);
+        hover(&mut vcx, to);
+        // La striscia della radice compare al primo passaggio e sposta le righe: ci si riporta sulla cartella.
+        let to = at("Cartella", 0.5);
+        hover(&mut vcx, to);
+        md.update(&mut vcx, |m, cx| m.set_items(voci, cx));
+        draw(&mut vcx);
+        release(&mut vcx, to);
+        let attese = if resta { vec![MasterDetailMove { ids: vec!["d".into()], into: Some("F".into()), before: None }] } else { vec![] };
+        assert_eq!(*moves.borrow(), attese);
+    }
+    inspect::set_active(false);
+}

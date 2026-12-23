@@ -243,6 +243,41 @@ fn items_replaced_during_a_drag_never_move_the_wrong_item(cx: &mut gpui_kit::Tes
 }
 
 #[gpui_kit::test]
+fn reloading_the_same_items_keeps_the_drop_target(cx: &mut gpui_kit::TestAppContext) {
+    use gpui_kit::{Modifiers, MouseButton};
+    let (view, vcx, log) = events(cx);
+    let items = || tree().into_iter().map(|t| { let folder = t.id == "B"; t.droppable(folder) }).collect::<Vec<_>>();
+    let m = Modifiers::default();
+    // Porta Gamma (quinta riga) al centro di «Beta» (quarta), ricarica le voci e rilascia senza altri movimenti.
+    let mut drop_after = |reloaded: Vec<TreeItem>| {
+        view.update(vcx, |t, cx| t.set_items(items(), cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        log.borrow_mut().clear();
+        let y = view.read_with(vcx, |t, _| f32::from(t.bounds.get().origin.y));
+        let row = |r: f32| point(px(60.), px(y + super::view::ROW_H * r));
+        vcx.simulate_mouse_down(row(4.5), MouseButton::Left, m);
+        for r in [4.3, 4., 3.5] {
+            vcx.simulate_mouse_move(row(r), Some(MouseButton::Left), m);
+        }
+        view.update(vcx, |t, cx| t.set_items(reloaded, cx));
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+        vcx.simulate_mouse_up(row(3.5), MouseButton::Left, m);
+        vcx.run_until_parked();
+        log.borrow().iter().filter_map(|e| match e { TreeEvent::Move { ids, into, .. } => Some((ids.clone(), into.clone())), _ => None }).collect::<Vec<_>>()
+    };
+    assert_eq!(drop_after(items()), [(ids(&["C"]), Some("B".into()))], "voci identiche");
+    let counted = items().into_iter().map(|t| t.badge("3")).collect();
+    assert_eq!(drop_after(counted), [(ids(&["C"]), Some("B".into()))], "cambia solo il segno a destra");
+    let mut turned = items();
+    turned.swap(3, 5);
+    assert_eq!(drop_after(turned), [], "ordine diverso: gli indici non valgono più");
+    let refusing = items().into_iter().map(|t| t.droppable(false)).collect();
+    assert_eq!(drop_after(refusing), [], "«Beta» non accetta più");
+}
+
+#[gpui_kit::test]
 fn reveal_opens_a_closed_section(cx: &mut gpui_kit::TestAppContext) {
     let (view, vcx, _) = events(cx);
     vcx.update(|_, cx| {

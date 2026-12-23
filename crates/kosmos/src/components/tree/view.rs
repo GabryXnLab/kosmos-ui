@@ -118,10 +118,13 @@ impl TreeView {
     pub fn set_items(&mut self, items: Vec<TreeItem>, cx: &mut Context<Self>) {
         let (sel, cursor) = (self.selected_ids(), self.cursor.and_then(|c| self.items.get(c as usize)).map(|i| i.id.clone()));
         let renaming = self.rename.as_ref().map(|r| self.items[r.item as usize].id.clone());
+        // Il bersaglio indica le voci per indice: resta solo se albero e righe sono quelli di prima (dati ricaricati a
+        // puntatore fermo), altrimenti lo rimette il prossimo movimento.
+        let shape = |t: &TreeItem| (t.id.clone(), t.parent.clone(), t.droppable);
+        let held = self.drop.take().filter(|_| self.items.iter().map(shape).eq(items.iter().map(shape))).map(|d| (d, self.rows.clone()));
         self.items = items;
-        // Il bersaglio indicava le voci di prima: lo rimette il prossimo movimento.
-        self.drop = None;
         self.rebuild();
+        self.drop = held.filter(|(_, rows)| *rows == self.rows).map(|(d, _)| d);
         self.select_ids(sel);
         self.cursor = cursor.and_then(|id| self.index_of(&id));
         let at = renaming.and_then(|id| self.index_of(&id));
