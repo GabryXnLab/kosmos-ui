@@ -23,7 +23,8 @@ let cols = vec![Column::text("Fonte"), Column::number("Peso", 1), Column::status
 let view = cx.new(|cx| {
     DataView::new("fonti", cols, Fonti, window, cx)
         .chips(vec![FilterChip::new("ok", "Lette"), FilterChip::new("dubbio", "Da verificare")])
-        .filter(|row, query, chips| /* true se la riga passa; chips = indici attivi */ query.is_empty() || chips.contains(&row))
+        // true se la riga passa: la ricerca E ogni chip acceso (`chips` = indici; 0 = «Lette», cioè la riga 0)
+        .filter(|row, query, chips| (query.is_empty() || ["Dispense", "Appunti"][row].contains(query)) && chips.iter().all(|c| (*c == 0) == (row == 0)))
         .detail(|row, _, _| SectionHeader::new(format!("Riga {row}")).into_any_element())
 });
 // stati: view.update(cx, |v, cx| v.set_state(PageState::Loading, cx));  PageState::error("..").detail("..");  PageState::Ready

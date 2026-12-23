@@ -33,6 +33,12 @@ pub struct Levels {
     pub selected: bool,
 }
 
+/// Il fuoco del controllo `id`, stato tenuto finché lo si chiede a ogni fotogramma: lo usano [`Control`] e chi da fuori
+/// deve sapere se quel controllo è a fuoco.
+pub(crate) fn control_focus(id: &ElementId, window: &mut Window, cx: &mut App) -> FocusHandle {
+    window.use_keyed_state(ElementId::NamedChild(id.clone().into(), "focus".into()), cx, |_, cx| cx.focus_handle()).read(cx).clone()
+}
+
 /// Un controllo attivabile: id ed etichetta accessibile obbligatori, ruolo e stato.
 pub(crate) struct Control {
     id: ElementId,
@@ -160,7 +166,7 @@ impl Control {
         let inert = disabled || self.busy;
         let (hover, on_hover) = hover_level(&self.id, window, cx);
         let (press, set_press) = press_level(&self.id, window, cx);
-        let handle = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "focus".into()), cx, |_, cx| cx.focus_handle()).read(cx).clone();
+        let handle = control_focus(&self.id, window, cx);
         if self.take_focus && !disabled {
             handle.focus(window, cx);
         }

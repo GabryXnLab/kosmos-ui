@@ -10,6 +10,7 @@ input = [
   "scripts/api.py",
   "scripts/catalogo.py",
   "scripts/non_esiste.py",
+  "scripts/scatta.sh",
   "Cargo.lock",
 ]
 

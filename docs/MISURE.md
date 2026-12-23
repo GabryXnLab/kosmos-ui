@@ -175,9 +175,9 @@ banda, briefing, colonna laterale. Attriti dell'API (cosa correggere nel catalog
 | attrito | stato |
 |---|---|
 | `BarChart::highlight` prende l'indice, il catalogo diceva `highlight(cat)` | catalogo corretto |
-| `CalendarHeatmap::days` vuole `(i32, u32, u32)`, `CalDate` ha `u8` per mese e giorno | aperto (unificare in v1.x) |
+| `CalendarHeatmap::days` vuole `(i32, u32, u32)`, `CalDate` ha `u8` per mese e giorno | chiuso: `days` e `range` prendono tuple o `CalDate` |
 | `Button::new((id, 0usize), ..)`: il tipo dell'indice si legge solo a parole | aperto |
-| `Timeline::empty(.., None)` chiede `None::<Button>` | aperto |
+| `Timeline::empty(.., None)` chiede `None::<Button>` | chiuso: `empty(titolo)` e `empty_action(titolo, Button)` |
 
 Componenti mancanti segnalati: riga di avanzamento (titolo, sottotitolo, barra), barra con più segni (oggi/prevista/obiettivo), bottone del
 tema e avatar nella title bar di `AppShell`; il briefing a 7 colonne (Timeline è a colonna). Non provato a schermo.

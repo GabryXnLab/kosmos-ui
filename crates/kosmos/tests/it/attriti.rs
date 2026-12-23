@@ -76,3 +76,26 @@ fn il_campo_vuoto_mostra_testo_vuoto(cx: &mut TestAppContext) {
     inspect::set_active(false);
     assert_eq!(testi, ["", "5"]);
 }
+
+/// Uno script del repo lanciato dalla radice: (codice d'uscita, stdout + stderr).
+fn script(cmd: &str, args: &[&str]) -> (Option<i32>, String) {
+    let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let out = std::process::Command::new(cmd).args(args).current_dir(repo).output().unwrap();
+    (out.status.code(), [out.stdout, out.stderr].map(|b| String::from_utf8_lossy(&b).into_owned()).concat())
+}
+
+#[test]
+fn api_sh_table_porta_alla_tabella_dati() {
+    let (code, t) = script("python3", &["-I", "scripts/api.py", "Table"]);
+    assert_eq!(code, Some(0), "{t}");
+    for nome in ["DataTable S ", "TableSource T ", "Cell E "] {
+        assert!(t.lines().any(|l| l.starts_with(nome)), "manca {nome}: {t}");
+    }
+}
+
+#[test]
+fn scatta_app_senza_cargo_toml_lo_dice() {
+    let (code, t) = script("bash", &["scripts/scatta.sh", "--app", "docs:kosmos", "-o", "non_scritto.png"]);
+    assert_eq!(code, Some(2), "{t}");
+    assert!(t.contains("non c'è un Cargo.toml") && !t.contains("Traceback"), "{t}");
+}

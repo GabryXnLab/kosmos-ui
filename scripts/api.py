@@ -155,6 +155,16 @@ def list_families():
         out.append("  %-16s %3d simboli  docs/catalogo/%s.md" % (fam, len(rows), fam))
 
 
+# nomi ovvi che non sono un simbolo né una famiglia -> i simboli che fanno quella cosa
+VICINI = {"Table": ("DataTable", "TableSource", "Cell", "Column", "DataView")}
+
+
+def show_near(name):
+    rows = {r.split(" ", 1)[0]: r for rs in index_sections().values() for r in rs}
+    out.append("// «%s» non è un tipo di Kosmos; `scripts/api.sh <Simbolo>` per le firme di:" % name)
+    out.extend(rows[n] for n in VICINI[name])
+
+
 def from_index(name):
     """simboli che il sorgente non definisce con quel nome (ri-esportati da gpui-kit o rinominati con `as`)."""
     for fam, rows in index_sections().items():
@@ -187,6 +197,8 @@ def main():
             if hit:
                 out.append("// «%s» non esiste in Kosmos (docs/catalogo/non-esiste.md):" % name)
                 out.extend("%s  ->  usa %s  (%d volte, %s)" % (r[0], r[2], r[1], r[3]) for r in hit)
+            elif name in VICINI:
+                show_near(name)
             else:
                 family(name)
     total = len(out)

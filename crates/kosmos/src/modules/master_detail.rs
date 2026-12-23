@@ -295,16 +295,22 @@ impl MasterDetail {
         let ids = self.selected_ids();
         let active = self.selected().map(|it| it.id.clone());
         let cursor = self.cursor.map(|c| self.items[c].id.clone());
+        // Il bersaglio del trascinamento indica le voci per indice: resta solo se albero e righe sono quelli di prima
+        // (dati ricaricati a puntatore fermo), altrimenti lo rimette il prossimo movimento.
+        let shape = |it: &ListItem| (it.id.clone(), it.parent.clone(), it.folder, it.group);
+        let same = self.drop.is_some() && self.items.iter().map(shape).eq(items.iter().map(shape));
+        let rows = std::mem::take(&mut self.rows);
         self.tree = has_tree(&items);
         self.items = items;
-        // Il bersaglio del trascinamento indicava le voci di prima: lo rimette il prossimo movimento.
-        (self.drop, self.hover_open, self.strip) = (None, None, None);
         self.cursor = cursor.and_then(|id| self.items.iter().position(|it| it.id == id));
         let pos = |id: &SharedString| self.items.iter().position(|it| it.id == *id && !it.group && !it.folder);
         let keys: Vec<usize> = ids.iter().filter_map(pos).collect();
         self.sel = Selection::of(keys, active.as_ref().and_then(pos));
         let q = self.search.as_ref().map(|s| s.read(cx).value()).unwrap_or_default();
         self.refilter(&q);
+        if !same || rows != self.rows {
+            (self.drop, self.hover_open, self.strip) = (None, None, None);
+        }
         cx.notify();
     }
 

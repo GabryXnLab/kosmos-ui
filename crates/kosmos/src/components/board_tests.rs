@@ -217,3 +217,381 @@ fn cards_changed_during_a_drag_keep_the_held_card(cx: &mut TestAppContext) {
     assert_eq!(drag(&["a", "c"]), [mv("c", (0, 1), (1, 0))], "«c» ora è la seconda");
     assert_eq!(drag(&["a", "b"]), [], "«c» non c'è più");
 }
+
+/// Bacheca con una colonna di `n` carte a richiesta («0», «1», …), alta circa sei carte.
+struct Long(Log, usize);
+
+impl Render for Long {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let log = self.0.clone();
+        let card = |i: usize| BoardCard::new(i.to_string(), i.to_string(), div());
+        div().w(px(700.)).h(px(400.)).child(
+            Board::new("b")
+                .column_width(px(200.))
+                .card_height(px(40.))
+                .columns([BoardColumn::new("todo", "todo").lazy_cards(self.1, card), BoardColumn::new("done", "done")])
+                .on_move(move |m, _, _| log.borrow_mut().push(m.clone())),
+        )
+    }
+}
+
+fn setup_long(cx: &mut TestAppContext, n: usize) -> (VisualTestContext, Log) {
+    let _ = setup(cx);
+    let log = Log::default();
+    let view = cx.new(|_| Long(log.clone(), n));
+    let window = cx.add_window(|w, cx| gpui_kit::base::Root::new(view.clone(), w, cx));
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.update(|w, _| w.activate_window());
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    (vcx, log)
+}
+
+/// La carta a fuoco: quella che Alt+→ sposta nella colonna vuota.
+fn focused(vcx: &mut VisualTestContext, log: &Log) -> Option<usize> {
+    log.borrow_mut().clear();
+    vcx.simulate_keystrokes("alt-right");
+    log.borrow().first().map(|m| m.from.idx)
+}
+
+#[gpui_kit::test]
+fn arrows_home_and_end_reach_the_cards_out_of_view(cx: &mut TestAppContext) {
+    let (mut vcx, log) = setup_long(cx, 100);
+    vcx.simulate_keystrokes("tab");
+    assert_eq!(focused(&mut vcx, &log), Some(0));
+    for i in 1..=30 {
+        vcx.simulate_keystrokes("down");
+        assert_eq!(focused(&mut vcx, &log), Some(i));
+    }
+    vcx.simulate_keystrokes("end");
+    assert_eq!(focused(&mut vcx, &log), Some(99));
+    vcx.simulate_keystrokes("up up");
+    assert_eq!(focused(&mut vcx, &log), Some(97));
+    vcx.simulate_keystrokes("home");
+    assert_eq!(focused(&mut vcx, &log), Some(0));
+    // A giro, come in ogni gruppo.
+    vcx.simulate_keystrokes("up");
+    assert_eq!(focused(&mut vcx, &log), Some(99));
+    vcx.simulate_keystrokes("down");
+    assert_eq!(focused(&mut vcx, &log), Some(0));
+}
+
+#[gpui_kit::test]
+fn the_column_scrolls_to_the_card_reached_from_the_keyboard(cx: &mut TestAppContext) {
+    let (mut vcx, log) = setup_long(cx, 100);
+    // Anche partendo da un clic: il fuoco non è ancora da tastiera.
+    let y0 = f32::from(vcx.update(|_, cx| crate::Kosmos::get(cx).theme.shape.control_h_lg)) + 28.;
+    vcx.simulate_click(point(px(100.), px(y0)), Modifiers::default());
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    vcx.simulate_keystrokes("end");
+    vcx.run_until_parked();
+    // L'ultima carta sta in fondo alla colonna visibile: la si prende col mouse e la si porta nella colonna vuota.
+    let m = Modifiers::default();
+    vcx.simulate_mouse_down(point(px(100.), px(370.)), MouseButton::Left, m);
+    for x in [120., 160., 260., 300.] {
+        vcx.simulate_mouse_move(point(px(x), px(370.)), Some(MouseButton::Left), m);
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+    }
+    vcx.simulate_mouse_up(point(px(300.), px(370.)), MouseButton::Left, m);
+    assert_eq!(*log.borrow(), [mv("99", (0, 99), (1, 0))]);
+}
+
+#[test]
+fn the_window_widens_only_around_the_focused_card() {
+    use super::focus::{reveal, with_focus};
+    assert_eq!(with_focus(10..13, None, 100), [10, 11, 12]);
+    assert_eq!(with_focus(10..13, Some(12), 100), [0, 10, 11, 12, 13, 99]);
+    assert_eq!(with_focus(10..12, Some(50), 100), [0, 10, 11, 49, 50, 51, 99]);
+    assert_eq!(with_focus(0..1, Some(0), 1), [0]);
+    // Già in vista: ferma; sotto e sopra: il minimo; più alta della colonna: il suo inizio.
+    assert_eq!(reveal(100., 300., 4, 50., 8.), 100.);
+    assert_eq!(reveal(0., 300., 9, 50., 8.), 208.);
+    assert_eq!(reveal(400., 300., 2, 50., 8.), 100.);
+    assert_eq!(reveal(0., 30., 2, 50., 8.), 100.);
+}
+
+#[test]
+fn the_target_stays_inside_the_columns_of_now() {
+    use super::target_now;
+    assert_eq!(target_now(pos(0, 0), pos(1, 3), &[2, 1]), Some(pos(1, 1)), "altra colonna: in fondo");
+    assert_eq!(target_now(pos(0, 0), pos(0, 3), &[2, 1]), Some(pos(0, 1)), "la stessa: la carta presa non conta");
+    assert_eq!(target_now(pos(0, 0), pos(1, 0), &[2, 1]), Some(pos(1, 0)));
+    assert_eq!(target_now(pos(0, 0), pos(2, 0), &[2, 1]), None, "la colonna non c'è più");
+}
+
+#[gpui_kit::test]
+fn cards_removed_under_a_still_pointer_never_leave_the_target_past_the_end(cx: &mut TestAppContext) {
+    let _ = setup(cx);
+    let (log, cards) = (Log::default(), Rc::new(RefCell::new(vec!["a", "b", "c", "d"])));
+    let view = cx.new(|_| Live(log.clone(), cards.clone()));
+    let window = cx.add_window(|w, cx| gpui_kit::base::Root::new(view.clone(), w, cx));
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    let m = Modifiers::default();
+    // «z», nella seconda colonna, portata in fondo alla prima.
+    let y0 = f32::from(vcx.update(|_, cx| crate::Kosmos::get(cx).theme.shape.control_h_lg)) + 28.;
+    vcx.simulate_mouse_down(point(px(300.), px(y0)), MouseButton::Left, m);
+    let end = point(px(100.), px(350.));
+    for at in [point(px(280.), px(y0)), point(px(150.), px(300.)), end] {
+        vcx.simulate_mouse_move(at, Some(MouseButton::Left), m);
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+    }
+    // I dati cambiano a puntatore fermo, poi si rilascia.
+    *cards.borrow_mut() = vec!["a"];
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    vcx.simulate_mouse_up(end, MouseButton::Left, m);
+    vcx.run_until_parked();
+    assert_eq!(*log.borrow(), [mv("z", (1, 0), (0, 1))]);
+}
+
+type Data = Rc<RefCell<[Vec<String>; 2]>>;
+
+/// Bacheca a due colonne i cui dati cambiano con [`apply`], come farebbe l'app.
+struct Applying(Data, Log);
+
+impl Render for Applying {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let (data, log) = (self.0.clone(), self.1.clone());
+        let col = |k: &'static str, c: usize| {
+            let (data, len) = (data.clone(), self.0.borrow()[c].len());
+            BoardColumn::new(k, k).lazy_cards(len, move |i| {
+                let key = data.borrow()[c][i].clone();
+                let id = key.clone();
+                BoardCard::new(key.clone(), key, div().w(px(10.)).h(px(10.)).debug_selector(move || id.clone()))
+            })
+        };
+        div().w(px(700.)).h(px(400.)).child(
+            Board::new("b")
+                .column_width(px(200.))
+                .card_height(px(40.))
+                .columns([col("todo", 0), col("done", 1)])
+                .on_move(move |m, _, _| log.borrow_mut().push(m.clone())),
+        )
+    }
+}
+
+/// Colonne di 100 carte («a0»…, «b0»…).
+fn setup_applying(cx: &mut TestAppContext) -> (VisualTestContext, Data, Log) {
+    let _ = setup(cx);
+    let cards = |p: &str| (0..100).map(|i| format!("{p}{i}")).collect::<Vec<_>>();
+    let (data, log) = (Rc::new(RefCell::new([cards("a"), cards("b")])), Log::default());
+    let view = cx.new(|_| Applying(data.clone(), log.clone()));
+    let window = cx.add_window(|w, cx| gpui_kit::base::Root::new(view.clone(), w, cx));
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.update(|w, _| w.activate_window());
+    redraw(&mut vcx);
+    (vcx, data, log)
+}
+
+fn redraw(vcx: &mut VisualTestContext) {
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+}
+
+/// Preme `key` sulla carta a fuoco e restituisce la mossa chiesta, senza applicarla.
+fn ask(vcx: &mut VisualTestContext, log: &Log, key: &str) -> Option<BoardMove> {
+    log.borrow_mut().clear();
+    vcx.simulate_keystrokes(key);
+    log.borrow().first().cloned()
+}
+
+fn apply(vcx: &mut VisualTestContext, data: &Data, m: &BoardMove) {
+    let mut d = data.borrow_mut();
+    let card = d[m.from.col].remove(m.from.idx);
+    d[m.to.col].insert(m.to.idx, card);
+    drop(d);
+    redraw(vcx);
+}
+
+/// La carta è disegnata intera nella parte visibile della colonna (sotto l'intestazione, dentro i 400 px).
+fn shown(vcx: &mut VisualTestContext, key: &'static str) -> bool {
+    let head = vcx.update(|_, cx| crate::Kosmos::get(cx).theme.shape.control_h_lg);
+    vcx.debug_bounds(key).is_some_and(|b| b.top() > head && b.bottom() < px(400.))
+}
+
+/// Scorre in fondo la seconda colonna.
+fn scroll_second_column_to_the_end(vcx: &mut VisualTestContext) {
+    let delta = gpui_kit::ScrollDelta::Pixels(point(px(0.), px(-100_000.)));
+    vcx.simulate_event(gpui_kit::ScrollEvent { position: point(px(300.), px(200.)), delta, ..Default::default() });
+    redraw(vcx);
+}
+
+#[gpui_kit::test]
+fn a_card_moved_to_a_column_scrolled_elsewhere_keeps_the_focus(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_applying(cx);
+    scroll_second_column_to_the_end(&mut vcx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    let m = ask(&mut vcx, &log, "alt-right").unwrap();
+    assert_eq!(m, mv("a0", (0, 0), (1, 0)));
+    apply(&mut vcx, &data, &m);
+    assert!(shown(&mut vcx, "a0"), "la colonna d'arrivo scorre fino alla carta");
+    // Il fuoco è ancora suo: le frecce partono da lì e Alt+← la riporta indietro.
+    vcx.simulate_keystrokes("down down up up");
+    let back = ask(&mut vcx, &log, "alt-left");
+    assert_eq!(back, Some(mv("a0", (1, 0), (0, 0))));
+}
+
+#[gpui_kit::test]
+fn a_card_moved_deep_into_a_long_column_keeps_the_focus(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_applying(cx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    vcx.simulate_keystrokes("end up up");
+    let m = ask(&mut vcx, &log, "alt-right").unwrap();
+    assert_eq!(m, mv("a97", (0, 97), (1, 97)));
+    // L'app applica più tardi: nel frattempo la bacheca si ridisegna con i dati di prima.
+    redraw(&mut vcx);
+    apply(&mut vcx, &data, &m);
+    assert!(shown(&mut vcx, "a97"));
+    assert_eq!(ask(&mut vcx, &log, "alt-left"), Some(mv("a97", (1, 97), (0, 97))));
+}
+
+#[gpui_kit::test]
+fn a_card_the_app_puts_elsewhere_in_the_column_keeps_the_focus(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_applying(cx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    let mut m = ask(&mut vcx, &log, "alt-right").unwrap();
+    // Una colonna ordinata dall'app: la carta finisce in fondo, non dove la mossa chiedeva.
+    m.to.idx = 100;
+    apply(&mut vcx, &data, &m);
+    assert!(shown(&mut vcx, "a0"));
+    assert_eq!(ask(&mut vcx, &log, "alt-left"), Some(mv("a0", (1, 100), (0, 99))));
+}
+
+#[gpui_kit::test]
+fn a_move_the_app_ignores_is_forgotten_when_the_focus_goes_on(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_applying(cx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    let m = ask(&mut vcx, &log, "alt-right").unwrap();
+    redraw(&mut vcx);
+    vcx.simulate_keystrokes("down");
+    redraw(&mut vcx);
+    // I dati cambiano più tardi per altre ragioni: la carta che non è più a fuoco non richiama lo scorrimento.
+    scroll_second_column_to_the_end(&mut vcx);
+    apply(&mut vcx, &data, &m);
+    assert!(!shown(&mut vcx, "a0"));
+    assert_eq!(ask(&mut vcx, &log, "alt-right").map(|m| m.card.to_string()), Some("a1".into()));
+}
+
+/// Sei colonne da 200 in 700 px, con una carta ciascuna tranne le ultime: le colonne oltre il bordo non si vedono.
+struct Wide(Rc<RefCell<[Vec<&'static str>; 6]>>, Log);
+
+impl Render for Wide {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let log = self.1.clone();
+        let cols = self.0.borrow().clone().into_iter().enumerate().map(|(i, cards)| {
+            let card = |c: &'static str| BoardCard::new(c, c, div().w_full().h(px(10.)).debug_selector(move || c.into()));
+            BoardColumn::new(i.to_string(), i.to_string()).cards(cards.into_iter().map(card))
+        });
+        div().w(px(700.)).h(px(400.)).child(Board::new("b").column_width(px(200.)).card_height(px(40.)).columns(cols).on_move(move |m, _, _| log.borrow_mut().push(m.clone())))
+    }
+}
+
+type WideData = Rc<RefCell<[Vec<&'static str>; 6]>>;
+
+fn setup_wide(cx: &mut TestAppContext, cards: [Vec<&'static str>; 6]) -> (VisualTestContext, WideData, Log) {
+    let _ = setup(cx);
+    let (data, log) = (Rc::new(RefCell::new(cards)), Log::default());
+    let view = cx.new(|_| Wide(data.clone(), log.clone()));
+    let window = cx.add_window(|w, cx| gpui_kit::base::Root::new(view.clone(), w, cx));
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.update(|w, _| w.activate_window());
+    redraw(&mut vcx);
+    (vcx, data, log)
+}
+
+/// Preme `key` e applica la mossa chiesta.
+fn move_focused(vcx: &mut VisualTestContext, data: &WideData, log: &Log, key: &str) {
+    let m = ask(vcx, log, key).expect("una mossa");
+    let mut d = data.borrow_mut();
+    let card = d[m.from.col].remove(m.from.idx);
+    d[m.to.col].insert(m.to.idx, card);
+    drop(d);
+    redraw(vcx);
+}
+
+fn left_of(vcx: &mut VisualTestContext, key: &'static str) -> f32 {
+    f32::from(vcx.debug_bounds(key).expect("carta disegnata").left())
+}
+
+/// La carta è intera dentro i 700 px della bacheca.
+fn across(vcx: &mut VisualTestContext, key: &'static str) -> bool {
+    let b = vcx.debug_bounds(key).expect("carta disegnata");
+    b.left() > px(0.) && b.right() < px(700.)
+}
+
+fn scroll_board(vcx: &mut VisualTestContext, dx: f32) {
+    let delta = gpui_kit::ScrollDelta::Pixels(point(px(dx), px(0.)));
+    vcx.simulate_event(gpui_kit::ScrollEvent { position: point(px(300.), px(200.)), delta, ..Default::default() });
+    redraw(vcx);
+}
+
+fn one_card() -> [Vec<&'static str>; 6] {
+    [vec!["a"], vec![], vec![], vec![], vec![], vec![]]
+}
+
+#[gpui_kit::test]
+fn a_card_moved_past_the_side_edges_stays_in_sight(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_wide(cx, one_card());
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    for _ in 0..5 {
+        move_focused(&mut vcx, &data, &log, "alt-right");
+        assert!(across(&mut vcx, "a"), "a destra");
+    }
+    for _ in 0..5 {
+        move_focused(&mut vcx, &data, &log, "alt-left");
+        assert!(across(&mut vcx, "a"), "a sinistra");
+    }
+}
+
+#[gpui_kit::test]
+fn the_board_scrolls_sideways_to_the_column_reached_from_the_keyboard(cx: &mut TestAppContext) {
+    let (mut vcx, _, _) = setup_wide(cx, [vec!["a"], vec!["b"], vec!["c"], vec!["d"], vec!["e"], vec!["f"]]);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    let start = left_of(&mut vcx, "a");
+    // Le colonne già in vista non spostano la bacheca.
+    for key in ["b", "c"] {
+        vcx.simulate_keystrokes("tab");
+        redraw(&mut vcx);
+        assert!(across(&mut vcx, key));
+        assert_eq!(left_of(&mut vcx, "a"), start);
+    }
+    for key in ["d", "e", "f"] {
+        vcx.simulate_keystrokes("tab");
+        redraw(&mut vcx);
+        assert!(across(&mut vcx, key), "{key} a destra");
+    }
+    for key in ["e", "d", "c", "b", "a"] {
+        vcx.simulate_keystrokes("shift-tab");
+        redraw(&mut vcx);
+        assert!(across(&mut vcx, key), "{key} a sinistra");
+    }
+    assert_eq!(left_of(&mut vcx, "a"), start);
+}
+
+#[gpui_kit::test]
+fn an_ignored_move_and_app_updates_leave_the_side_scroll_alone(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_wide(cx, one_card());
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    // Scorrimento col mouse fino in fondo: la carta a fuoco esce di vista e ci resta.
+    scroll_board(&mut vcx, -10_000.);
+    let away = left_of(&mut vcx, "a");
+    assert!(away < 0.);
+    assert!(ask(&mut vcx, &log, "alt-right").is_some());
+    redraw(&mut vcx);
+    assert_eq!(left_of(&mut vcx, "a"), away, "mossa ignorata dall'app");
+    data.borrow_mut()[5].push("z");
+    redraw(&mut vcx);
+    assert_eq!(left_of(&mut vcx, "a"), away, "aggiornamento dell'app");
+}
