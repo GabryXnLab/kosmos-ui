@@ -57,19 +57,19 @@ impl Render for TreeView {
                     };
                     let el = if let Some(r) = ghost {
                         let hv = hover_level(&ElementId::from(("tv-row", l)), window, cx);
-                        this.read(cx).row_line(l, usize::MAX, r, false, &this, &k, hv)
+                        this.read(cx).row_line(l, r, false, &this, &k, hv)
                     } else {
                         let Some(&line) = this.read(cx).lines.get(l) else { return div().into_any_element() };
                         match line {
                         Line::Section(s) => {
                             let sec = this.read(cx).sections[s as usize].clone();
                             let closed = this.read(cx).closed_sections.contains(&sec.id);
-                            section_line(l, s, (sec.label.to_uppercase(), sec.count, sec.tone, closed), &this, &k, window, cx)
+                            section_line(l, sec.id, (sec.label.to_uppercase(), sec.count, sec.tone, closed), &this, &k, window, cx)
                         }
                         Line::Row(r) => {
                             let row = this.read(cx).rows[r as usize];
                             let hv = hover_level(&ElementId::from(("tv-row", l)), window, cx);
-                            this.read(cx).row_line(l, r as usize, row, dragging, &this, &k, hv)
+                            this.read(cx).row_line(l, row, dragging, &this, &k, hv)
                         }
                         }
                     };
@@ -141,12 +141,18 @@ fn placed_row(el: AnyElement, pl: Placed) -> AnyElement {
 
 /// Intestazione di sezione: un controllo del nucleo (clic e tastiera) che apre o chiude la sezione.
 #[allow(clippy::too_many_arguments)]
-fn section_line(l: usize, s: u32, (label, count, tone, closed): (String, Option<SharedString>, Option<crate::Tone>, bool), this: &Entity<TreeView>, k: &Kosmos, window: &mut Window, cx: &mut App) -> AnyElement {
+fn section_line(l: usize, id: SharedString, (label, count, tone, closed): (String, Option<SharedString>, Option<crate::Tone>, bool), this: &Entity<TreeView>, k: &Kosmos, window: &mut Window, cx: &mut App) -> AnyElement {
     let (p, ty) = (*k.palette(), k.theme.type_scale);
     let sp = k.theme.space;
     let this = this.clone();
     let tone = tone.map_or(p.fg3, |t| t.color(&p));
-    let on_click: crate::components::OnClick = Box::new(move |_, _, cx| this.update(cx, |t, cx| t.toggle_section(s, cx)));
+    let on_click: crate::components::OnClick = Box::new(move |_, _, cx| {
+        this.update(cx, |t, cx| {
+            if let Some(s) = t.sections.iter().position(|s| s.id == id) {
+                t.toggle_section(s as u32, cx);
+            }
+        })
+    });
     let font = k.theme.fonts.mono;
     Control::new(("tv-sec", l).into(), label.clone().into(), Role::Button)
         .activate(Some(on_click))
@@ -169,9 +175,9 @@ fn section_line(l: usize, s: u32, (label, count, tone, closed): (String, Option<
 }
 
 impl TreeView {
-    /// Riga `r` disegnata alla linea `l`; `row` è il suo indice nelle righe visibili (`usize::MAX` per una riga che esce).
+    /// Riga `r` disegnata alla linea `l`. I gesti cercano la voce per id: i dati possono cambiare prima del ridisegno.
     #[allow(clippy::too_many_arguments)]
-    fn row_line(&self, l: usize, row: usize, r: Row, dragging: bool, this: &Entity<Self>, k: &Kosmos, (hover, on_hover): (f32, impl Fn(&bool, &mut Window, &mut App) + 'static)) -> AnyElement {
+    fn row_line(&self, l: usize, r: Row, dragging: bool, this: &Entity<Self>, k: &Kosmos, (hover, on_hover): (f32, impl Fn(&bool, &mut Window, &mut App) + 'static)) -> AnyElement {
         let (p, s, ty) = (*k.palette(), k.theme.shape, k.theme.type_scale);
         let sp = k.theme.space;
         let it = &self.items[r.item as usize];
@@ -181,9 +187,10 @@ impl TreeView {
         let (before, after, into) = (drop == Some(Drop::Before(r.item)), drop == Some(Drop::After(r.item)), drop == Some(Drop::Into(r.item)));
         let renaming = self.rename.as_ref().filter(|x| x.item == r.item);
         let item = r.item;
+        let id = it.id.clone();
 
         let chevron = if r.branch {
-            let t = this.clone();
+            let (t, id) = (this.clone(), id.clone());
             div()
                 .id(("tv-chv", l))
                 .size(s.icon_xs)
@@ -191,7 +198,11 @@ impl TreeView {
                 .cursor_pointer()
                 .on_mouse_down(MouseButton::Left, move |_, _, cx| {
                     cx.stop_propagation();
-                    t.update(cx, |t, cx| t.set_open(item, !r.open, cx));
+                    t.update(cx, |t, cx| {
+                        if let Some(item) = t.item_at(item, &id) {
+                            t.set_open(item, !r.open, cx);
+                        }
+                    });
                 })
                 .child(icon(if r.open { IconName::ChevronDown } else { IconName::ChevronRight }).size(s.icon_xs).color(p.fg3))
         } else {
@@ -219,6 +230,7 @@ impl TreeView {
                 .into_any_element(),
         };
         let (t_ctx, t_down, t_click, t_ghost) = (this.clone(), this.clone(), this.clone(), this.clone());
+        let (id_down, id_ctx, id_click) = (id.clone(), id.clone(), id.clone());
         let view = this.entity_id();
         div()
             .id(("tv-row", l))
@@ -250,19 +262,21 @@ impl TreeView {
                 let m = modifiers(e.modifiers);
                 t_down.update(cx, |t, cx| {
                     t.cancel_rename_silent();
+                    let Some(item) = t.item_at(item, &id_down) else { return };
                     // Una riga già selezionata non cambia selezione alla pressione: potrebbe essere l'inizio di un trascinamento.
                     if mods(m) || !t.sel.contains(item) {
-                        t.select_row(row, m, cx);
+                        t.select_item(item, m, cx);
                     }
                 });
             })
             .on_mouse_down(MouseButton::Right, move |e, _, cx| {
                 let at = e.position;
                 t_ctx.update(cx, |t, cx| {
+                    let Some(item) = t.item_at(item, &id_ctx) else { return };
                     if !t.sel.contains(item) {
-                        t.select_row(row, Modifiers::default(), cx);
+                        t.select_item(item, Modifiers::default(), cx);
                     }
-                    cx.emit(TreeEvent::Context { id: t.items[item as usize].id.clone(), at });
+                    cx.emit(TreeEvent::Context { id: id_ctx.clone(), at });
                 });
             })
             .on_click(move |e, _, cx| {
@@ -271,18 +285,20 @@ impl TreeView {
                     return;
                 }
                 t_click.update(cx, |t, cx| {
+                    let Some(item) = t.item_at(item, &id_click) else { return };
                     if e.click_count() >= 2 {
-                        cx.emit(TreeEvent::Open(t.items[item as usize].id.clone()));
+                        cx.emit(TreeEvent::Open(id_click.clone()));
                     } else {
-                        t.select_row(row, m, cx);
+                        t.select_item(item, m, cx);
                     }
                 });
             })
             .when(it.draggable, |d| {
                 d.on_drag(TreeDrag { view, item: it.id.clone() }, move |_, _, _, cx| {
                     let t = t_ghost.read(cx);
-                    let n = t.drag_items(item).len();
-                    let label = t.items[item as usize].label.clone();
+                    let item = t.item_at(item, &id);
+                    let n = item.map_or(0, |i| t.drag_items(i).len());
+                    let label = item.map(|i| t.items[i as usize].label.clone()).unwrap_or_default();
                     cx.new(|_| DragGhost { label, more: n.saturating_sub(1) })
                 })
             })

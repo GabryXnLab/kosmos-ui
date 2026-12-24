@@ -150,7 +150,7 @@ def worker(job):
                 env["KOSMOS_THEME"] = "mono"
             app = subprocess.Popen([str(binary)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
-                for _ in range(200):
+                for _ in range(600):
                     if path.exists() and path.stat().st_size > 0 or app.poll() is not None:
                         break
                     time.sleep(0.1)

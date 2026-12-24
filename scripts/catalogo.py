@@ -200,7 +200,7 @@ def symbol_block(path, d):
     _, f, i, kind, orig = d
     L = api.read(f)
     head = "### `%s`" % name + (" (`%s`)" % orig if orig != name else "")
-    res = [head, "", "`%s` · `%s`" % (path, os.path.relpath(f, REPO)), ""]
+    res = [head, "", "`%s` · `%s`" % (path, api.rel(f, REPO)), ""]
     doc = doc_text(api.doc_above(L, i))
     if doc:
         res += [doc, ""]
@@ -316,7 +316,7 @@ def changelog():
     res = ["# Storia delle versioni", "",
            "Dai tag git (messaggio del tag, o i commit feat, fix e merge dal tag precedente); rotture di firma della v2 in "
            "`docs/MIGRAZIONE-2.md`. Si riscrive al rilascio con `python3 scripts/catalogo.py --changelog`.", ""]
-    with open(os.path.join(REPO, "CHANGELOG.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(REPO, "CHANGELOG.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(res + rows[::-1]) + "\n")
 
 
@@ -329,7 +329,7 @@ def main():
                  if not os.path.exists(p) or open(p, encoding="utf-8").read() != t]
         extra = [p for p in glob.glob(os.path.join(OUT, "*.md")) if p not in files]
         for p in stale + extra:
-            print("catalogo indietro: %s" % os.path.relpath(p, REPO))
+            print("catalogo indietro: %s" % api.rel(p, REPO))
         if stale or extra:
             sys.exit("rigenera con: python3 scripts/catalogo.py")
         return
@@ -338,7 +338,7 @@ def main():
         if p not in files:
             os.remove(p)
     for p, t in files.items():
-        with open(p, "w", encoding="utf-8") as f:
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write(t)
     print("catalogo: %d file, indice ~%d token" % (len(files), len(files[os.path.join(OUT, "INDICE.md")]) // 4))
 

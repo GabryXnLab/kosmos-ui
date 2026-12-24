@@ -1,6 +1,7 @@
 //! Preferenze del sistema che Kosmos segue (P-10): chiaro/scuro (`observe_window_appearance` di GPUI), movimento ridotto,
 //! alto contrasto e scala del testo. Su Linux GPUI legge dal portale solo il chiaro/scuro: le altre tre si leggono qui da
 //! `org.freedesktop.portal.Settings` con `gdbus` (nessuna dipendenza in più; se manca `gdbus` o il portale, valori neutri).
+//! Su Windows il portale non c'è: `gdbus` non si lancia e le tre preferenze restano neutre (`docs/WINDOWS.md`).
 
 use std::process::Command;
 use std::time::Duration;
@@ -48,6 +49,9 @@ fn portal_flag(out: &str) -> bool {
 }
 
 fn read(ns: &str, key: &str) -> Option<String> {
+    if cfg!(windows) {
+        return None;
+    }
     let out = Command::new("gdbus")
         .args(["call", "--session", "--timeout", "2", "--dest", "org.freedesktop.portal.Desktop", "--object-path", "/org/freedesktop/portal/desktop", "--method", "org.freedesktop.portal.Settings.Read", ns, key])
         .output()

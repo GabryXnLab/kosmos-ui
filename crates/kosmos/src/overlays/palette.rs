@@ -127,6 +127,8 @@ pub struct CommandPalette {
     /// La selezione è cambiata da tastiera o dalla ricerca: il prossimo disegno la porta in vista (la rotella resta libera).
     follow: bool,
     focus: FocusHandle,
+    /// Un comando è già partito: durante l'uscita la palette si vede ancora e un secondo clic lo rieseguirebbe.
+    done: bool,
 }
 
 impl EventEmitter<DismissEvent> for CommandPalette {}
@@ -155,7 +157,7 @@ impl CommandPalette {
         input.update(cx, |i, cx| i.focus(window, cx));
         let base = commands.len();
         let shown = arrange(&commands, base, "");
-        Self { commands, base, query, input, shown, selected: 0, on_run, scroll: ScrollHandle::new(), follow: true, focus: cx.focus_handle() }
+        Self { commands, base, query, input, shown, selected: 0, on_run, scroll: ScrollHandle::new(), follow: true, focus: cx.focus_handle(), done: false }
     }
 
     fn step(&mut self, delta: isize, cx: &mut Context<Self>) {
@@ -170,9 +172,10 @@ impl CommandPalette {
 
     fn run_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(&ix) = self.shown.get(self.selected) else { return };
-        if self.commands[ix].disabled {
+        if self.done || self.commands[ix].disabled {
             return;
         }
+        self.done = true;
         let id = self.commands[ix].id.clone();
         cx.emit(DismissEvent);
         // Dopo la chiusura, che rende il fuoco a chi lo aveva: ciò che il comando apre lo tiene.

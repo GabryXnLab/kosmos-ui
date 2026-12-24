@@ -26,6 +26,7 @@ mod fullscreen;
 mod grid12;
 mod guard_contrast;
 mod guard_rules;
+mod guard_versione;
 mod inserimento;
 mod insert_at_cursor;
 mod inspect;

@@ -14,5 +14,6 @@ git -C "$root" worktree add -q -b "wt/$name" "$wt" HEAD
 cgu=$(( 17 + $(printf '%s' "$name" | cksum | cut -d' ' -f1) % 200 ))
 mkdir -p "$wt/.cargo"
 printf '[build]\ntarget-dir = "%s/repos/kosmos/target"\n' "$HOME" > "$wt/.cargo/config.toml"
-for prof in dev release; do printf '\n[profile.%s.package.kosmos]\ncodegen-units = %d\n' "$prof" "$cgu"; done >> "$wt/.cargo/config.toml"
+# Ogni crate del workspace, non solo kosmos: due corsie con lo stesso crate e lo stesso hash si scambiano le rlib (2026-12-23).
+for prof in dev release; do for c in "$root"/crates/*/; do printf '\n[profile.%s.package.%s]\ncodegen-units = %d\n' "$prof" "$(basename "$c")" "$cgu"; done; done >> "$wt/.cargo/config.toml"
 echo "worktree: $wt"; echo "base:     $(git -C "$root" rev-parse HEAD)"

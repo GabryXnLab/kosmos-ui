@@ -2,6 +2,7 @@
 
 use gpui_kit::*;
 
+use super::super::render::drawable;
 use super::geom::monotone_controls;
 
 /// Una serie pronta da disegnare: i path stanno in coordinate finestra, il fotogramma li clona e basta.
@@ -22,7 +23,13 @@ fn trace(pb: &mut PathBuilder, abs: &[Point<Pixels>], local: &[(f32, f32)], orig
     if smooth {
         let at = |p: (f32, f32)| point(origin.x + px(p.0), origin.y + px(p.1));
         for (i, [c1, c2]) in monotone_controls(local).into_iter().enumerate() {
-            pb.cubic_bezier_to(abs[i + 1], at(c1), at(c2));
+            // Fra x quasi uguali la pendenza può superare `f32`: un controllo non finito manda in panico lyon.
+            let (c1, c2) = (at(c1), at(c2));
+            if drawable(c1) && drawable(c2) {
+                pb.cubic_bezier_to(abs[i + 1], c1, c2);
+            } else {
+                pb.line_to(abs[i + 1]);
+            }
         }
     } else {
         for q in &abs[1..] {

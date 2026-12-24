@@ -30,7 +30,7 @@ fn ogni_riga_della_tabella_e_nel_file_e_in_api() {
     for n in ["Trash2", "Tone::Bad", "on_hover", "dropdown_menu", "z_index"] {
         assert!(tab.contains(n), "{n} manca da non-esiste.md");
     }
-    let out = std::process::Command::new("python3")
+    let out = std::process::Command::new(if cfg!(windows) { "python" } else { "python3" })
         .args(["-I", "scripts/api.py", "Trash2"])
         .current_dir(&repo)
         .output()

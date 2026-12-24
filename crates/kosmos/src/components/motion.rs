@@ -15,6 +15,33 @@ pub fn eased(elapsed: Duration, dur: Duration, easing: Easing) -> f32 {
     easing.apply((elapsed.as_secs_f32() / dur.as_secs_f32()).clamp(0., 1.))
 }
 
+#[cfg(not(test))]
+use std::time::Instant as Clock;
+#[cfg(test)]
+use test_clock::Clock;
+
+/// Orologio delle transizioni, fermabile nei test: con le attese vere l'esito dipende dal carico della macchina.
+#[cfg(test)]
+pub(crate) mod test_clock {
+    use std::cell::Cell;
+    use std::time::{Duration, Instant};
+
+    thread_local!(static FROZEN: Cell<Option<Instant>> = const { Cell::new(None) });
+
+    pub(crate) struct Clock;
+
+    impl Clock {
+        pub(crate) fn now() -> Instant {
+            FROZEN.get().unwrap_or_else(Instant::now)
+        }
+    }
+
+    /// Ferma l'orologio di questo thread (se non lo è già) e lo manda avanti di `by`.
+    pub(crate) fn advance(by: Duration) {
+        FROZEN.set(Some(Clock::now() + by));
+    }
+}
+
 /// Valore che raggiunge `target` in `dur`, partendo da dove si trovava al momento del cambio.
 #[derive(Clone, Copy, Debug)]
 pub struct Tween {
@@ -25,15 +52,15 @@ pub struct Tween {
 
 impl Tween {
     pub fn at(value: f32) -> Self {
-        Self { from: value, target: value, since: Instant::now() }
+        Self { from: value, target: value, since: Clock::now() }
     }
 
     pub fn value(&self, dur: Duration, easing: Easing) -> f32 {
-        self.from + (self.target - self.from) * eased(self.since.elapsed(), dur, easing)
+        self.from + (self.target - self.from) * eased(Clock::now().saturating_duration_since(self.since), dur, easing)
     }
 
     pub fn running(&self, dur: Duration) -> bool {
-        self.from != self.target && self.since.elapsed() < dur
+        self.from != self.target && Clock::now().saturating_duration_since(self.since) < dur
     }
 
     /// Cambia meta ripartendo dal valore attuale; nulla se la meta è la stessa.
@@ -41,7 +68,7 @@ impl Tween {
         if self.target != target {
             self.from = self.value(dur, easing);
             self.target = target;
-            self.since = Instant::now();
+            self.since = Clock::now();
         }
     }
 }
@@ -105,16 +132,17 @@ pub fn press_level(id: &ElementId, window: &mut Window, cx: &mut App) -> (f32, i
 mod tests {
     use std::time::Duration;
 
-        use super::{Tween, eased};
+    use super::{Tween, eased, test_clock};
     use crate::Easing;
 
     /// Un cambio di meta a metà corsa riparte dal valore corrente, non dagli estremi.
     #[test]
     fn interrupted_tween_restarts_from_current_value() {
         let d = Duration::from_micros(100_000);
+        test_clock::advance(Duration::ZERO);
         let mut t = Tween::at(0.);
         t.go(1., d, Easing::EaseOut);
-        std::thread::sleep(Duration::from_micros(40_000));
+        test_clock::advance(Duration::from_micros(40_000));
         let mid = t.value(d, Easing::EaseOut);
         assert!(mid > 0.05 && mid < 0.95);
         t.go(0., d, Easing::EaseOut);

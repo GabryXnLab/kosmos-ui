@@ -33,6 +33,11 @@ impl Plot {
     }
 }
 
+/// Un punto disegnabile: dati non finiti, intervalli nulli o valori oltre `f32` danno pixel che il tracciatore rifiuta.
+pub(super) fn drawable(q: Point<Pixels>) -> bool {
+    f32::from(q.x).is_finite() && f32::from(q.y).is_finite()
+}
+
 pub(super) struct Ink<'a> {
     pub(super) p: &'a Palette,
     pub(super) font: Font,
@@ -193,6 +198,9 @@ fn paint(st: &mut PlotState, b: Bounds<Pixels>, ink: &Ink, w: &mut Window, cx: &
                 SeriesStyle::Scatter => {
                     for &(x, y) in pts.iter().filter(|q| q.1.is_finite()) {
                         let c = to_px(x, y);
+                        if !drawable(c) {
+                            continue;
+                        }
                         let r = px(series.width.unwrap_or(5.) / 2.);
                         w.paint_quad(quad(Bounds::new(point(c.x - r, c.y - r), size(r * 2., r * 2.)), r, color, 0., color, BorderStyle::default()));
                         if let Some(l) = &series.point_label {
@@ -323,11 +331,11 @@ fn paint_line(w: &mut Window, clip: Bounds<Pixels>, pts: &[(f64, f64)], line: St
         run.clear();
     };
     for &(x, y) in pts {
-        if !y.is_finite() {
+        let q = to_px(x, y);
+        if !drawable(q) {
             flush(w, &mut run);
             continue;
         }
-        let q = to_px(x, y);
         if line.step && let Some(last) = run.last().copied() {
             run.push(point(q.x, last.y));
         }
@@ -340,6 +348,9 @@ fn paint_line(w: &mut Window, clip: Bounds<Pixels>, pts: &[(f64, f64)], line: St
 fn paint_cursor(st: &PlotState, h: super::decimate::Nearest, area: Bounds<Pixels>, to_px: &impl Fn(f64, f64) -> Point<Pixels>, ink: &Ink, w: &mut Window, cx: &mut Context<PlotState>) {
     let p = ink.p;
     let c = to_px(h.x, h.y);
+    if !drawable(c) {
+        return;
+    }
     let color = st.series()[h.series].color.unwrap_or_else(|| p.series(h.series));
     w.paint_quad(fill(Bounds::new(point(c.x, area.origin.y), size(px(1.), area.size.height)), p.line_strong));
     let r = px(4.);

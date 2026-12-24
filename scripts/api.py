@@ -18,8 +18,8 @@ def read(p):
     with open(p, encoding="utf-8") as f:
         return f.read().split("\n")
 
-def rel(p):
-    return os.path.relpath(p, os.path.join(ROOT, "..", ".."))
+def rel(p, base=os.path.join(ROOT, "..", "..")):
+    return os.path.relpath(p, base).replace(os.sep, "/")  # "/" anche su Windows
 
 def doc_above(L, i):
     j, d = i - 1, []
@@ -132,7 +132,7 @@ def family(fam):
             m = ITEM.match(l)
             if m and not m.group(1):
                 s = signature(L, i)[0]
-                out.append("%s  // %s:%d" % (s.rstrip(" {"), os.path.relpath(p, SRC), i + 1))
+                out.append("%s  // %s:%d" % (s.rstrip(" {"), rel(p, SRC), i + 1))
 
 INDICE = os.path.normpath(os.path.join(ROOT, "..", "..", "docs", "catalogo", "INDICE.md"))
 
@@ -182,6 +182,7 @@ def from_index(name):
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows: di default cp1252 su pipe
     if len(sys.argv) < 2:
         list_families()
     else:

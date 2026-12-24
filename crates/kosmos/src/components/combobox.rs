@@ -2,7 +2,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui_kit::component::IndexPath;
-use gpui_kit::component::searchable_list::SearchableListItem;
+use gpui_kit::component::searchable_list::{SearchableListDelegate, SearchableListItem};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
@@ -11,7 +11,7 @@ use crate::inspect::{Inspect, Probe, Role};
 use crate::{Kosmos, Labels};
 
 type OnChange = Rc<dyn Fn(usize, &mut Window, &mut App)>;
-type State = SelectState<SearchableVec<Choice>>;
+type State = SelectState<Filtered>;
 
 /// Voce riconosciuta dal posto nell'elenco: due etichette uguali restano due voci.
 #[derive(Clone)]
@@ -31,10 +31,41 @@ fn choices(options: &[SharedString]) -> SearchableVec<Choice> {
     SearchableVec::new(options.iter().cloned().enumerate().map(|(i, o)| Choice(i, o)).collect::<Vec<_>>())
 }
 
+/// Elenco che ricorda il testo cercato: `set_items` consegna voci non filtrate, va riapplicato prima.
+struct Filtered {
+    list: SearchableVec<Choice>,
+    query: Rc<RefCell<String>>,
+}
+
+impl SearchableListDelegate for Filtered {
+    type Item = Choice;
+    fn items_count(&self, section: usize) -> usize {
+        self.list.items_count(section)
+    }
+    fn item(&self, ix: IndexPath) -> Option<&Choice> {
+        self.list.item(ix)
+    }
+    fn position<V>(&self, value: &V) -> Option<IndexPath>
+    where
+        Choice: SearchableListItem<Value = V>,
+        V: PartialEq,
+    {
+        self.list.position(value)
+    }
+    fn perform_search(&mut self, query: &str, window: &mut Window, cx: &mut App) -> Task<()> {
+        *self.query.borrow_mut() = query.to_string();
+        self.list.perform_search(query, window, cx)
+    }
+}
+
 struct Inner {
     state: Entity<State>,
     options: Rc<RefCell<Vec<SharedString>>>,
     on_change: Rc<RefCell<Option<OnChange>>>,
+    query: Rc<RefCell<String>>,
+    /// Scelta mostrata e scelta dell'app dopo un aggiornamento delle voci a ricerca aperta: finché restano queste due
+    /// non si riallinea, o la ricerca si perderebbe.
+    parked: Option<(Option<usize>, Option<usize>)>,
     _sub: Subscription,
 }
 
@@ -83,34 +114,53 @@ impl RenderOnce for Combobox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let (options, selected) = (self.options.clone(), self.selected.filter(|i| *i < self.options.len()));
         let inner = window.use_keyed_state(ElementId::NamedChild(ElementId::from(self.id.clone()).into(), "combo".into()), cx, |window, cx| {
-            let state = cx.new(|cx| State::new(choices(&options), selected.map(|i| IndexPath::default().row(i)), window, cx).searchable(true));
+            let query = Rc::new(RefCell::new(String::new()));
+            let items = Filtered { list: choices(&options), query: query.clone() };
+            let state = cx.new(|cx| State::new(items, selected.map(|i| IndexPath::default().row(i)), window, cx).searchable(true));
             let (opts, slot) = (Rc::new(RefCell::new(options.clone())), Rc::new(RefCell::new(None::<OnChange>)));
             let (o, s) = (opts.clone(), slot.clone());
-            let sub = window.subscribe(&state, cx, move |_, ev: &SelectEvent<SearchableVec<Choice>>, window, cx| {
+            let sub = window.subscribe(&state, cx, move |_, ev: &SelectEvent<Filtered>, window, cx| {
                 let SelectEvent::Confirm(Some(at)) = ev else { return };
                 let f = s.borrow().clone();
                 if let Some(f) = f.filter(|_| *at < o.borrow().len()) {
                     f(*at, window, cx);
                 }
             });
-            Inner { state, options: opts, on_change: slot, _sub: sub }
+            Inner { state, options: opts, on_change: slot, query, parked: None, _sub: sub }
         });
-        let (state, opts, slot) = {
+        let (state, opts, slot, query, parked) = {
             let i = inner.read(cx);
-            (i.state.clone(), i.options.clone(), i.on_change.clone())
+            (i.state.clone(), i.options.clone(), i.on_change.clone(), i.query.clone(), i.parked)
         };
         *slot.borrow_mut() = self.on_change;
-        let changed = *opts.borrow() != self.options;
-        if changed {
-            *opts.borrow_mut() = self.options.clone();
-            let items = choices(&self.options);
-            state.update(cx, |s, cx| s.set_items(items, window, cx));
-        }
+        let searched = query.borrow().clone();
         // L'app comanda: una scelta diversa da quella mostrata (azzeramento, altro controllo) si riflette.
         // `selected_index` è il cursore della lista, non la scelta fatta: si confronta il valore confermato.
         let shown = state.read(cx).selected_value().copied();
-        if changed || shown != selected {
-            state.update(cx, |s, cx| s.set_selected_index(selected.map(|i| IndexPath::default().row(i)), window, cx));
+        if *opts.borrow() != self.options {
+            *opts.borrow_mut() = self.options.clone();
+            let mut list = choices(&self.options);
+            if !searched.is_empty() {
+                list.perform_search(&searched, window, cx).detach();
+            }
+            // Il cursore va sulla scelta se la ricerca la mostra, altrimenti sulla prima voce trovata (come digitando).
+            let at = selected.and_then(|i| list.position(&i));
+            let at = at.or_else(|| (!searched.is_empty() && list.items_count(0) > 0).then(IndexPath::default));
+            let items = Filtered { list, query: query.clone() };
+            let shown = state.update(cx, |s, cx| {
+                s.set_items(items, window, cx);
+                s.set_selected_index(at, window, cx);
+                s.selected_value().copied()
+            });
+            inner.update(cx, |i, _| i.parked = (!searched.is_empty()).then_some((shown, selected)));
+        } else if searched.is_empty() || parked != Some((shown, selected)) {
+            if parked.is_some() {
+                inner.update(cx, |i, _| i.parked = None);
+            }
+            if parked.is_some() || shown != selected {
+                // Per valore: durante una ricerca un indice conterebbe solo le voci filtrate (nessuna voce vale `usize::MAX`).
+                state.update(cx, |s, cx| s.set_selected_value(&selected.unwrap_or(usize::MAX), window, cx));
+            }
         }
         let k = *Kosmos::get(cx);
         let (s, c) = (k.theme.shape, k.theme.controls);

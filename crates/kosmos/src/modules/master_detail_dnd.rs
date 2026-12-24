@@ -70,6 +70,11 @@ impl MasterDetail {
         v
     }
 
+    /// La voce `id` vista all'indice `hint` nell'ultimo disegno: fra dati nuovi e ridisegno può essersi spostata o non esserci più.
+    pub(super) fn item_at(&self, hint: usize, id: &str) -> Option<usize> {
+        self.items.get(hint).filter(|it| it.id == id).map(|_| hint).or_else(|| self.items.iter().position(|it| it.id == id))
+    }
+
     /// Titolo e numero delle altre voci per il fantasma del trascinamento di `from`.
     pub(super) fn ghost_data(&self, from: usize) -> (SharedString, usize) {
         (self.items[from].title.clone(), self.dragged(from).len().saturating_sub(1))
@@ -127,6 +132,12 @@ impl MasterDetail {
         self.strip = None;
         cx.notify();
         let Some(from) = self.items.iter().position(|it| it.id == from) else { return };
+        // Una cartella chiusa col trascinamento in corso può aver nascosto il bersaglio: non riceve nulla.
+        if let DropAt::Before(i) | DropAt::After(i) | DropAt::Into(i) = to
+            && !self.rows.iter().any(|r| r.item == i)
+        {
+            return;
+        }
         let ids = self.dragged(from).into_iter().map(|i| self.items[i].id.clone()).collect();
         cx.emit(move_for(&self.items, ids, to));
     }

@@ -9,6 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::chart::gaps::{GAP_ALPHA, gap_spans_of};
+use super::chart::geom::fraction_of;
 use super::chart::spark_geom::{reduce, smooth};
 use crate::{Kosmos, Tone};
 
@@ -26,7 +27,7 @@ fn finite_extent(values: &[(usize, f64)]) -> Option<(f64, f64)> {
 
 /// Posizione normalizzata (0 = basso, 1 = alto) di `v` nell'estensione; un andamento piatto sta a metà.
 fn level(v: f64, (lo, hi): (f64, f64)) -> f32 {
-    if hi > lo { ((v - lo) / (hi - lo)) as f32 } else { 0.5 }
+    if hi > lo { fraction_of(v, (lo, hi)) as f32 } else { 0.5 }
 }
 
 #[derive(IntoElement)]
