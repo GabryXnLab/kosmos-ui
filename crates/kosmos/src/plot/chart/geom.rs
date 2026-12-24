@@ -13,11 +13,16 @@ pub struct Scale {
 
 impl Scale {
     pub fn to_px(&self, v: f64) -> f32 {
-        let span = self.data.1 - self.data.0;
-        if span == 0. {
+        // Un valore ignoto resta ignoto (riferimenti, non va disegnato a metà asse). Per tutto il resto il risultato è
+        // finito, perché il tracciatore va in panico su un punto che non lo è: le serie filtrano già i loro NaN.
+        if v.is_nan() {
+            return f32::NAN;
+        }
+        let t = fraction_of(v, self.data);
+        if t.is_nan() {
             return (self.px.0 + self.px.1) * 0.5;
         }
-        self.px.0 + ((v - self.data.0) / span) as f32 * (self.px.1 - self.px.0)
+        self.px.0 + t.clamp(-1e30, 1e30) as f32 * (self.px.1 - self.px.0)
     }
 
     pub fn to_data(&self, p: f32) -> f64 {
@@ -27,6 +32,15 @@ impl Scale {
         }
         self.data.0 + f64::from((p - self.px.0) / span) * (self.data.1 - self.data.0)
     }
+}
+
+/// Dove sta `v` in `[lo, hi]`, 0 e 1 agli estremi; NaN se l'intervallo è nullo o non finito. A metà valore: l'ampiezza di
+/// due estremi enormi e opposti supererebbe `f64`.
+pub(crate) fn fraction_of(v: f64, (lo, hi): Range) -> f64 {
+    if hi == lo || !lo.is_finite() || !hi.is_finite() {
+        return f64::NAN;
+    }
+    if (hi - lo).is_finite() { (v - lo) / (hi - lo) } else { (v * 0.5 - lo * 0.5) / (hi * 0.5 - lo * 0.5) }
 }
 
 /// Estremi esterni «belli» di `[lo, hi]`: multipli del passo 1-2-5 delle tacche, così il primo e l'ultimo valore
@@ -179,6 +193,22 @@ pub fn tick_side(v: f64, (lo, hi): Range) -> TickSide {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_unknown_value_stays_unknown() {
+        // Riferimenti e barre passano da qui: un NaN non deve diventare un valore a metà asse.
+        assert!(Scale { data: (0., 100.), px: (200., 0.) }.to_px(f64::NAN).is_nan());
+    }
+
+    #[test]
+    fn unknown_stays_unknown_on_degenerate_domains_too() {
+        for data in [(3., 3.), (f64::NAN, 1.), (0., f64::INFINITY), (0., 1.)] {
+            assert!(Scale { data, px: (0., 10.) }.to_px(f64::NAN).is_nan(), "{data:?}");
+        }
+        for data in [(f64::NAN, 1.), (0., f64::INFINITY), (f64::NEG_INFINITY, 0.), (2., 2.)] {
+            assert!(fraction_of(1., data).is_nan(), "{data:?}");
+        }
+    }
 
     #[test]
     fn scale_maps_both_ways_with_inverted_pixels() {

@@ -96,6 +96,7 @@ impl PlotState {
 
     pub fn set_ranges(&mut self, x: Range, y: Range) {
         (self.x_range, self.y_range, self.auto_fit) = (x, y, false);
+        self.hover = None;
     }
 
     /// Adatta l'intervallo ai dati delle serie visibili.
@@ -103,6 +104,7 @@ impl PlotState {
         if let Some((x, y)) = fit_ranges(&self.series, &self.hidden, 0.06) {
             (self.x_range, self.y_range) = (x, y);
         }
+        self.hover = None;
         self.auto_fit = true;
     }
 
@@ -162,7 +164,9 @@ impl PlotState {
 
     /// `true` se la vista è cambiata, come [`Self::hover_at`]: solo allora serve un disegno.
     pub(super) fn drag_to(&mut self, pos: Point<Pixels>) -> bool {
-        let (Some(b), Some(prev)) = (self.plot_bounds, self.last_mouse.replace(pos)) else { return false };
+        // Senza `begin_drag` il tasto è stato premuto altrove (o sulla legenda): il trascinamento non è del grafico.
+        let (Some(b), Some(prev)) = (self.plot_bounds, self.last_mouse) else { return false };
+        self.last_mouse = Some(pos);
         let (px, py) = self.per_pixel(&b);
         self.auto_fit = false;
         self.x_range = pan_range(self.x_range, -f64::from(pos.x - prev.x) * px);
@@ -282,5 +286,21 @@ mod tests {
     fn plot_area_subtracts_margins() {
         let a = plot_area(Bounds::new(point(px(0.), px(0.)), size(px(300.), px(200.))));
         assert_eq!(f32::from(a.size.width), 300. - MARGIN_LEFT - MARGIN_RIGHT);
+    }
+
+    #[test]
+    fn a_drag_begun_elsewhere_never_pans() {
+        let mut s = state();
+        assert!(!s.drag_to(point(px(50.), px(50.))) && !s.drag_to(point(px(60.), px(50.))));
+        assert_eq!(s.x_range, (0., 10.));
+        assert!(s.auto_fit, "il trascinamento di un altro elemento non spegne l'adattamento");
+    }
+
+    #[test]
+    fn ranges_set_by_the_app_drop_the_cursor() {
+        let mut s = state();
+        s.hover_at(point(px(98.), px(2.)));
+        s.set_ranges((0., 1.), (0., 1.));
+        assert!(s.hover.is_none(), "il punto agganciato non è più sotto il puntatore");
     }
 }

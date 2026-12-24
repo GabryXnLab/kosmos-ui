@@ -6,6 +6,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::{Context, Entity, IntoElement, Pixels, Render, TestAppContext, VisualTestContext, Window, div, px};
 
 use super::Collapsible;
+use crate::components::motion::test_clock;
 use crate::Kosmos;
 
 struct Harness(bool);
@@ -47,17 +48,18 @@ fn height_is_between_closed_and_open_midway_and_full_at_the_end(cx: &mut TestApp
     let (view, mut vcx) = setup(cx, false);
     assert_eq!(height(&mut vcx), px(20.));
     let base = vcx.update(|_, cx| Kosmos::get(cx).theme.motion.base);
+    test_clock::advance(Duration::ZERO);
     toggle(&view, &mut vcx, true);
     height(&mut vcx);
-    std::thread::sleep(base / 2);
+    test_clock::advance(base / 2);
     let mid = height(&mut vcx);
     assert!(mid > px(20.) && mid < px(120.), "a metà corsa {mid:?}");
-    std::thread::sleep(base + Duration::from_micros(20_000));
+    test_clock::advance(base + Duration::from_micros(20_000));
     assert_eq!(height(&mut vcx), px(120.));
     // Si richiude: a fine corsa resta l'intestazione.
     toggle(&view, &mut vcx, false);
     height(&mut vcx);
-    std::thread::sleep(base + Duration::from_micros(20_000));
+    test_clock::advance(base + Duration::from_micros(20_000));
     assert_eq!(height(&mut vcx), px(20.));
 }
 

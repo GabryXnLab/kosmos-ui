@@ -1,7 +1,6 @@
 use std::rc::Rc;
 
 use gpui_kit::base::{Align, Placement};
-use gpui_kit::component::popover::PopoverState;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 use crate::TypeStyled;
@@ -12,6 +11,7 @@ use crate::inspect::Role;
 use crate::{CalDate, Kosmos, Labels, Popover, PopoverClose, month_grid};
 
 type OnChange = Rc<dyn Fn(CalDate, &mut Window, &mut App)>;
+type OnToggle = Rc<dyn Fn(&mut Window, &mut App)>;
 
 /// «AAAA-MM-GG»: formato neutro e ordinabile, lo stesso in ogni lingua.
 pub(crate) fn iso(d: CalDate) -> String {
@@ -85,22 +85,46 @@ impl DatePicker {
 }
 
 impl RenderOnce for DatePicker {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let (value, today, disabled) = (self.value, self.today, self.disabled);
+        let pop_id = ElementId::from(self.id.clone());
+        let text = value.map(|d| SharedString::from(iso(d)));
+        let shown = text.is_some();
+        let label = text.unwrap_or_else(|| self.placeholder.unwrap_or_else(|| Labels::get(cx).input.choose_date.clone()));
+        let field = ElementId::NamedChild(pop_id.clone().into(), "campo".into());
+        let (id, on_change, pid) = (self.id.clone(), self.on_change.clone(), pop_id.clone());
+        Popover::new(pop_id)
+            .placement(Placement::Bottom)
+            .align(Align::Start)
+            .open_initially(self.open)
+            // Apre e chiude con la funzione del popover: il suo stato, cercato da qui per id, sarebbe un altro.
+            .trigger_with(move |_, toggle| Field { id: field, label, shown, disabled, toggle }.into_any_element())
+            .content_closable(move |close, w, cx| month_view(&id, &pid, value, today, on_change.clone(), close.clone(), w, cx))
+    }
+}
+
+/// Il campo con la data, innesco del popover.
+#[derive(IntoElement)]
+struct Field {
+    id: ElementId,
+    label: SharedString,
+    /// `label` è una data, non il segnaposto.
+    shown: bool,
+    disabled: bool,
+    toggle: OnToggle,
+}
+
+impl RenderOnce for Field {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let k = *Kosmos::get(cx);
         let (p, s, sp, c) = (*k.palette(), k.theme.shape, k.theme.space, k.theme.controls);
-        let l = Labels::get(cx).input.clone();
-        let (value, today, disabled) = (self.value, self.today, self.disabled);
-        let pop_id = ElementId::from(self.id.clone());
-        let pop = window.use_keyed_state(pop_id.clone(), cx, |_, cx| PopoverState::new(self.open, cx));
-        let text = value.map(|d| SharedString::from(iso(d)));
-        let label = text.clone().unwrap_or_else(|| self.placeholder.unwrap_or_else(|| l.choose_date.clone()));
-        let shown = text.is_some();
-        let trigger = Control::new(ElementId::NamedChild(pop_id.clone().into(), "campo".into()), label.clone(), Role::Combobox)
+        let Self { id, label, shown, disabled, toggle } = self;
+        Control::new(id, label.clone(), Role::Combobox)
             .disabled(disabled)
             .activate(Some(Box::new(move |e, w, cx| {
                 // Il clic lo gestisce il `Popover` sull'innesco: qui solo Invio e Spazio, altrimenti si aprirebbe e chiuderebbe.
                 if matches!(e, ClickEvent::Keyboard(_)) {
-                    pop.update(cx, |st, cx| st.toggle_open(w, cx));
+                    toggle(w, cx);
                 }
             })))
             .build(c.field_radius.px(&s), window, cx, move |lv, d| {
@@ -119,14 +143,7 @@ impl RenderOnce for DatePicker {
                     .text_color(off(if shown { p.fg } else { p.fg3 }))
                     .child(icon(IconName::Calendar).size(s.icon).color(off(p.fg3)))
                     .child(div().flex_1().child(label))
-            });
-        let (id, on_change, pid) = (self.id.clone(), self.on_change.clone(), pop_id.clone());
-        Popover::new(pop_id)
-            .placement(Placement::Bottom)
-            .align(Align::Start)
-            .open_initially(self.open)
-            .trigger(trigger)
-            .content_closable(move |close, w, cx| month_view(&id, &pid, value, today, on_change.clone(), close.clone(), w, cx))
+            })
     }
 }
 
@@ -137,6 +154,14 @@ struct View {
     cursor: CalDate,
     /// Il cursore chiede il fuoco al prossimo disegno (apertura e movimenti da tastiera).
     focus: bool,
+    /// Il popover era aperto all'ultimo disegno: riaperto durante l'uscita, il mese riparte dalla data scelta.
+    open: bool,
+}
+
+impl View {
+    fn at(d: CalDate) -> Self {
+        Self { month: d.month_start(), cursor: d, focus: true, open: true }
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -145,9 +170,17 @@ fn month_view(id: &SharedString, pid: &ElementId, value: Option<CalDate>, today:
     let (p, s, sp) = (*k.palette(), k.theme.shape, k.theme.space);
     let (labels, l) = (Labels::get(cx).calendar.clone(), Labels::get(cx).input.clone());
     let start = value.or(today).unwrap_or(CalDate::new(1970, 1, 1));
-    let view = window.use_keyed_state(ElementId::NamedChild(pid.clone().into(), "mese".into()), cx, move |_, _| View { month: start.month_start(), cursor: start, focus: true });
-    let v = *view.read(cx);
-    view.update(cx, |x, _| x.focus = false);
+    let view = window.use_keyed_state(ElementId::NamedChild(pid.clone().into(), "mese".into()), cx, move |_, _| View::at(start));
+    let open = close.is_open(cx);
+    let v = view.update(cx, |x, _| {
+        if open && !x.open {
+            *x = View::at(start);
+        }
+        x.open = open;
+        let v = *x;
+        x.focus = false;
+        v
+    });
     let side = s.control_h_sm;
     let nav = |slot: &'static str, name: IconName, label: SharedString, by: i32| {
         let view = view.clone();

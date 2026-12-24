@@ -128,3 +128,27 @@ fn rows_changed_during_a_drag_keep_the_held_row(cx: &mut TestAppContext) {
     assert_eq!(drag(&["b", "d"]), [(1, 0)], "«d» ora è la seconda");
     assert_eq!(drag(&["a", "b"]), [], "«d» non c'è più");
 }
+
+#[gpui_kit::test]
+fn removing_the_focused_row_leaves_the_focus_to_its_neighbour(cx: &mut TestAppContext) {
+    let _ = setup(cx);
+    let (log, rows) = (Log::default(), Rc::new(RefCell::new(vec!["a", "b", "c", "d"])));
+    let view = cx.new(|_| Live(log.clone(), rows.clone()));
+    let window = cx.add_window(|w, cx| gpui_kit::base::Root::new(view.clone(), w, cx));
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.update(|w, _| w.activate_window());
+    let draw = |vcx: &mut VisualTestContext| {
+        vcx.update(|w, _| w.refresh());
+        vcx.run_until_parked();
+    };
+    draw(&mut vcx);
+    vcx.simulate_keystrokes("tab");
+    draw(&mut vcx);
+    vcx.simulate_keystrokes("end");
+    draw(&mut vcx);
+    // L'ultima, poi la prima rimasta: il fuoco passa sempre a una riga che c'è.
+    rows.borrow_mut().pop();
+    draw(&mut vcx);
+    vcx.simulate_keystrokes("alt-up");
+    assert_eq!(*log.borrow(), [(2, 1)]);
+}

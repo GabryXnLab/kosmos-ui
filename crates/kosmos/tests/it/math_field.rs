@@ -284,3 +284,45 @@ fn il_rilascio_fuori_dal_campo_chiude_la_selezione(cx: &mut TestAppContext) {
     vcx.simulate_mouse_move(point(px(1.), px(16.)), Some(left), m);
     assert!(f.read_with(vcx, |s, _| s.doc().selection()).is_none());
 }
+
+#[gpui_kit::test]
+fn un_clic_subito_dopo_set_text_non_va_in_panico(cx: &mut TestAppContext) {
+    use gpui_kit::{Modifiers, MouseButton, MouseDownEvent, PlatformInput, point};
+    let (view, vcx) = prova(true, cx);
+    let field = view.read_with(vcx, |v, _| v.field.clone());
+    vcx.update(|w, cx| field.update(cx, |f, cx| {
+        f.focus(w, cx);
+        f.set_text("abcdefgh", cx);
+    }));
+    vcx.run_until_parked();
+    // Il testo cambia e il clic arriva prima del disegno: la posizione è quella del layout di prima.
+    vcx.update(|w, cx| {
+        field.update(cx, |f, cx| f.set_text("a", cx));
+        let down = MouseDownEvent { button: MouseButton::Left, position: point(px(300.), px(15.)), modifiers: Modifiers::default(), click_count: 1, first_mouse: false };
+        w.dispatch_event(PlatformInput::MouseDown(down), cx);
+    });
+    field.update(vcx, |f, cx| f.type_text("z", cx));
+    assert_eq!(field.read_with(vcx, |f, _| f.text()), "az");
+}
+
+/// Un tasto morto in attesa e intanto un altro gesto cambia il documento: la composizione successiva non toglie altro.
+#[gpui_kit::test]
+fn la_composizione_non_toglie_cio_che_e_arrivato_da_un_altro_ingresso(cx: &mut TestAppContext) {
+    use gpui_kit::EntityInputHandler;
+    let (view, vcx) = prova(true, cx);
+    let field = view.read_with(vcx, |v, _| v.field.clone());
+    let mut with = |f: &dyn Fn(&mut MathFieldState, &mut Window, &mut Context<MathFieldState>)| {
+        vcx.update(|w, cx| field.update(cx, |s, cx| {
+            s.set_text("ab", cx);
+            s.press(&KeyAction::Right, cx);
+            s.press(&KeyAction::Right, cx);
+            s.replace_and_mark_text_in_range(None, "´", None, w, cx);
+            f(s, w, cx);
+            s.replace_text_in_range(None, "x", w, cx);
+            s.text()
+        }))
+    };
+    assert_eq!(with(&|_, _, _| {}), "abx");
+    assert_eq!(with(&|s, _, cx| { s.press(&KeyAction::Backspace, cx); }), "abx", "Backspace a schermo");
+    assert_eq!(with(&|s, _, cx| { s.insert(Insert::Text("√".into()), cx); }), "ab´√x", "tasto a schermo");
+}

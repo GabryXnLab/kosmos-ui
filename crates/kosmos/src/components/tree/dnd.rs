@@ -88,7 +88,9 @@ impl super::TreeView {
         let Some(to) = self.drop.take() else { return };
         cx.notify();
         let ids = self.index_of(from).map(|i| self.drag_items(i)).unwrap_or_default();
-        if !ids.is_empty() {
+        // Un filtro messo col trascinamento in corso può aver nascosto il bersaglio: non riceve nulla.
+        let (Drop::Before(target) | Drop::Into(target) | Drop::After(target)) = to;
+        if !ids.is_empty() && self.rows.iter().any(|r| r.item == target) {
             let ids = ids.into_iter().map(|i| self.items[i as usize].id.clone()).collect();
             cx.emit(move_event(&self.items, ids, to));
         }

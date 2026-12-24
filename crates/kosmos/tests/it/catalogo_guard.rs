@@ -6,7 +6,7 @@ use std::process::Command;
 #[test]
 fn catalogo_aggiornato() {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let out = Command::new("python3")
+    let out = Command::new(if cfg!(windows) { "python" } else { "python3" })
         .args(["-I", "scripts/catalogo.py", "--controlla"])
         .current_dir(&repo)
         .output()

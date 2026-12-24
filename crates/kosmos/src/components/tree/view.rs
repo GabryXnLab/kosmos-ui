@@ -192,6 +192,11 @@ impl TreeView {
         self.items.iter().position(|i| i.id == id).map(|i| i as u32)
     }
 
+    /// La voce `id` vista all'indice `hint` nell'ultimo disegno: fra dati nuovi e ridisegno può essersi spostata o non esserci più.
+    pub(super) fn item_at(&self, hint: u32, id: &str) -> Option<u32> {
+        self.items.get(hint as usize).filter(|i| i.id == id).map(|_| hint).or_else(|| self.index_of(id))
+    }
+
     pub(super) fn select_ids(&mut self, ids: impl IntoIterator<Item = SharedString>) {
         let ids: HashSet<SharedString> = ids.into_iter().collect();
         self.sel.items = (0..self.items.len() as u32).filter(|&i| ids.contains(&self.items[i as usize].id)).collect();
@@ -264,6 +269,13 @@ impl TreeView {
         cx.notify();
     }
 
+    /// Come [`Self::select_row`] per la voce `item`; nulla se la sua riga non è visibile.
+    pub(super) fn select_item(&mut self, item: u32, m: Modifiers, cx: &mut Context<Self>) {
+        if let Some(row) = self.rows.iter().position(|r| r.item == item) {
+            self.select_row(row, m, cx);
+        }
+    }
+
     pub(super) fn set_open(&mut self, item: u32, open: bool, cx: &mut Context<Self>) {
         let id = self.items[item as usize].id.clone();
         if self.open.set(id.clone(), open) {
@@ -279,7 +291,7 @@ impl TreeView {
     }
 
     pub(super) fn toggle_section(&mut self, k: u32, cx: &mut Context<Self>) {
-        let id = self.sections[k as usize].id.clone();
+        let Some(id) = self.sections.get(k as usize).map(|s| s.id.clone()) else { return };
         let open = self.closed_sections.remove(&id);
         if !open {
             self.closed_sections.insert(id.clone());

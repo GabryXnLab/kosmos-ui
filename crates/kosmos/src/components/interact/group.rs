@@ -23,6 +23,11 @@ struct Entry {
 struct Registry {
     entries: Vec<Entry>,
     stop: Option<FocusHandle>,
+    /// L'ultimo controllo visto a fuoco e il suo posto: se sparisce, il fuoco passa a chi ne prende il posto.
+    last: Option<(FocusHandle, usize)>,
+    /// `last` mancava già al disegno precedente senza che il fuoco si perdesse: vive in un altro gruppo.
+    gone: bool,
+    _lost: Option<Subscription>,
 }
 
 type Shared = Rc<RefCell<Registry>>;
@@ -116,7 +121,11 @@ impl FocusGroup {
         if let Some(r) = &self.registry {
             return r.clone();
         }
-        let r = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "group".into()), cx, |_, _| Shared::default()).read(cx).clone();
+        let r = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "group".into()), cx, |window, cx| {
+            let r = Shared::default();
+            r.borrow_mut()._lost = Some(cx.on_focus_lost(window, |r: &mut Shared, window, cx| refocus(r, window, cx)));
+            r
+        }).read(cx).clone();
         r.borrow_mut().entries.clear();
         self.registry = Some(r.clone());
         r
@@ -214,6 +223,15 @@ impl Element for Scope {
 /// leggono al disegno successivo: se cambia, si ridisegna.
 fn sync_stop(registry: &Shared, window: &mut Window) {
     let mut r = registry.borrow_mut();
+    if let Some(i) = r.entries.iter().position(|e| e.handle.is_focused(window)) {
+        r.last = Some((r.entries[i].handle.clone(), i));
+    }
+    // La perdita del fuoco arriva con il primo disegno senza il controllo: dopo, il gruppo non lo reclama più.
+    let missing = r.last.as_ref().is_some_and(|(h, _)| !r.entries.iter().any(|e| &e.handle == h));
+    if missing && r.gone {
+        r.last = None;
+    }
+    r.gone = missing;
     let stop = {
         let find = |f: &dyn Fn(&Entry) -> bool| r.entries.iter().filter(|e| !e.disabled).find(|e| f(e)).map(|e| e.handle.clone());
         find(&|e| e.handle.is_focused(window))
@@ -224,6 +242,24 @@ fn sync_stop(registry: &Shared, window: &mut Window) {
     if stop != r.stop {
         r.stop = stop;
         window.refresh();
+    }
+}
+
+/// Il controllo a fuoco non c'è più (riga o carta tolta dall'app): il fuoco passa a quello che ne ha preso il posto, o
+/// all'ultimo, altrimenti la tastiera resterebbe muta. Un controllo passato a un altro gruppo non ha perso il fuoco.
+fn refocus(registry: &Shared, window: &mut Window, cx: &mut App) {
+    let next = {
+        let r = registry.borrow();
+        let Some((lost, at)) = r.last.as_ref().filter(|(h, _)| window.focused(cx).as_ref() == Some(h)) else { return };
+        if r.entries.iter().any(|e| &e.handle == lost) {
+            return;
+        }
+        let at = (*at).min(r.entries.len());
+        let (before, after) = r.entries.split_at(at);
+        after.iter().find(|e| !e.disabled).or_else(|| before.iter().rev().find(|e| !e.disabled)).map(|e| e.handle.clone())
+    };
+    if let Some(h) = next {
+        window.focus(&h, cx);
     }
 }
 

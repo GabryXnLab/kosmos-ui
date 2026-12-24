@@ -58,7 +58,8 @@ Requirements:
 - Rust **1.99.0** (`rust-toolchain.toml` pins it; `rustup` installs it on first use) and a C toolchain.
 - Linux with an X11 session. The feature set in `Cargo.toml` enables `x11` only; Wayland is not enabled.
   A Vulkan-capable driver is needed to open a window (Mesa `lavapipe` works for software rendering).
-- Tested here only on Linux (aarch64 and x86_64). macOS and Windows are **not tested**.
+- Tested here only on Linux (aarch64 and x86_64). Windows **compiles** (`x86_64-pc-windows-gnu`, tests run under wine) but has
+  never run on real Windows: see `docs/WINDOWS.md` (in Italian). macOS is **not tested**.
 - A debug build of the example is large (hundreds of crates, a ~1 GB binary with debug info: see
   `docs/MISURE.md` §S-07); expect minutes on a cold build and several GB of disk.
 

@@ -86,7 +86,7 @@ fn script(cmd: &str, args: &[&str]) -> (Option<i32>, String) {
 
 #[test]
 fn api_sh_table_porta_alla_tabella_dati() {
-    let (code, t) = script("python3", &["-I", "scripts/api.py", "Table"]);
+    let (code, t) = script(if cfg!(windows) { "python" } else { "python3" }, &["-I", "scripts/api.py", "Table"]);
     assert_eq!(code, Some(0), "{t}");
     for nome in ["DataTable S ", "TableSource T ", "Cell E "] {
         assert!(t.lines().any(|l| l.starts_with(nome)), "manca {nome}: {t}");

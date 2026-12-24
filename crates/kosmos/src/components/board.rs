@@ -239,6 +239,8 @@ impl RenderOnce for Board {
         let lens = Rc::new(lens);
         let moved = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "moved".into()), cx, |_, _| None);
         let arrived = focus::arrived(&moved, &mut self.columns, window, cx);
+        let held_card = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "focused".into()), cx, |_, _| None);
+        let carried = focus::carried(&held_card, &mut self.columns, window, cx);
         let empty = Labels::get(cx).board.empty.clone();
         let card_r = Shape::inner(s.r_md, sp.s2);
         let mut cols: Vec<AnyElement> = Vec::with_capacity(self.columns.len());
@@ -248,7 +250,13 @@ impl RenderOnce for Board {
             let scroll = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), format!("scroll-{}", col.key).into()), cx, |_, _| ScrollHandle::new()).read(cx).clone();
             let drawn = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), format!("drawn-{}", col.key).into()), cx, |_, _| Drawn::default());
             let here = arrived.filter(|p| p.col == ci).map(|p| p.idx);
-            let (shown, reached) = drawn.update(cx, |d, _| d.next(&scroll, n, pf, f32::from(sp.s2), here, window));
+            let (shown, reached) = drawn.update(cx, |d, _| {
+                d.follow(n, &mut built, window);
+                if let Some((p, h)) = carried.as_ref().filter(|(p, _)| p.col == ci) {
+                    d.adopt(p.idx, h.card.clone(), h.focus.clone());
+                }
+                d.next(&scroll, n, pf, f32::from(sp.s2), here, window)
+            });
             // La colonna della carta raggiunta da tastiera torna in vista anche di lato (il figlio `ci` della bacheca).
             if reached {
                 hs.scroll_to_item(ci);
@@ -263,7 +271,11 @@ impl RenderOnce for Board {
                     let held = drag.as_ref().is_some_and(|d| d.from == pos);
                     let rid = ElementId::NamedChild(self.id.clone().into(), card.key.clone());
                     let focus = control_focus(&rid, window, cx);
-                    drawn.update(cx, |d, _| d.cards.push((i, focus)));
+                    if focus.is_focused(window) {
+                        let now = focus::Held { col: col.key.clone(), idx: i, card: card.key.clone(), focus: focus.clone() };
+                        held_card.update(cx, |h, _| *h = Some(now));
+                    }
+                    drawn.update(cx, |d, _| d.cards.push((i, card.key.clone(), focus)));
                     let label = card.label.clone();
                     let moves = |dir: Dir| {
                         let (f, lens, key, ok) = (self.on_move.clone(), lens.clone(), card.key.clone(), self.accepts.clone());

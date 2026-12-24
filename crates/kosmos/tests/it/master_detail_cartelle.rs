@@ -356,3 +356,75 @@ fn le_stesse_voci_ricaricate_non_perdono_il_bersaglio(cx: &mut TestAppContext) {
     }
     inspect::set_active(false);
 }
+
+#[gpui_kit::test]
+fn una_cartella_chiusa_durante_il_trascinamento_non_inghiotte_la_voce(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    let (mut vcx, moves, md) = setup_gruppo(cx);
+    let items = || vec![ListItem::folder("F", "Cartella"), ListItem::new("a", "Alfa").parent("F"), ListItem::new("b", "Beta").parent("F"), ListItem::new("c", "Gamma"), ListItem::new("d", "Delta")];
+    for (closed, want) in [(false, 1), (true, 0)] {
+        vcx.update(|_, cx| md.update(cx, |m, cx| {
+            m.set_items(items(), cx);
+            m.set_collapsed(Vec::<String>::new(), cx);
+        }));
+        draw(&mut vcx);
+        draw(&mut vcx);
+        moves.borrow_mut().clear();
+        // «Gamma» in coda alla cartella, sotto Beta; intanto l'app la chiude e il rilascio arriva a puntatore fermo.
+        press(&mut vcx, center("Gamma"));
+        let to = at("Beta", 0.9);
+        hover(&mut vcx, to);
+        if closed {
+            vcx.update(|_, cx| md.update(cx, |m, cx| m.set_collapsed(["F"], cx)));
+            draw(&mut vcx);
+        }
+        release(&mut vcx, to);
+        assert_eq!(moves.borrow().len(), want, "chiusa: {closed}, {:?}", moves.borrow());
+    }
+    inspect::set_active(false);
+}
+
+#[gpui_kit::test]
+fn tolta_la_riga_a_fuoco_le_frecce_continuano(cx: &mut TestAppContext) {
+    let _serial = crate::serial();
+    let (mut vcx, _, md) = setup_gruppo(cx);
+    let set = |vcx: &mut VisualTestContext, ids: &[&'static str]| {
+        let items = ids.iter().map(|i| ListItem::new(*i, *i)).collect();
+        vcx.update(|_, cx| md.update(cx, |m, cx| m.set_items(items, cx)));
+        draw(vcx);
+        draw(vcx);
+    };
+    set(&mut vcx, &["a", "b", "c", "d"]);
+    vcx.simulate_click(center("b"), Modifiers::default());
+    draw(&mut vcx);
+    // Canc nell'app: la voce scelta sparisce e la selezione con lei.
+    set(&mut vcx, &["a", "c", "d"]);
+    vcx.simulate_keystrokes("down");
+    draw(&mut vcx);
+    assert!(md.read_with(&vcx, |m, _| m.selected().is_some()), "la tastiera è ancora nell'elenco");
+    inspect::set_active(false);
+}
+
+/// Un clic fra i dati nuovi e il disegno successivo (fuori dai test GPUI non ridisegna prima dell'evento).
+#[gpui_kit::test]
+fn un_clic_prima_del_disegno_agisce_sulla_voce_vista(cx: &mut TestAppContext) {
+    use gpui_kit::{MouseDownEvent, PlatformInput};
+    let _serial = crate::serial();
+    let (mut vcx, _, md) = setup_gruppo(cx);
+    let list = |ids: &[&'static str]| ids.iter().map(|i| ListItem::new(*i, *i)).collect::<Vec<_>>();
+    let mut click = |now: &[&'static str]| {
+        vcx.update(|_, cx| md.update(cx, |m, cx| m.set_items(list(&["a", "b", "c", "d"]), cx)));
+        draw(&mut vcx);
+        draw(&mut vcx);
+        let position = center("d");
+        vcx.update(|w, cx| {
+            md.update(cx, |m, cx| m.set_items(list(now), cx));
+            let down = MouseDownEvent { button: MouseButton::Right, position, modifiers: Modifiers::default(), click_count: 1, first_mouse: false };
+            w.dispatch_event(PlatformInput::MouseDown(down), cx);
+        });
+        md.read_with(&vcx, |m, _| m.selected().map(|i| i.id.to_string()))
+    };
+    assert_eq!(click(&["n", "a", "b", "c", "d"]).as_deref(), Some("d"), "la voce vista, non quella ora allo stesso indice");
+    assert_eq!(click(&["a"]), None, "la voce non c'è più");
+    inspect::set_active(false);
+}

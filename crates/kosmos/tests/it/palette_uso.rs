@@ -91,3 +91,28 @@ fn la_rotella_scorre_l_elenco(cx: &mut TestAppContext) {
     inspect::set_active(false);
     assert!(after.origin.y < before.origin.y - px(100.), "{:?} -> {:?}", before.origin, after.origin);
 }
+
+#[gpui_kit::test]
+fn un_doppio_clic_esegue_il_comando_una_volta(cx: &mut TestAppContext) {
+    use gpui_kit::{Modifiers, px, size};
+    use kosmos::inspect::{self, Role};
+    let _serial = crate::serial();
+    let mut vcx = setup(cx);
+    vcx.simulate_resize(size(px(900.), px(700.)));
+    let runs = Rc::new(Cell::new(0));
+    let r = runs.clone();
+    vcx.update(|w, cx| open_palette(w, cx, vec![Command::new("a", "Voce", "Gruppo")], move |_, _, _| r.set(r.get() + 1)));
+    inspect::set_active(true);
+    // Palette a regime: solo da lì l'uscita dura qualche fotogramma.
+    for _ in 0..2 {
+        inspect::clear();
+        draw(&mut vcx);
+        vcx.executor().advance_clock(std::time::Duration::from_secs(1));
+    }
+    let at = inspect::nodes().iter().find(|n| n.probe.role == Role::ListItem).expect("voce").bounds.center();
+    inspect::set_active(false);
+    vcx.simulate_click(at, Modifiers::default());
+    vcx.simulate_click(at, Modifiers::default());
+    draw(&mut vcx);
+    assert_eq!(runs.get(), 1);
+}

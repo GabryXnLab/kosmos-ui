@@ -189,7 +189,9 @@ impl RenderOnce for ControlledSlider {
             state.update(cx, |s, _| *s = std::mem::replace(s, SliderState::new()).min(min).max(max).step(step));
         }
         // Il valore della vista vince su quello dello stato interno (es. azzeramento dall'esterno).
-        if (state.read(cx).value().end() - value).abs() > f32::EPSILON {
+        let shown = state.read(cx).value().end();
+        // Da un valore non numerico si esce: con NaN la sola differenza non sarebbe mai «maggiore».
+        if (shown.is_nan() && !value.is_nan()) || (shown - value).abs() > f32::EPSILON {
             state.update(cx, |s, cx| s.set_value(value, window, cx));
         }
         Slider::new(&state).label(self.label).disabled(self.disabled)

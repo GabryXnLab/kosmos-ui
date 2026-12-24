@@ -5,5 +5,5 @@ target/
 .claude/.cache/
 .claude/autopilota.stop
 .claude/settings.local.json
-scripts/__pycache__/
+__pycache__/
 crates/kosmos/examples/pagina.rs

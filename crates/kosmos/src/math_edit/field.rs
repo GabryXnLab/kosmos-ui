@@ -120,7 +120,7 @@ impl MathFieldState {
 
     /// Posizione del cursore al prossimo buco (come Tab): per riempire una formula da codice dopo `type_text`.
     pub fn next_slot(&mut self, cx: &mut Context<Self>) {
-        self.edit(cx, |s| s.doc.move_cursor(Motion::NextSlot, false));
+        self.edit_apart(cx, |s| s.doc.move_cursor(Motion::NextSlot, false));
     }
 
     pub fn focus(&self, window: &mut Window, cx: &mut Context<Self>) {
@@ -168,6 +168,13 @@ impl MathFieldState {
         cx.notify();
     }
 
+    /// Come [`Self::edit`] per un gesto che non è testo dell'IME: una composizione in sospeso resta scritta com'è,
+    /// altrimenti la successiva toglierebbe i nodi arrivati nel frattempo.
+    fn edit_apart(&mut self, cx: &mut Context<Self>, f: impl FnOnce(&mut Self)) {
+        self.marked = 0;
+        self.edit(cx, f);
+    }
+
     /// Un carattere digitato, con le regole del §3.
     /// Digita `text` come l'utente: regole del §3 e parole automatiche della sintassi (emette `Changed`).
     pub fn type_text(&mut self, text: &str, cx: &mut Context<Self>) {
@@ -198,7 +205,7 @@ impl MathFieldState {
         if !self.allowed(&what) {
             return false;
         }
-        self.edit(cx, |s| s.doc.insert(what));
+        self.edit_apart(cx, |s| s.doc.insert(what));
         true
     }
 
@@ -211,10 +218,10 @@ impl MathFieldState {
                 Insert::Shape { .. } => self.type_text(text, cx),
                 Insert::Text(t) => self.type_text(t, cx),
             },
-            KeyAction::NextField => self.edit(cx, |s| s.doc.move_cursor(Motion::NextSlot, false)),
-            KeyAction::Backspace => self.edit(cx, |s| s.doc.backspace()),
-            KeyAction::Left => self.edit(cx, |s| s.doc.move_cursor(Motion::Left, false)),
-            KeyAction::Right => self.edit(cx, |s| s.doc.move_cursor(Motion::Right, false)),
+            KeyAction::NextField => self.edit_apart(cx, |s| s.doc.move_cursor(Motion::NextSlot, false)),
+            KeyAction::Backspace => self.edit_apart(cx, |s| s.doc.backspace()),
+            KeyAction::Left => self.edit_apart(cx, |s| s.doc.move_cursor(Motion::Left, false)),
+            KeyAction::Right => self.edit_apart(cx, |s| s.doc.move_cursor(Motion::Right, false)),
             KeyAction::Close | KeyAction::Submit => return false,
         }
         true
@@ -240,14 +247,14 @@ impl MathFieldState {
                 if let Some(sel) = self.doc.selection() {
                     cx.write_to_clipboard(ClipboardItem::new_string(self.syntax.to_text(&sel)));
                     if key == "x" {
-                        self.edit(cx, |s| s.doc.backspace());
+                        self.edit_apart(cx, |s| s.doc.backspace());
                     }
                 }
             }
             _ => {
                 if let Some(t) = cx.read_from_clipboard().and_then(|i| i.text()) {
                     let row = self.syntax.from_text(&t);
-                    self.edit(cx, |s| s.doc.replace_selection(row));
+                    self.edit_apart(cx, |s| s.doc.replace_selection(row));
                 }
             }
         }
@@ -270,20 +277,19 @@ impl MathFieldState {
             _ => None,
         };
         let handled = if let Some(mo) = nav {
-            self.marked = 0;
             let extend = m.shift && k != "tab";
-            self.edit(cx, |s| s.doc.move_cursor(mo, extend));
+            self.edit_apart(cx, |s| s.doc.move_cursor(mo, extend));
             true
         } else if ctrl {
             match k {
-                "a" => self.edit(cx, |s| s.doc.select_all()),
-                "z" if m.shift => self.edit(cx, |s| {
+                "a" => self.edit_apart(cx, |s| s.doc.select_all()),
+                "z" if m.shift => self.edit_apart(cx, |s| {
                     let _ = s.doc.redo();
                 }),
-                "z" => self.edit(cx, |s| {
+                "z" => self.edit_apart(cx, |s| {
                     let _ = s.doc.undo();
                 }),
-                "y" => self.edit(cx, |s| {
+                "y" => self.edit_apart(cx, |s| {
                     let _ = s.doc.redo();
                 }),
                 "c" | "x" | "v" => self.clipboard(k, cx),
@@ -292,8 +298,8 @@ impl MathFieldState {
             true
         } else {
             match k {
-                "backspace" => self.edit(cx, |s| s.doc.backspace()),
-                "delete" => self.edit(cx, |s| s.doc.delete()),
+                "backspace" => self.edit_apart(cx, |s| s.doc.backspace()),
+                "delete" => self.edit_apart(cx, |s| s.doc.delete()),
                 "enter" => cx.emit(MathFieldEvent::Submit),
                 "escape" => cx.emit(MathFieldEvent::Cancel),
                 _ => return,

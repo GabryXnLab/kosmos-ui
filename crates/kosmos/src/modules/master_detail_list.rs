@@ -137,6 +137,8 @@ impl MasterDetail {
         let kbd = self.cursor == Some(ix);
         let eid = child_id(self.id, it.id.clone());
         let this = cx.entity();
+        // I gesti cercano la voce per id: i dati possono cambiare prima del ridisegno.
+        let id = it.id.clone();
         let el = if it.group {
             let body = custom.unwrap_or_else(|| {
                 div().px(sp.s3).pt(sp.s2).type_style(k.theme.type_scale.eyebrow, None).text_color(p.fg3).child(it.title.clone()).into_any_element()
@@ -151,7 +153,9 @@ impl MasterDetail {
                 false => el.into_any_element(),
             }
         } else {
+            let (id_click, id_ctx, id_ghost, id_over) = (id.clone(), id.clone(), id.clone(), id.clone());
             let activate: crate::components::OnClick = Box::new(cx.listener(move |t, ev: &ClickEvent, _, cx| {
+                let Some(ix) = t.item_at(ix, &id_click) else { return };
                 let m = ev.modifiers();
                 if t.items[ix].folder {
                     t.cursor = Some(ix);
@@ -230,6 +234,7 @@ impl MasterDetail {
             let el = el
                 .on_mouse_down(MouseButton::Right, move |_, _, cx| {
                     t_ctx.update(cx, |t, cx| {
+                        let Some(ix) = t.item_at(ix, &id_ctx) else { return };
                         if !t.sel.contains(ix) {
                             t.pick(ix, false, false, cx);
                         }
@@ -241,13 +246,14 @@ impl MasterDetail {
                         // Esc annulla il trascinamento solo se il focus sta sul contenitore che ascolta i tasti.
                         let focus = t_ghost.read(cx).focus.clone();
                         window.focus(&focus, cx);
-                        let (label, more) = t_ghost.read(cx).ghost_data(from);
+                        let t = t_ghost.read(cx);
+                        let (label, more) = t.item_at(from, &id_ghost).map(|i| t.ghost_data(i)).unwrap_or_default();
                         cx.new(|_| DragGhost { label, more })
                     })
                     .on_drag_move(cx.listener(move |t, e: &DragMoveEvent<MdDrag>, _, cx| {
                         let d = e.drag(cx).clone();
-                        if d.view == view {
-                            t.over_row(&d.item, from, e.event.position, e.bounds, cx);
+                        if let Some(over) = t.item_at(from, &id_over).filter(|_| d.view == view) {
+                            t.over_row(&d.item, over, e.event.position, e.bounds, cx);
                         }
                     }))
                     .into_any_element(),
@@ -259,7 +265,8 @@ impl MasterDetail {
         let host = div().id(host).w_full().child(el);
         context_menu(host, move |pm, w, cx| {
             let t = this.read(cx);
-            let Some(item) = t.items.get(ix).cloned() else { return pm };
+            let Some(ix) = t.item_at(ix, &id) else { return pm };
+            let item = t.items[ix].clone();
             let ids = if t.sel.contains(ix) { t.selected_ids() } else { vec![item.id.clone()] };
             menu_from_entries(menu(&item, &ids))(pm, w, cx)
         })

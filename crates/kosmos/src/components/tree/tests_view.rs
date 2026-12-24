@@ -289,3 +289,50 @@ fn reveal_opens_a_closed_section(cx: &mut gpui_kit::TestAppContext) {
         });
     });
 }
+
+/// Porta `item` sulla riga `row` al 50% della sua altezza (dentro, per una cartella; dopo, per una foglia).
+fn hold_over(view: &gpui_kit::Entity<TreeView>, vcx: &mut gpui_kit::VisualTestContext, item: &str, row: usize) {
+    let b = gpui_kit::Bounds::new(point(px(0.), px(0.)), size(px(300.), px(600.)));
+    vcx.update(|_, cx| view.update(cx, |t, cx| t.drag_over(item, point(px(20.), px(28. * (row as f32 + 0.6))), b, cx)));
+}
+
+#[gpui_kit::test]
+fn a_target_hidden_during_a_drag_receives_nothing(cx: &mut gpui_kit::TestAppContext) {
+    let (view, vcx, log) = events(cx);
+    vcx.update(|_, cx| view.update(cx, |t, cx| t.set_items(tree().into_iter().map(|i| i.draggable(true)).collect(), cx)));
+    hold_over(&view, vcx, "C", 1);
+    vcx.update(|_, cx| view.update(cx, |t, cx| {
+        assert_eq!(t.drop, Some(Drop::After(1)));
+        // La ricerca dell'app nasconde «Uno» col trascinamento in corso.
+        t.set_filter("gamma", cx);
+        t.drop_now("C", cx);
+    }));
+    assert!(!log.borrow().iter().any(|e| matches!(e, TreeEvent::Move { .. })), "{:?}", log.borrow());
+}
+
+/// Un evento del mouse fra i dati nuovi e il disegno successivo (fuori dai test GPUI non ridisegna prima dell'evento).
+#[gpui_kit::test]
+fn a_click_before_the_redraw_acts_on_the_row_that_was_drawn(cx: &mut gpui_kit::TestAppContext) {
+    use gpui_kit::{MouseButton, MouseDownEvent, PlatformInput};
+    let (view, vcx, log) = events(cx);
+    vcx.simulate_resize(size(px(300.), px(300.)));
+    vcx.run_until_parked();
+    // Quinta riga: C («Gamma»).
+    let mut click = |items: Vec<TreeItem>| {
+        vcx.update(|_, cx| view.update(cx, |t, cx| t.set_items(tree(), cx)));
+        vcx.run_until_parked();
+        log.borrow_mut().clear();
+        vcx.update(|w, cx| {
+            let y = f32::from(view.read(cx).bounds.get().top()) + 28. * 4.5;
+            view.update(cx, |t, cx| t.set_items(items, cx));
+            let down = MouseDownEvent { button: MouseButton::Right, position: point(px(60.), px(y)), modifiers: Default::default(), click_count: 1, first_mouse: false };
+            w.dispatch_event(PlatformInput::MouseDown(down), cx);
+        });
+        log.borrow().iter().filter_map(|e| if let TreeEvent::Context { id, .. } = e { Some(id.to_string()) } else { None }).collect::<Vec<_>>()
+    };
+    assert_eq!(click(tree()), ["C"]);
+    let mut more = tree();
+    more.insert(0, TreeItem::new("N", "Nuova"));
+    assert_eq!(click(more), ["C"], "la voce vista, non quella ora allo stesso indice");
+    assert!(click(vec![TreeItem::new("A", "Alfa")]).is_empty(), "la voce non c'è più");
+}

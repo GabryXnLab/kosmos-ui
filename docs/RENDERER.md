@@ -4,6 +4,14 @@
 e su GPUI Fast**, nessun fork di `gpui-pre` in F2, **strada C** (Rune) resta il riferimento da cui copiare. Non è la
 strada C per tutta la libreria: l'autopilota prosegue senza chiedere (`docs/PIANO.md` §Strategia per il renderer).
 
+**Aggiornamento del 2026-12-23** (letto, non provato; fonti in `docs/analisi-2026-12-23/gpui.md` e `rune-web.md`). La decisione regge, ma
+quattro fatti sotto sono superati e li riscrive la voce R-08 con le misure:
+- `gpui-kit` 1.x usa la GPUI ufficiale, `gpui-pre` non esce più: ogni riferimento a file e righe di 0.3.14 va riletto dopo il salto (B-04);
+- la sfocatura di sfondo per elemento è riaperta a monte (gpui#374, favorevole un membro, nessuna PR);
+- GPUI Fast ha una texture condivisa senza copia su Linux, ma non opacità di gruppo né sfocatura: la premessa di R-08 cambia;
+- di «Perché non C» sono caduti tre motivi (patch da copiare, IME tramite winit, accessibilità non provata): Rune regge un'app vera dal
+  2026-12-17. Restano nessuna versione, nessuna PR accettata, nessuna convivenza con GPUI, riscrittura intera.
+
 Criteri: quelli di `docs/PIANO.md` §Strategia, non riaperti. Evidenze in `docs/f0/`: `SPIKE-A.md` (S-10),
 `SPIKE-B.md` (S-11, fork sul ramo `wt/s11`: copia intatta 36aff0b, patch 7aabcea), `SPIKE-C.md` (S-12), `S-02.md`
 (`gpui-kit =0.11.0`, `gpui-pre 0.3.14`), `docs/analisi-2026-11-23/stack.md` §1, §2, §5. Dove questa pagina dice

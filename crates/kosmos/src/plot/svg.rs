@@ -47,11 +47,17 @@ pub fn to_svg(series: &[Series], hidden: &[bool], ranges: (Range, Range), labels
     let (xs, ys) = (tick_step(&xt), tick_step(&yt));
     for &v in &xt {
         let x = sx(v);
+        if !x.is_finite() {
+            continue;
+        }
         let _ = write!(o, "<line x1=\"{x:.2}\" y1=\"{t}\" x2=\"{x:.2}\" y2=\"{:.2}\" {} stroke-width=\"1\"/>", t + ph, stroke(p.line));
         let _ = write!(o, "<text x=\"{x:.2}\" y=\"{:.2}\" text-anchor=\"middle\" {font} {}>{}</text>", t + ph + 16., fill(p.fg3), format_tick(v, xs));
     }
     for &v in &yt {
         let y = sy(v);
+        if !y.is_finite() {
+            continue;
+        }
         let _ = write!(o, "<line x1=\"{l}\" y1=\"{y:.2}\" x2=\"{:.2}\" y2=\"{y:.2}\" {} stroke-width=\"1\"/>", l + pw, stroke(p.line));
         let _ = write!(o, "<text x=\"{:.2}\" y=\"{:.2}\" text-anchor=\"end\" {font} {}>{}</text>", l - 6., y + 4., fill(p.fg3), format_tick(v, ys));
     }
@@ -69,19 +75,19 @@ pub fn to_svg(series: &[Series], hidden: &[bool], ranges: (Range, Range), labels
         let color = s.color.unwrap_or_else(|| p.series(i));
         match s.style {
             SeriesStyle::Scatter => {
-                for &(x, y) in pts.iter().filter(|q| q.1.is_finite()) {
-                    let _ = write!(o, "<circle cx=\"{:.2}\" cy=\"{:.2}\" r=\"2.5\" {}/>", sx(x), sy(y), fill(color));
+                for (x, y) in pts.iter().map(|&(x, y)| (sx(x), sy(y))).filter(|q| q.0.is_finite() && q.1.is_finite()) {
+                    let _ = write!(o, "<circle cx=\"{x:.2}\" cy=\"{y:.2}\" r=\"2.5\" {}/>", fill(color));
                 }
             }
             style => {
                 let mut d = String::new();
                 let mut pen: Option<(f64, f64)> = None;
                 for &(x, y) in &pts {
-                    if !y.is_finite() {
+                    let (px, py) = (sx(x), sy(y));
+                    if !px.is_finite() || !py.is_finite() {
                         pen = None;
                         continue;
                     }
-                    let (px, py) = (sx(x), sy(y));
                     match (pen, style) {
                         (None, _) => {
                             let _ = write!(d, "M{px:.2} {py:.2}");
@@ -140,6 +146,16 @@ mod tests {
         let out = to_svg(&s, &[false, true], ((0., 200.), (-1.1, 1.1)), ("", ""), (320., 200.), &p);
         assert!(!out.contains("<circle") && !out.contains("punti"));
         assert!(out.contains(&hex(p.series(0)).0));
+    }
+
+    #[test]
+    fn svg_never_writes_non_finite_coordinates() {
+        let (s, p) = sample();
+        let nan = f64::NAN;
+        for ranges in [((1., 1.), (0., 1.)), ((0., 200.), (2., 2.)), ((nan, 1.), (0., f64::INFINITY))] {
+            let out = to_svg(&s, &[false, false], ranges, ("", ""), (320., 200.), &p);
+            assert!(!out.contains("NaN") && !out.contains("inf"), "{ranges:?}: {out}");
+        }
     }
 
     #[test]

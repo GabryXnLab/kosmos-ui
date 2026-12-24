@@ -1,0 +1,2 @@
+# LF anche con core.autocrlf=true (Windows): guardie e catalogo confrontano il testo dei sorgenti.
+* text=auto eol=lf

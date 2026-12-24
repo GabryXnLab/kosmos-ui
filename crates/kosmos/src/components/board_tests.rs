@@ -595,3 +595,140 @@ fn an_ignored_move_and_app_updates_leave_the_side_scroll_alone(cx: &mut TestAppC
     redraw(&mut vcx);
     assert_eq!(left_of(&mut vcx, "a"), away, "aggiornamento dell'app");
 }
+
+fn insert_first(data: &Data, col: usize, n: usize) {
+    data.borrow_mut()[col].splice(0..0, (0..n).map(|i| format!("n{i}")));
+}
+
+#[gpui_kit::test]
+fn cards_added_above_never_take_the_focus_away(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_applying(cx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    // Venti carte nuove in testa: quella a fuoco finisce fuori vista, ma il fuoco è ancora suo e nessuno scorre.
+    insert_first(&data, 0, 20);
+    redraw(&mut vcx);
+    redraw(&mut vcx);
+    assert!(shown(&mut vcx, "n0"), "un aggiornamento dell'app non scorre la colonna");
+    assert_eq!(ask(&mut vcx, &log, "alt-right").map(|m| (m.card.to_string(), m.from)), Some(("a0".into(), pos(0, 20))));
+}
+
+#[gpui_kit::test]
+fn a_card_added_above_does_not_scroll_the_column(cx: &mut TestAppContext) {
+    let (mut vcx, data, _) = setup_applying(cx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    let delta = gpui_kit::ScrollDelta::Pixels(point(px(0.), px(-1000.)));
+    vcx.simulate_event(gpui_kit::ScrollEvent { position: point(px(100.), px(200.)), delta, ..Default::default() });
+    redraw(&mut vcx);
+    assert!(!shown(&mut vcx, "a0"));
+    insert_first(&data, 0, 1);
+    redraw(&mut vcx);
+    redraw(&mut vcx);
+    assert!(!shown(&mut vcx, "a0"), "la colonna resta dov'era");
+}
+
+#[gpui_kit::test]
+fn removing_the_focused_card_leaves_the_focus_to_its_neighbour(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_applying(cx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    vcx.simulate_keystrokes("down down");
+    redraw(&mut vcx);
+    data.borrow_mut()[0].remove(2);
+    redraw(&mut vcx);
+    redraw(&mut vcx);
+    assert_eq!(ask(&mut vcx, &log, "alt-right").map(|m| m.card.to_string()), Some("a3".into()));
+}
+
+/// L'app sposta la carta da un posto a un altro, senza che la tastiera l'abbia chiesto.
+fn app_moves(vcx: &mut VisualTestContext, data: &Data, from: (usize, usize), to: (usize, usize)) {
+    apply(vcx, data, &mv("", from, to));
+    redraw(vcx);
+}
+
+#[gpui_kit::test]
+fn a_card_the_app_takes_to_another_column_keeps_the_focus(cx: &mut TestAppContext) {
+    // Arrivo in vista, poi oltre il bordo della colonna.
+    for to in [1, 50] {
+        let (mut vcx, data, log) = setup_applying(cx);
+        vcx.simulate_keystrokes("tab");
+        redraw(&mut vcx);
+        app_moves(&mut vcx, &data, (0, 0), (1, to));
+        assert_eq!(ask(&mut vcx, &log, "alt-left"), Some(mv("a0", (1, to), (0, to))));
+    }
+}
+
+#[gpui_kit::test]
+fn a_card_the_app_takes_to_an_earlier_column_keeps_the_focus(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_applying(cx);
+    vcx.simulate_keystrokes("tab tab");
+    redraw(&mut vcx);
+    app_moves(&mut vcx, &data, (1, 0), (0, 50));
+    assert_eq!(ask(&mut vcx, &log, "alt-right"), Some(mv("b0", (0, 50), (1, 50))));
+}
+
+#[gpui_kit::test]
+fn a_card_taken_elsewhere_by_the_app_does_not_scroll_the_column(cx: &mut TestAppContext) {
+    let (mut vcx, data, _) = setup_applying(cx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    app_moves(&mut vcx, &data, (0, 0), (1, 50));
+    assert!(!shown(&mut vcx, "a0"), "un aggiornamento dell'app non scorre la colonna");
+}
+
+#[gpui_kit::test]
+fn a_card_removed_after_the_app_moved_it_leaves_the_focus_in_its_new_column(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_applying(cx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    app_moves(&mut vcx, &data, (0, 0), (1, 1));
+    data.borrow_mut()[1].remove(1);
+    redraw(&mut vcx);
+    redraw(&mut vcx);
+    assert_eq!(ask(&mut vcx, &log, "alt-left"), Some(mv("b1", (1, 1), (0, 1))));
+}
+
+/// Una carta sola nella prima colonna (finché `0` è vero) e 10 000 a richiesta nella seconda; `1` conta quelle costruite.
+struct Counting(Rc<std::cell::Cell<bool>>, Rc<std::cell::Cell<usize>>);
+
+impl Render for Counting {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let built = self.1.clone();
+        let many = BoardColumn::new("done", "done").lazy_cards(10_000, move |i| {
+            built.set(built.get() + 1);
+            BoardCard::new(i.to_string(), i.to_string(), div())
+        });
+        let one = self.0.get().then(|| BoardCard::new("a", "a", div()));
+        div().w(px(700.)).h(px(400.)).child(Board::new("b").column_width(px(200.)).card_height(px(40.)).columns([BoardColumn::new("todo", "todo").cards(one), many]))
+    }
+}
+
+#[gpui_kit::test]
+fn a_focused_card_that_is_gone_is_not_searched_for_at_every_frame(cx: &mut TestAppContext) {
+    let _ = setup(cx);
+    let (here, built) = (Rc::new(std::cell::Cell::new(true)), Rc::new(std::cell::Cell::new(0)));
+    let view = cx.new(|_| Counting(here.clone(), built.clone()));
+    let window = cx.add_window(|w, cx| gpui_kit::base::Root::new(view.clone(), w, cx));
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.update(|w, _| w.activate_window());
+    redraw(&mut vcx);
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    here.set(false);
+    redraw(&mut vcx);
+    built.set(0);
+    redraw(&mut vcx);
+    assert!(built.get() < 100, "{} carte costruite in un fotogramma", built.get());
+}
+
+#[gpui_kit::test]
+fn the_only_card_of_a_column_taken_away_by_the_app_keeps_the_focus(cx: &mut TestAppContext) {
+    let (mut vcx, data, log) = setup_wide(cx, one_card());
+    vcx.simulate_keystrokes("tab");
+    redraw(&mut vcx);
+    data.borrow_mut()[0].clear();
+    data.borrow_mut()[2].push("a");
+    redraw(&mut vcx);
+    assert_eq!(ask(&mut vcx, &log, "alt-left"), Some(mv("a", (2, 0), (1, 0))));
+}
