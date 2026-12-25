@@ -53,6 +53,7 @@ impl Render for Workbench {
                 None => self.inspector.clone().into_any_element(),
             };
             let body = div().id("wb-inspector").flex_1().min_h_0().overflow_y_scroll().pb(sp.s3).child(content);
+            let body = crate::inspect::tracked(body, "wb-inspector", crate::inspect::ScrollAxis::Y);
             div()
                 .flex_none()
                 .w(s.inspector_w)
@@ -108,6 +109,7 @@ impl Render for Workbench {
                 }
             };
             let fields = div().id("wb-fields-top").max_h(fields_max_h(window.viewport_size().height)).overflow_y_scroll().child(content);
+            let fields = crate::inspect::tracked(fields, "wb-fields-top", crate::inspect::ScrollAxis::Y);
             div().flex_none().child(Card::new().padding(s.r_sm).child(div().flex().flex_col().gap(sp.s1).children(fold).child(fields)))
         });
         let right = if fields_top.is_some() { div().flex_1().min_w_0().h_full().flex().flex_col().gap(sp.s4).children(fields_top).child(right) } else { right };

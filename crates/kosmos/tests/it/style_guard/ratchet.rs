@@ -80,4 +80,5 @@ pub const RATCHET: &[(&str, u32, u32, u32)] = &[
     ("components/motion_math.rs", 0, 0, 1),
     ("components/section_header.rs", 0, 0, 1),
     ("modules/dashboard.rs", 0, 0, 1),
+    ("touch/physics.rs", 0, 0, 10), // costanti fisiche (secondi, smorzamento, velocità), non spaziature
 ];

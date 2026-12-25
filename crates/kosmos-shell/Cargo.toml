@@ -1,0 +1,43 @@
+[package]
+name = "kosmos-shell"
+description = "Superfici Wayland per una shell di sistema GPUI: layer-shell, blocco della sessione, protocolli privati. Vuoto fuori da Linux."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+autoexamples = false
+
+[lib]
+doctest = false
+
+[features]
+# Blocco dello schermo (ext-session-lock-v1). Compila solo se il workspace radice sostituisce gpui_platform_linux con la
+# copia di Kosmos (patches/README.md): il crate pubblicato non ha il modulo `session_lock`.
+session-lock = ["dep:gpui_platform_linux", "dep:log"]
+# Ogni dito di una finestra prima del riconoscitore di GPUI (tastiera a schermo). Vuole la stessa copia.
+raw-touch = ["dep:gpui_platform_linux", "dep:log"]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gpui-kit.workspace = true
+raw-window-handle = "0.6"
+rustix = { version = "1", default-features = false, features = ["std", "event"] }
+thiserror = "2"
+# Le stesse feature di gpui_platform_linux: il backend deve essere libwayland, o non c'è una connessione da condividere.
+wayland-backend = { version = "0.3.15", default-features = false, features = ["client_system", "dlopen"] }
+wayland-client = { version = "0.31.11", default-features = false }
+gpui_platform_linux = { version = "=0.3.0", default-features = false, features = ["wayland"], optional = true }
+log = { version = "0.4", optional = true }
+
+# Compositore di prova: wayland-server puro (Rust, senza libwayland-server né GPU).
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+tempfile = "3"
+wayland-server = { version = "0.31", default-features = false }
+wayland-protocols = { version = "0.32", default-features = false, features = ["server", "staging"] }
+wayland-protocols-wlr = { version = "0.3", default-features = false, features = ["server"] }
+# La tastiera a schermo, per provarla coi tocchi grezzi: la libreria non dipende da kosmos.
+kosmos = { path = "../kosmos", default-features = false }
+
+# Lancia un'app GPUI vera (serve un driver Vulkan o GL, anche software): non ermetico.
+[[test]]
+name = "esterni"
+path = "tests/esterni/main.rs"

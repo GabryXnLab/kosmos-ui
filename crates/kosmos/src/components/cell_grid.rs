@@ -314,7 +314,7 @@ impl Render for CellGrid {
             .type_style(k.theme.type_scale.eyebrow, None)
             .text_color(p.fg2)
             .child(div().flex_none().w(row_w).border_r_1().border_color(p.line))
-            .children(self.columns.iter().map(|c| cell_base(c).truncate().child(c.title.clone())));
+            .children(self.columns.iter().map(|c| cell_base(c).truncate().child(crate::inspect::text(c.title.clone()))));
         let mut body = Vec::new();
         for (r, row) in self.rows.iter().enumerate() {
             let cells = (0..ncols).map(|c| {
@@ -356,7 +356,7 @@ impl Render for CellGrid {
                     return base.child(div().w_full().child(Input::new(&self.input).appearance(false))).children(popup).into_any_element();
                 }
                 let shown = cell.map(|x| x.shown.clone()).unwrap_or_default();
-                let el = base.child(div().truncate().child(shown));
+                let el = base.child(div().truncate().child(crate::inspect::text(shown)));
                 match err {
                     Some(hint) => el.tooltip_show_delay(k.theme.motion.hover_open).tooltip(tooltip(hint, None)).into_any_element(),
                     None => el.into_any_element(),
@@ -374,7 +374,7 @@ impl Render for CellGrid {
                         .child(div().absolute().left_0().top_0().bottom_0().w(s.stroke * 2.).bg(p.info))
                         .child(div().flex_none().w(row_w))
                         .children(self.columns.iter().enumerate().map(|(c, col)| {
-                            cell_base(col).type_style(k.theme.type_scale.small, None).text_color(p.fg2).when(col.numeric, |d| d.font_family(k.theme.fonts.mono)).child(div().truncate().child(texts.get(c).cloned().unwrap_or_default()))
+                            cell_base(col).type_style(k.theme.type_scale.small, None).text_color(p.fg2).when(col.numeric, |d| d.font_family(k.theme.fonts.mono)).child(div().truncate().child(crate::inspect::text(texts.get(c).cloned().unwrap_or_default())))
                         }))
                         .into_any_element(),
                 );

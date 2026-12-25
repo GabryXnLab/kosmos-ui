@@ -98,8 +98,8 @@ impl RenderOnce for PreviewCard {
                 div()
                     .flex_1()
                     .min_w_0()
-                    .child(div().truncate().type_style(scale.body, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).child(self.title))
-                    .children(self.subtitle.map(|t| div().truncate().type_style(scale.small, None).text_color(p.fg3).child(t))),
+                    .child(div().truncate().type_style(scale.body, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).child(crate::inspect::text(self.title)))
+                    .children(self.subtitle.map(|t| div().truncate().type_style(scale.small, None).text_color(p.fg3).child(crate::inspect::text(t)))),
             )
             .children(self.trailing);
         let thumb = self.thumb.map(|t| {
@@ -112,7 +112,7 @@ impl RenderOnce for PreviewCard {
             .gap(sp.s2_5)
             .child(head)
             .children(thumb)
-            .children(self.excerpt.map(|t| div().text_ellipsis().line_clamp(3).type_style(scale.small, None).text_color(p.fg2).child(t)))
+            .children(self.excerpt.map(|t| div().text_ellipsis().line_clamp(3).type_style(scale.small, None).text_color(p.fg2).child(crate::inspect::text(t))))
             .when(!self.actions.is_empty(), |d| d.child(div().flex().gap(sp.s1_5).children(self.actions.into_iter().map(|b| b.size(ButtonSize::Sm)))))
     }
 }

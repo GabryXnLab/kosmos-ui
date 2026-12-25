@@ -140,7 +140,7 @@ fn main() {
             titlebar: Some(TitlebarOptions { title: Some("Kosmos — fx spike".into()), ..Default::default() }),
             ..Default::default()
         };
-        if let Err(e) = open_window(options, cx, |window, cx| {
+        let opened = open_window(options, cx, move |window, cx| {
             if let Some(f) = scale {
                 window.set_scale_factor(f);
             }
@@ -160,11 +160,14 @@ fn main() {
                 Spike { fx: fx_on, stats, cache: None }
             });
             overlays::root(spike, window, cx)
-        }) {
-            eprintln!("[fx] finestra non aperta: {e}");
-            cx.quit();
-            return;
-        }
+        });
+        cx.spawn(async move |cx| {
+            if let Err(e) = opened.await {
+                eprintln!("[fx] finestra non aperta: {e}");
+                cx.update(|cx| cx.quit());
+            }
+        })
+        .detach();
         if let Some(n) = smoke {
             cx.spawn(async move |cx| {
                 cx.background_executor().timer(Duration::from_secs(n)).await;

@@ -1,4 +1,4 @@
-//! Grafici C della pagina «Grafici»: heatmap di calendario, radar, banda di incertezza, sparkline v2 e doppio anello.
+//! Grafici C della pagina «Grafici»: heatmap di calendario, radar, istogramma, banda di incertezza, sparkline v2 e doppio anello.
 
 use gpui_kit::prelude::*;
 use gpui_kit::*;
@@ -10,6 +10,7 @@ pub struct GraficiC {
     radar: Entity<RadarChart>,
     radar_long: Entity<RadarChart>,
     bars_long: Entity<BarChart>,
+    latenza: Entity<BarChart>,
     band: Entity<BandChart>,
     anelli: Entity<RadialBar>,
     anelli5: Entity<RadialBar>,
@@ -56,6 +57,14 @@ impl GraficiC {
                 .categories((1..=14).map(|d| format!("{} nov", d + 11)))
                 .series(vec![Bars::new("Ripassi", vec![14., 9., 11., 17., 21., 12., 6., 10., 13., 15., 8., 5., 11., 14.])])
         });
+        let latenza = cx.new(|_| {
+            BarChart::new()
+                .histogram()
+                .categories(["40", "60", "80", "100", "120", "140", "160", "200", "300", "400", "600"])
+                .series(vec![Bars::new("Richieste", vec![2., 18., 42., 31., 14., 6., 3., 1., 1., 0., 1.])])
+                .tone_from(8, Tone::Warn)
+                .marker(6.2, "p95")
+        });
         let xs: Arc<[f64]> = (0..=30).map(f64::from).collect();
         let mid: Arc<[f64]> = (0..=30).map(|t| 55. + f64::from(t) * 1.1).collect();
         let half: Vec<f64> = (0..=30).map(|t| 2. + f64::from(t) * 0.45).collect();
@@ -93,7 +102,7 @@ impl GraficiC {
                 .legend_below(px(150.))
         });
         let series = |base: f64, slope: f64| -> Arc<[f64]> { (0..30).map(|i| base + slope * f64::from(i) + (f64::from(i) * 0.8).sin() * 3.).collect() };
-        Self { heat, radar, radar_long, bars_long, band, anelli, anelli5, sotto, spark: [series(40., 0.8), series(60., -0.3), series(20., 0.2)] }
+        Self { heat, radar, radar_long, bars_long, latenza, band, anelli, anelli5, sotto, spark: [series(40., 0.8), series(60., -0.3), series(20., 0.2)] }
     }
 
     pub fn cards(&self) -> impl IntoElement {
@@ -117,6 +126,9 @@ impl GraficiC {
                     .into_any_element(),
                 Card::new().w(px(380.)).child(SectionHeader::new("Ripassi dei prossimi quattordici giorni").action(Pill::new("14 giorni")))
                     .child(div().h(px(260.)).mt_3().child(self.bars_long.clone()))
+                    .into_any_element(),
+                Card::new().w(px(380.)).child(SectionHeader::new("Istogramma della latenza").action(Pill::new("ms")))
+                    .child(div().h(px(200.)).mt_3().child(self.latenza.clone()))
                     .into_any_element(),
                 Card::new().w(px(380.)).child(SectionHeader::new("RadialBar a cinque anelli, legenda a lato"))
                     .child(div().mt_3().child(self.anelli5.clone()))

@@ -35,7 +35,8 @@ pub struct Cursor {
 ```rust
 pub struct Doc {
 }  // campi non pub omessi
-    pub fn from_row(row: Row) -> Self {
+    // La riga viene rimessa in forma: caselle nel numero giusto, niente caratteri di controllo, annidamento limitato.
+    pub fn from_row(mut row: Row) -> Self {
     pub fn row(&self) -> &Row {
     pub fn cursor(&self) -> &Cursor {
     // Per le prove e per chi riapre un documento con il cursore altrove.
@@ -45,7 +46,8 @@ pub struct Doc {
     pub fn move_cursor(&mut self, m: Motion, extend_selection: bool) {
     pub fn select_all(&mut self) {
     pub fn selection(&self) -> Option<Row> {
-    pub fn replace_selection(&mut self, row: Row) {
+    pub fn replace_selection(&mut self, mut row: Row) {
+    // Una sagoma che supererebbe il tetto di annidamento non si inserisce.
     pub fn insert(&mut self, what: Insert) {
     // Digitazione: applica le regole del §3. `auto` sono i comandi automatici della sintassi.
     pub fn type_char(&mut self, c: char, auto: &[AutoCommand]) {

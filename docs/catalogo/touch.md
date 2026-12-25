@@ -1,0 +1,573 @@
+# Kosmos · touch
+
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 37 simboli; indice in [INDICE.md](INDICE.md).
+
+### `AxisDrag`
+
+`kosmos::touch::AxisDrag` · `crates/kosmos/src/touch/drag.rs`
+
+Posizione di un contenitore fra arresti crescenti (`stops`, px). In mano segue il dito 1:1, con l'elastico oltre gli estremi; lasciato va all'arresto scelto da posizione e velocità, con una molla che si può riprendere a metà.  Un numero esterno (0-1, [`drive`](Self::drive)) lo muove come il dito: stessa velocità stimata, stesso rilascio.
+
+```rust
+pub struct AxisDrag {
+}  // campi non pub omessi
+    // Fermo sull'arresto `current`; la geometria la dà [`layout`](Self::layout).
+    pub fn new(current: usize) -> Self {
+    // Un rilascio sposta al più di un arresto (pagine).
+    pub fn one_step(mut self) -> Self {
+    // Sotto il primo arresto non si va, nemmeno con l'elastico (foglio chiuso, lista in cima).
+    pub fn hard_min(mut self) -> Self {
+    // Un arresto vale solo se il dito c'è arrivato: né la vicinanza né un lancio bastano (tirare per aggiornare).
+    pub fn must_reach(mut self) -> Self {
+    // Arresti crescenti, misura del contenitore (corsa massima dell'elastico) e durata della molla. Si chiama a ogni
+    pub fn layout(&mut self, stops: &[f32], dimension: f32, settle: Duration, now: Instant) {
+    // Arresto su cui è posato o verso cui va.
+    pub fn current(&self) -> usize {
+    pub fn held(&self) -> bool {
+    // Una molla è in corsa.
+    pub fn settling(&self, now: Instant) -> bool {
+    pub fn position(&self, now: Instant) -> f32 {
+    pub fn velocity(&self, now: Instant) -> f32 {
+    // Posizione fra il primo (0) e l'ultimo arresto (1); fuori da 0-1 con l'elastico.
+    pub fn progress(&self, now: Instant) -> f32 {
+    // Il dito tocca: il contenitore si ferma dov'è, anche a metà di una corsa.
+    pub fn grab(&mut self, now: Instant) {
+    // Il dito è a `offset` px dal punto di presa (totale, non incremento), nel verso crescente degli arresti.
+    pub fn drag(&mut self, offset: f32, now: Instant) {
+    // Il numero esterno dice dove stare (0 = primo arresto, 1 = ultimo): lo stesso effetto di [`drag`](Self::drag).
+    pub fn drive(&mut self, progress: f32, now: Instant) {
+    // Lasciato: sceglie l'arresto e ci va dalla velocità del dito. Un tocco che non ha mosso nulla riprende la corsa di
+    pub fn release(&mut self, animate: bool, now: Instant) -> usize {
+    // Va all'arresto `ix` da posizione e velocità correnti (anche a metà di un'altra corsa o dalla mano).
+    pub fn settle_to(&mut self, ix: usize, animate: bool, now: Instant) {
+    // Chiude la corsa se è arrivata; vero se serve un altro fotogramma.
+    pub fn tick(&mut self, now: Instant) -> bool {
+```
+
+### `BottomSheet`
+
+`kosmos::BottomSheet` · `crates/kosmos/src/touch/bottom_sheet.rs`
+
+Foglio dal basso con punti d'arresto: segue il dito, si lascia riprendere a metà corsa e si chiude tirandolo giù.  Lo stato aperto è dell'app: `open` dice se c'è, `on_open_change` arriva quando il gesto, Esc, il velo o la X lo chiudono (o un numero esterno lo apre). Si mette come ultimo figlio della vista radice, sempre: da chiuso non disegna nulla. Da tastiera la maniglia passa da un arresto all'altro e la X chiude.
+
+```rust
+pub struct BottomSheet {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, title: impl Into<SharedString>) -> Self {
+    pub fn open(mut self, open: bool) -> Self {
+    // Altezze d'arresto come frazioni (0-1) dell'altezza disponibile, in qualunque ordine; si apre sulla più bassa.
+    pub fn stops(mut self, stops: impl IntoIterator<Item = f32>) -> Self {
+    pub fn body(mut self, el: impl IntoElement) -> Self {
+    // Un numero esterno al posto del dito, finché è `Some`: 0 = chiuso, 1 = l'arresto più alto. Quando torna `None` il
+    pub fn progress(mut self, p: Option<f32>) -> Self {
+    pub fn on_open_change(mut self, f: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
+```
+
+### `Cap`
+
+`kosmos::touch::keyboard::Cap` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+Cosa c'è su un tasto.
+
+```rust
+pub enum Cap {
+    /// Spazio vuoto che centra una riga.
+    Gap,
+    /// Il carattere già nella cassa che si vede.
+    Char(char),
+    Shift(Shift),
+    Backspace,
+    Enter,
+    Space,
+    /// Passa a questo livello.
+    Layer(Layer),
+    Language,
+}
+```
+
+### `drag_frame`
+
+`kosmos::touch::drag_frame` · `crates/kosmos/src/touch/layer.rs`
+
+Posizione da disegnare in questo fotogramma; ne chiede un altro solo se la molla è in corsa.
+
+```rust
+pub fn drag_frame(state: &Entity<DragState>, window: &mut Window, cx: &mut App) -> f32 {
+```
+
+### `drag_state`
+
+`kosmos::touch::drag_state` · `crates/kosmos/src/touch/layer.rs`
+
+Lo stato del contenitore `id`, tenuto finché lo si chiede a ogni disegno.
+
+```rust
+pub fn drag_state(id: &ElementId, window: &mut Window, cx: &mut App, init: impl FnOnce() -> AxisDrag) -> Entity<DragState> {
+```
+
+### `DragLayer`
+
+`kosmos::touch::DragLayer` · `crates/kosmos/src/touch/layer.rs`
+
+Strato invisibile che copre il contenitore (`relative`) e ne muove lo stato: va aggiunto come **ultimo** figlio.
+
+```rust
+pub struct DragLayer {
+}  // campi non pub omessi
+    // `axis` è l'asse del trascinamento; gli arresti crescono verso destra o verso il basso.
+    pub fn new(state: &Entity<DragState>, axis: Axis) -> Self {
+    // Gli arresti crescono verso sinistra o verso l'alto (pagine, foglio dal basso).
+    pub fn reversed(mut self) -> Self {
+    // Se il contenitore vuole questo gesto, chiesto una volta sola quando l'asse è deciso; altrimenti va a chi lo contiene
+    pub fn can_start(mut self, f: impl Fn(DragStart, &App) -> bool + 'static) -> Self {
+    // Al rilascio, con l'arresto verso cui il contenitore sta andando.
+    pub fn on_release(mut self, f: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+```
+
+### `DragStart`
+
+`kosmos::touch::DragStart` · `crates/kosmos/src/touch/layer.rs`
+
+Il gesto che sta per cominciare, per decidere se il contenitore lo vuole.
+
+```rust
+pub struct DragStart {
+    pub delta: f32,
+    pub local: Point<Pixels>,
+}  // campi non pub omessi
+```
+
+### `DragState`
+
+`kosmos::touch::DragState` · `crates/kosmos/src/touch/layer.rs`
+
+Stato di un contenitore trascinabile: il controllore, chi lo muove e la misura dell'ultimo disegno.
+
+```rust
+pub struct DragState {
+    pub drag: AxisDrag,
+}  // campi non pub omessi
+    // Misura del contenitore nell'ultimo disegno (zero prima del primo).
+    pub fn size(&self) -> Size<Pixels> {
+    // Un numero esterno guida il contenitore finché è `Some`. Quando torna `None` è un rilascio: restituisce l'arresto scelto.
+    pub fn external(&mut self, progress: Option<f32>, animate: bool, now: std::time::Instant) -> Option<usize> {
+```
+
+### `ENGLISH`
+
+`kosmos::touch::keyboard::ENGLISH` · `crates/kosmos/src/touch/keyboard/layouts.rs`
+
+```rust
+pub static ENGLISH: KeyLayout = KeyLayout {
+```
+
+### `FLING`
+
+`kosmos::touch::physics::FLING` · `crates/kosmos/src/touch/physics.rs`
+
+Velocità oltre cui il rilascio è un lancio e va almeno all'arresto successivo nel suo verso.
+
+```rust
+pub const FLING: f32 = 400.;
+```
+
+### `ITALIAN`
+
+`kosmos::touch::keyboard::ITALIAN` · `crates/kosmos/src/touch/keyboard/layouts.rs`
+
+```rust
+pub static ITALIAN: KeyLayout = KeyLayout {
+```
+
+### `KeyboardEvent`
+
+`kosmos::touch::keyboard::KeyboardEvent` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+Ciò che l'app riceve.
+
+```rust
+pub enum KeyboardEvent {
+    Text(SharedString),
+    Backspace,
+    Enter,
+    /// La lingua scelta ([`KeyLayout::id`]).
+    Language(&'static str),
+}
+```
+
+### `KeyboardState`
+
+`kosmos::touch::keyboard::KeyboardState` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+```rust
+pub struct KeyboardState {
+}  // campi non pub omessi
+    // `languages` in ordine di rotazione; vuoto = solo italiano.
+    pub fn new(languages: impl IntoIterator<Item = &'static KeyLayout>) -> Self {
+    pub fn layout(&self) -> &'static KeyLayout {
+    pub fn layer(&self) -> Layer {
+    pub fn shift(&self) -> Shift {
+    // Varianti da offrire a pressione lunga sul carattere `c` (nella cassa di `c`).
+    pub fn alternates(&self, c: char) -> Vec<char> {
+    // Le quattro righe visibili; ognuna somma [`ROW_UNITS`].
+    pub fn rows(&self) -> Vec<Vec<KeySpec>> {
+    // Preme un tasto (per una variante scelta: `Cap::Char` della variante).
+    pub fn press(&mut self, cap: Cap) -> Outcome {
+```
+
+### `KeyLayout`
+
+`kosmos::touch::keyboard::KeyLayout` · `crates/kosmos/src/touch/keyboard/layouts.rs`
+
+Una disposizione: tre righe di lettere e le varianti di ciascuna (pressione lunga).
+
+```rust
+pub struct KeyLayout {
+    pub id: &'static str,
+    pub name: &'static str,
+    pub letters: [&'static str; 3],
+    pub accents: &'static [(char, &'static str)],
+}  // campi non pub omessi
+```
+
+### `KeySpec`
+
+`kosmos::touch::keyboard::KeySpec` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+```rust
+pub struct KeySpec {
+    pub cap: Cap,
+    pub units: u8,
+}  // campi non pub omessi
+```
+
+### `Layer`
+
+`kosmos::touch::keyboard::Layer` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+```rust
+pub enum Layer {
+    #[default]
+    Letters,
+    Symbols,
+    MoreSymbols,
+}
+```
+
+### `LONG_PRESS`
+
+`kosmos::touch::keyboard::LONG_PRESS` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+Dopo quanto una pressione ferma è «lunga» (varianti, inizio della ripetizione).
+
+```rust
+pub const LONG_PRESS: Duration = Duration::new(0, 400_000_000);
+```
+
+### `Notification`
+
+`kosmos::touch::Notification` · `crates/kosmos/src/touch/notification.rs`
+
+Scheda di notifica per pannelli e tendine da tocco. Tutti i bersagli interattivi (corpo se cliccabile, ignora, espandi gruppo, azioni) sono separati e alti almeno [`MIN_TARGET`].
+
+```rust
+pub struct Notification {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, title: impl Into<SharedString>) -> Self {
+    pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
+    // Tono dell'icona (senza [`Self::series`]) e dell'eventuale barra di avanzamento.
+    pub fn tone(mut self, tone: Tone) -> Self {
+    // Tinta `Palette::series(i)` per il riquadro icona (prevale sul tono).
+    pub fn series(mut self, i: usize) -> Self {
+    pub fn app(mut self, app: impl Into<SharedString>) -> Self {
+    pub fn body(mut self, body: impl Into<SharedString>) -> Self {
+    pub fn time(mut self, time: impl Into<SharedString>) -> Self {
+    // Avanzamento in `0..=1`; `None` mostra la traccia vuota (valore ignoto, mai uno zero finto).
+    pub fn progress(mut self, fraction: Option<f32>) -> Self {
+    pub fn action(mut self, action: NotificationAction) -> Self {
+    pub fn actions(mut self, actions: impl IntoIterator<Item = NotificationAction>) -> Self {
+    // Stato raggruppato: `more` notifiche aggiuntive e se il gruppo è espanso (deciso dall'app).
+    pub fn group(mut self, more: usize, expanded: bool) -> Self {
+    // Callback del pulsante espandi/comprimi del gruppo.
+    pub fn on_toggle(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    // Callback del pulsante di chiusura (sempre visibile, mai solo al passaggio).
+    pub fn on_dismiss(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    // Callback del tocco sul corpo della notifica.
+    pub fn on_click(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+```
+
+### `NotificationAction`
+
+`kosmos::touch::NotificationAction` · `crates/kosmos/src/touch/notification.rs`
+
+Azione secondaria (o primaria) in fondo a una [`Notification`].
+
+```rust
+pub struct NotificationAction {
+}  // campi non pub omessi
+    pub fn new(label: impl Into<SharedString>, on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
+    // Azione in evidenza (piena `primary`): al più una per notifica.
+    pub fn primary(mut self) -> Self {
+```
+
+### `Outcome`
+
+`kosmos::touch::keyboard::Outcome` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+Effetto di un tasto: l'evento da emettere e se le facce dei tasti sono cambiate.
+
+```rust
+pub struct Outcome {
+    pub event: Option<KeyboardEvent>,
+    pub changed: bool,
+}  // campi non pub omessi
+```
+
+### `PageView`
+
+`kosmos::PageView` · `crates/kosmos/src/touch/page_view.rs`
+
+Pagine affiancate a tutta larghezza, una alla volta: si sfogliano col dito o col mouse, o dai segni in basso (← e → fra i segni, Invio apre la pagina). Riempie il contenitore, che deve avere un'altezza.  La pagina corrente è dell'app (`index`, `on_change`). Si costruiscono solo le pagine che si vedono: una da ferme, due durante lo sfoglio.
+
+```rust
+pub struct PageView {
+}  // campi non pub omessi
+    pub fn new<E: IntoElement>(id: impl Into<ElementId>, count: usize, index: usize, page: impl Fn(usize, &mut Window, &mut App) -> E + 'static) -> Self {
+    // Nomi accessibili delle pagine; senza, «Pagina 2».
+    pub fn names<S: Into<SharedString>>(mut self, names: impl IntoIterator<Item = S>) -> Self {
+    // Un numero esterno al posto del dito, finché è `Some`: 0 = prima pagina, 1 = ultima.
+    pub fn progress(mut self, p: Option<f32>) -> Self {
+    // Chiamata con la pagina scelta, mai con la corrente.
+    pub fn on_change(mut self, f: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+```
+
+### `pick_stop`
+
+`kosmos::touch::physics::pick_stop` · `crates/kosmos/src/touch/physics.rs`
+
+Indice dell'arresto (`stops` crescenti) dove posarsi: il più vicino al punto in cui porta la velocità; un lancio va almeno al primo arresto nel suo verso. Zero se non ci sono arresti.
+
+```rust
+pub fn pick_stop(stops: &[f32], position: f32, velocity: f32) -> usize {
+```
+
+### `PullToRefresh`
+
+`kosmos::PullToRefresh` · `crates/kosmos/src/touch/pull_to_refresh.rs`
+
+Area che scorre e si aggiorna tirandola giù quando è in cima. L'equivalente senza gesto è il bottone «Aggiorna» nella riga in testa, accanto al titolo. Riempie il contenitore, che deve avere un'altezza.  L'aggiornamento è dell'app: `on_refresh` lo avvia e `refreshing` dice finché dura; l'area torna su da sola.
+
+```rust
+pub struct PullToRefresh {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, refreshing: bool) -> Self {
+    // Titolo nella riga in testa, accanto al bottone.
+    pub fn title(mut self, t: impl Into<SharedString>) -> Self {
+    // Lo scorrimento dell'area, se l'app deve leggerlo o spostarlo.
+    pub fn handle(mut self, h: &ScrollHandle) -> Self {
+    // Un numero esterno al posto del dito, finché è `Some`: 1 = tirata fino alla soglia.
+    pub fn progress(mut self, p: Option<f32>) -> Self {
+    pub fn on_refresh(mut self, f: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+```
+
+### `QuickToggle`
+
+`kosmos::touch::QuickToggle` · `crates/kosmos/src/touch/quick_toggle.rs`
+
+Riquadro di controllo rapido: icona, etichetta e stato in testo. Con [`Self::on_details`] la freccia «dettagli» è un secondo bersaglio separato (pensato per la variante larga).
+
+```rust
+pub struct QuickToggle {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, icon: impl Into<IconSource>, label: impl Into<SharedString>, state: ToggleState) -> Self {
+    // Testo dello stato sotto l'etichetta (es. il nome della rete); senza, usa il testo di `Labels::quick_toggle`.
+    pub fn state_text(mut self, text: impl Into<SharedString>) -> Self {
+    // Variante larga a riga intera.
+    pub fn wide(mut self, wide: bool) -> Self {
+    pub fn on_toggle(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    // Secondo bersaglio «dettagli» a destra, separato dall'interruttore.
+    pub fn on_details(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+```
+
+### `REPEAT_EVERY`
+
+`kosmos::touch::keyboard::REPEAT_EVERY` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+Intervallo della ripetizione di «cancella».
+
+```rust
+pub const REPEAT_EVERY: Duration = Duration::new(0, 60_000_000);
+```
+
+### `ROW_UNITS`
+
+`kosmos::touch::keyboard::ROW_UNITS` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+Larghezza di una riga in mezze lettere (una lettera ne vale 2).
+
+```rust
+pub const ROW_UNITS: u8 = 20;
+```
+
+### `rubber_band`
+
+`kosmos::touch::physics::rubber_band` · `crates/kosmos/src/touch/physics.rs`
+
+Posizione visibile di un dito a `raw`: dentro `min..=max` è la stessa, fuori cede sempre meno e non supera mai `dimension`.
+
+```rust
+pub fn rubber_band(raw: f32, min: f32, max: f32, dimension: f32) -> f32 {
+```
+
+### `rubber_band_inverse`
+
+`kosmos::touch::physics::rubber_band_inverse` · `crates/kosmos/src/touch/physics.rs`
+
+L'inverso di [`rubber_band`]: dove sarebbe il dito, per afferrare senza salti un contenitore già oltre il limite.
+
+```rust
+pub fn rubber_band_inverse(shown: f32, min: f32, max: f32, dimension: f32) -> f32 {
+```
+
+### `Shift`
+
+`kosmos::touch::keyboard::Shift` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+```rust
+pub enum Shift {
+    #[default]
+    Off,
+    /// Maiuscola per il solo carattere seguente.
+    Once,
+    Locked,
+}
+```
+
+### `split_row`
+
+`kosmos::touch::keyboard::split_row` · `crates/kosmos/src/touch/keyboard/model.rs`
+
+Le due metà di una riga per la tastiera divisa: lo spazio si sdoppia, uno per pollice.
+
+```rust
+pub fn split_row(row: &[KeySpec]) -> (Vec<KeySpec>, Vec<KeySpec>) {
+```
+
+### `Spring`
+
+`kosmos::touch::physics::Spring` · `crates/kosmos/src/touch/physics.rs`
+
+Molla analitica a smorzamento critico da posizione e velocità date verso `target`. Si interrompe in ogni istante: `position(now)` e `velocity(now)` sono le condizioni iniziali della successiva.  Una velocità verso la meta non la fa superare: se è troppa per la durata chiesta la molla si irrigidisce quanto basta.
+
+```rust
+pub struct Spring {
+}  // campi non pub omessi
+    // `settle` è la durata di una corsa da fermo (`Motion::slow`).
+    pub fn new(from: f32, velocity: f32, target: f32, settle: Duration, now: Instant) -> Self {
+    pub fn target(&self) -> f32 {
+    pub fn position(&self, now: Instant) -> f32 {
+    pub fn velocity(&self, now: Instant) -> f32 {
+    // Arrivata: resta meno di mezzo pixel e non si muove più in modo visibile.
+    pub fn done(&self, now: Instant) -> bool {
+```
+
+### `SwipeAction`
+
+`kosmos::SwipeAction` · `crates/kosmos/src/touch/swipe_row.rs`
+
+Azione scoperta trascinando una [`SwipeRow`]: icona con il suo nome sotto.
+
+```rust
+pub struct SwipeAction {
+}  // campi non pub omessi
+    pub fn new(label: impl Into<SharedString>, icon: impl Into<IconSource>) -> Self {
+    // Azione distruttiva, in `err`.
+    pub fn danger(mut self) -> Self {
+    pub fn on_click(mut self, f: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+```
+
+### `SwipeRow`
+
+`kosmos::SwipeRow` · `crates/kosmos/src/touch/swipe_row.rs`
+
+Riga con azioni ai lati: trascinandola si scoprono e restano aperte finché se ne sceglie una o la si richiude. L'equivalente senza gesto è il bottone «…» in fondo alla riga, che le mostra una alla volta per lato e le rende raggiungibili da Tab. Lo stato aperto è della riga.
+
+```rust
+pub struct SwipeRow {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, content: impl IntoElement) -> Self {
+    // Azioni a sinistra, scoperte trascinando verso destra.
+    pub fn leading(mut self, actions: impl IntoIterator<Item = SwipeAction>) -> Self {
+    // Azioni a destra, scoperte trascinando verso sinistra.
+    pub fn trailing(mut self, actions: impl IntoIterator<Item = SwipeAction>) -> Self {
+```
+
+### `ToggleState`
+
+`kosmos::touch::ToggleState` · `crates/kosmos/src/touch/quick_toggle.rs`
+
+Stato di un [`QuickToggle`].
+
+```rust
+pub enum ToggleState {
+    On,
+    Off,
+    /// Funzione non presente o non attivabile: bordo tratteggiato, non risponde al clic.
+    Unavailable,
+}
+```
+
+### `TouchKeyboard`
+
+`kosmos::touch::TouchKeyboard` · `crates/kosmos/src/touch/keyboard/view.rs`
+
+Tastiera a schermo da tocco. Possiede [`KeyboardState`] e una `Entity` per tasto (in cache). Emette [`KeyboardEvent`] tramite [`EventEmitter`].  Col dito: chi ha i tocchi grezzi li passa a [`Self::handle_touch`] (più dita, ognuna per sé). Senza, la tastiera usa il trascinamento diretto di GPUI, che **segue un dito solo**: scrivendo con due pollici si perdono tasti.
+
+```rust
+pub struct TouchKeyboard {
+}  // campi non pub omessi
+    // Crea la tastiera con le lingue in ordine di rotazione (vuoto = italiano).
+    pub fn new(languages: impl IntoIterator<Item = &'static KeyLayout>, cx: &mut Context<Self>) -> Self {
+    // Variante divisa in due metà ai lati (per tablet in orizzontale).
+    pub fn split(mut self, split: bool) -> Self {
+    // Cambia la disposizione divisa a caldo, riusando tutte le entità dei tasti.
+    pub fn set_split(&mut self, split: bool, cx: &mut Context<Self>) {
+    // Abbandona tutti i tocchi in corso senza scrivere nulla: dita, pressioni lunghe, ripetizioni e varianti aperte.
+    pub fn cancel_touches(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
+    pub fn state(&self) -> &KeyboardState {
+```
+
+### `TouchSlider`
+
+`kosmos::touch::TouchSlider` · `crates/kosmos/src/touch/quick_toggle.rs`
+
+Cursore grande da dito (luminosità, volume): avvolge [`SliderState`] con traccia spessa, presa ampia, icona a sinistra e valore tabulare a destra.
+
+```rust
+pub struct TouchSlider {
+}  // campi non pub omessi
+    pub fn new(state: &Entity<SliderState>) -> Self {
+    pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
+    // Nome accessibile del cursore.
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+    // Testo mostrato a destra; senza, mostra la percentuale tabulare (`72%`).
+    pub fn value_text(mut self, text: impl Into<SharedString>) -> Self {
+    pub fn tone(mut self, tone: Tone) -> Self {
+    pub fn disabled(mut self, disabled: bool) -> Self {
+```
+
+### `VelocityTracker`
+
+`kosmos::touch::physics::VelocityTracker` · `crates/kosmos/src/touch/physics.rs`
+
+Velocità del dito dai suoi ultimi campioni.
+
+```rust
+pub struct VelocityTracker {
+}  // campi non pub omessi
+    pub fn clear(&mut self) {
+    pub fn push(&mut self, now: Instant, position: f32) {
+    // Pendenza ai minimi quadrati dei campioni recenti; zero se il dito si è fermato prima di `now`. Una pausa in mezzo
+    pub fn velocity(&self, now: Instant) -> f32 {
+```

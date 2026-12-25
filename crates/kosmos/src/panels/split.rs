@@ -19,9 +19,16 @@ pub fn clamp_split(ratio: f32, total: f32, min_a: f32, min_b: f32) -> f32 {
 }
 
 /// Dimensione in px del pannello a misura fissa: dentro `[min, max]` e senza schiacciare l'altro sotto il suo
-/// minimo. Se non c'è spazio per i due minimi vince il minimo dell'altro.
+/// minimo. Se non c'è spazio per i due minimi vince il minimo dell'altro. `total` zero (o NaN) è il contenitore
+/// non ancora misurato; negativo è spazio finito.
 pub fn clamp_pixels(px: f32, total: f32, min: f32, max: f32, min_other: f32) -> f32 {
-    let room = if total > 0. { (total - min_other).max(0.) } else { f32::INFINITY };
+    let room = if total != 0. && !total.is_nan() { total - min_other } else { f32::INFINITY };
+    clamp_room(px, room, min, max)
+}
+
+/// Come `clamp_pixels`, con lo spazio per il pannello già noto: zero o negativo non è «ignoto».
+pub(crate) fn clamp_room(px: f32, room: f32, min: f32, max: f32) -> f32 {
+    let room = room.max(0.);
     px.min(max).min(room).max(min.min(room))
 }
 
@@ -268,6 +275,11 @@ mod tests {
         assert_eq!(clamp_pixels(500., 600., 200., 500., 200.), 400.);
         // nemmeno i due minimi ci stanno: vince il minimo dell'altro
         assert_eq!(clamp_pixels(300., 300., 200., 500., 200.), 100.);
+    }
+
+    #[test]
+    fn pixels_negative_total_is_no_room() {
+        assert_eq!(clamp_pixels(300., -8., 200., 500., 320.), 0.);
     }
 
     #[test]

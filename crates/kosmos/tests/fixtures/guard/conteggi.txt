@@ -12,3 +12,5 @@ verde/durata.rs durata 0
 verde/spaziatura.rs spaziatura 0
 verde/catena.rs catena 0
 verde/renderer.rs renderer 0
+rosso/tocco.rs tocco 3
+verde/tocco.rs tocco 0

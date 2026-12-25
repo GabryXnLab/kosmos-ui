@@ -117,7 +117,7 @@ pub(super) fn cell_view(cell: Cell, kind: ColumnKind, k: &Kosmos, decimal: char)
     };
     let base = div().size_full().flex().items_center().overflow_hidden().whitespace_nowrap();
     match cell {
-        Cell::Text(s) => base.text_ellipsis().child(s).into_any_element(),
+        Cell::Text(s) => base.text_ellipsis().child(crate::inspect::text(s)).into_any_element(),
         Cell::Number { value: Some(v), unit } if v.is_finite() => {
             base.justify_end().font_family(k.theme.fonts.mono).child(format_number_in(v, decimals, unit.as_deref(), decimal)).into_any_element()
         }

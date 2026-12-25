@@ -199,7 +199,7 @@ fn item_row(id: &ElementId, di: usize, i: usize, n: usize, item: &TimelineItem, 
                     .items_center()
                     .gap(sp.s1_5)
                     .children(item.icon.clone().map(|ic| icon(ic).color(if item.kind == EventKind::Emphasis { fg } else { c })))
-                    .children(item.label.clone().map(|l| div().min_w_0().truncate().type_style(ty.eyebrow, None).text_color(fg2).child(l.to_uppercase())))
+                    .children(item.label.clone().map(|l| div().min_w_0().truncate().type_style(ty.eyebrow, None).text_color(fg2).child(crate::inspect::text(l.to_uppercase()))))
                     .when(pill, |d| d.child(div().ml_auto().flex_none().child(Pill::new(crate::labels::Labels::get(cx).timeline.now.clone()).tone(Tone::Accent)))),
             )
         })

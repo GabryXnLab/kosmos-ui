@@ -78,7 +78,7 @@ impl RenderOnce for LegendChip {
             (off(mix(p.raised, p.hover, hover)), off(p.line), off(p.fg2), off(p.fg), off(color))
         };
         let body = move |(bg, line, fg2, fg, dot): (Hsla, Hsla, Hsla, Hsla, Hsla)| {
-            let kids = [Some(div().size(sp.s2).flex_none().rounded(sp.s1).bg(dot).into_any_element()), Some(name.into_any_element()), value.map(|v| div().font_family(mono).font_weight(FontWeight::SEMIBOLD).text_color(fg).child(v).into_any_element())];
+            let kids = [Some(div().size(sp.s2).flex_none().rounded(sp.s1).bg(dot).into_any_element()), Some(crate::inspect::text(name)), value.map(|v| div().font_family(mono).font_weight(FontWeight::SEMIBOLD).text_color(fg).child(crate::inspect::text(v)).into_any_element())];
             (bg, line, fg2, kids.into_iter().flatten())
         };
         match (self.id, self.on_click) {

@@ -43,11 +43,26 @@ pub(super) fn state(key: &ElementId, window: &mut Window, cx: &mut App) -> Drawe
     window.use_keyed_state(ElementId::NamedChild(key.clone().into(), "drawer".into()), cx, |_, cx| DrawerState { open: None, present: false, seq: 0, focus: cx.focus_handle(), restore: None, seeded: false })
 }
 
-/// Fuori dal modo compatto un cassetto rimasto aperto si toglie: al prossimo restringimento non riappare da solo.
-pub(super) fn reset(state: &Drawer, cx: &mut App) {
-    if state.read(cx).open.is_some() {
-        state.update(cx, |s, _| (s.open, s.present) = (None, false));
+/// Fuori dal modo compatto, o tolto il suo pannello, un cassetto rimasto aperto si toglie: non riappare da solo. Se il
+/// fuoco era dentro, a disegno finito torna a chi l'aveva aperto, se c'è ancora, o al primo controllo della finestra.
+pub(super) fn reset(state: &Drawer, window: &mut Window, cx: &mut App) {
+    if state.read(cx).open.is_none() {
+        return;
     }
+    let (focus, restore) = state.update(cx, |s, _| {
+        (s.open, s.present) = (None, false);
+        (s.focus.clone(), s.restore.take())
+    });
+    if !focus.contains_focused(window, cx) {
+        return;
+    }
+    window.defer(cx, move |window, cx| match restore.and_then(|h| h.upgrade()).filter(|h| h.is_rendered(window)) {
+        Some(h) => window.focus(&h, cx),
+        None => {
+            window.blur(cx);
+            window.focus_next(cx);
+        }
+    });
 }
 
 /// Applica una sola volta l'apertura iniziale, senza spostare il focus.
@@ -126,7 +141,7 @@ pub(super) fn layer(state: &Drawer, content: Content, container: Pixels, window:
         .pb(sp.s4)
         .text_color(p.fg)
         .type_style(k.theme.type_scale.body, None)
-        .child(body);
+        .child(crate::inspect::scroll_area(body, "drawer-body", crate::inspect::ScrollAxis::Y, crate::inspect::Extent::Unknown));
     let panel = div()
         .id("drawer-panel")
         .absolute()

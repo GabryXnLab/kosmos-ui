@@ -109,8 +109,8 @@ impl RenderOnce for OutputList {
                         .flex_1()
                         .min_w_0()
                         .gap(sp.s0_5)
-                        .child(div().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).truncate().child(r.title))
-                        .children(r.subtitle.map(|t| div().type_style(k.theme.type_scale.small, None).text_color(p.fg3).truncate().child(t)))
+                        .child(div().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).truncate().child(crate::inspect::text(r.title)))
+                        .children(r.subtitle.map(|t| div().type_style(k.theme.type_scale.small, None).text_color(p.fg3).truncate().child(crate::inspect::text(t))))
                         .into_any_element(),
                 ),
                 r.badge.map(|b| b.into_any_element()),

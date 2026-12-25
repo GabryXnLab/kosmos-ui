@@ -7,11 +7,12 @@ use std::time::Instant;
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+mod histogram;
 mod tooltip;
 
 use super::bars_marks as marks;
-pub(super) use super::bars_marks::{band_extent, margins};
-use super::bars_geom::{Layout, Mode, Rect, Span, grow, label_step, layout, rect, stack, value_extent};
+pub(super) use super::bars_marks::margins;
+use super::bars_geom::{Layout, Mode, Rect, Span, grow, histogram_layout, label_step, layout, rect, stack, value_extent};
 use super::geom::{Scale, nice_domain, ticks_every};
 use super::shared::{Empty, empty_view, legend};
 use crate::plot::metric::metric_text;
@@ -50,6 +51,7 @@ impl Bars {
 
 pub(super) struct Placed {
     pub(super) series: usize,
+    pub(super) cat: usize,
     pub(super) rect: Rect,
     pub(super) radius: f32,
 }
@@ -80,6 +82,7 @@ pub struct BarChart {
     zero_stub: bool,
     unmeasured: bool,
     highlight: Option<usize>,
+    hist: histogram::Hist,
     empty: Option<Empty>,
     spans: Vec<Vec<Span>>,
     pub(super) view: Option<(Range, Option<f64>)>,
@@ -121,6 +124,7 @@ impl BarChart {
             zero_stub: false,
             unmeasured: false,
             highlight: None,
+            hist: Default::default(),
             empty: None,
             spans: Vec::new(),
             view: None,
@@ -257,7 +261,7 @@ impl BarChart {
     pub(super) fn recompute(&mut self) {
         self.version += 1;
         self.end_text = None;
-        let values: Vec<&[f64]> = self.series.iter().map(|s| &s.values[..]).collect();
+        let values: Vec<&[f64]> = self.series.iter().map(|s| &s.values[..s.values.len().min(self.cats.len())]).collect(); // oltre le categorie non si disegna né conta
         self.spans = stack(&values, &self.hidden, self.mode);
         let (lo, hi) = value_extent(&self.spans);
         self.view = Some(match self.y_fixed {
@@ -279,7 +283,7 @@ impl BarChart {
 
     fn layout(&self, area: Bounds<Pixels>) -> Layout {
         let extent = f32::from(if self.vertical { area.size.width } else { area.size.height });
-        layout(extent, self.cats.len(), self.slots())
+        if self.hist.on { histogram_layout(extent, self.cats.len(), self.slots()) } else { layout(extent, self.cats.len(), self.slots()) }
     }
 
     pub(super) fn value_scale(&self, area: Bounds<Pixels>) -> Option<Scale> {
@@ -334,8 +338,8 @@ impl BarChart {
                 let pb = if flat { pa + if self.vertical { -STUB } else { STUB } } else { pb };
                 let pa = if stacked && from != 0. && (pb - pa).abs() > 2. * STACK_GAP { pa + (pb - pa).signum() * STACK_GAP } else { pa };
                 let r = rect(self.vertical, l.bar_span(c, if stacked { 0 } else { slot }), pa, pb);
-                let radius = (if stacked { 3_f32 } else { 6. }).min(l.bar * 0.5).min((if self.vertical { r.h } else { r.w }) * 0.5);
-                bars.push(Placed { series: s, rect: r, radius });
+                let radius = (if stacked { 3_f32 } else if self.hist.on { 2. } else { 6. }).min(l.bar * 0.5).min((if self.vertical { r.h } else { r.w }) * 0.5);
+                bars.push(Placed { series: s, cat: c, rect: r, radius });
             }
             slot += 1;
         }
@@ -362,14 +366,8 @@ impl BarChart {
         let lay = self.layout(area);
         let hot = |c: usize| self.highlight == Some(c) || self.hover == Some(c);
         for c in (0..self.cats.len()).filter(|&c| hot(c)) {
-            let mid = lay.pitch * (c as f32 + 0.5);
-            let band = if vertical {
-                let (up, extra) = band_extent(!self.sub.is_empty());
-                Bounds::new(point(area.origin.x + px(mid - lay.pitch * 0.5 + 2.), area.origin.y - px(up)), size(px(lay.pitch - 4.), area.size.height + px(extra)))
-            } else {
-                Bounds::new(point(b.origin.x + px(2.), area.origin.y + px(mid - lay.pitch * 0.5 + 1.)), size(b.size.width - px(4.), px(lay.pitch - 2.)))
-            };
-            w.paint_quad(fill(band, if self.hover == Some(c) { p.hover } else { p.raised }).corner_radii(px(10.)));
+            let tint = if self.hover == Some(c) { p.hover } else { p.raised };
+            marks::band(w, (b, area), vertical, !self.sub.is_empty(), (lay.pitch, c), tint);
         }
         let ticks = match step {
             Some(s) => ticks_every(dom, s),
@@ -394,7 +392,7 @@ impl BarChart {
             let on = hot(c);
             let mid = lay.pitch * (c as f32 + 0.5);
             if vertical && c % skip == 0 {
-                marks::category(w, cx, ink, point(area.origin.x + px(mid), area.bottom()), name, self.sub.get(c).map(|s| &**s), on);
+                marks::category(w, cx, ink, point(area.origin.x + px(self.hist.label_at(&lay, c)), area.bottom()), name, self.sub.get(c).map(|s| &**s), on);
             } else if !vertical {
                 text(w, cx, ink, name, point(area.origin.x - px(8.), area.origin.y + px(mid) - ink.size * 0.65), if on { p.fg } else { p.fg2 }, Align::Right);
             }
@@ -413,9 +411,9 @@ impl BarChart {
             for bar in &cache.bars {
                 let r = if k < 1. { grow(bar.rect, vertical, zero, k) } else { bar.rect };
                 let bounds = Bounds::new(point(area.origin.x + px(r.x), area.origin.y + px(r.y)), size(px(r.w), px(r.h)));
-                let c = self.color(bar.series, p);
-                let paint = if stacked {
-                    c.into()
+                let c = self.hist.tone(bar.cat, p).unwrap_or_else(|| self.color(bar.series, p));
+                let paint = if stacked || self.hist.on {
+                    c.opacity(if stacked { 1. } else { 0.85 }).into()
                 } else if vertical {
                     linear_gradient(180., linear_color_stop(c.opacity(0.95), 0.), linear_color_stop(c.opacity(0.5), 1.))
                 } else {
@@ -437,6 +435,7 @@ impl BarChart {
             };
             marks::reference(w, cx, ink, area, vertical, (vs.to_px(*v), self.ref_tone.color(p)), (&label, side));
         }
+        self.hist.paint_marker(w, cx, ink, area, &lay, vertical);
         if self.labels && k >= 1. {
             let line = self.reference.as_ref().map(|(r, _)| vs.to_px(*r));
             let lv = marks::Values { area, vertical, pitch: lay.pitch, line, highlight: self.highlight };

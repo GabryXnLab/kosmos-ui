@@ -1,0 +1,250 @@
+//! Un'app GPUI vera contro un compositore di prova senza schermo (`compositor.rs`). Il client è questo stesso binario,
+//! rilanciato sul test ignorato `client`: GPUI vuole un processo suo. Serve un driver Vulkan o GL, anche software
+//! (lavapipe o llvmpipe, che presentano su `wl_shm`).
+//!
+//! `cargo test -p kosmos-shell --test esterni`: layer-shell e connessione.
+//! Tocco, dita e blocco vogliono la patch (patches/README.md):
+//! (quel `--config` riscrive Cargo.lock: rimetterlo com'era dopo la prova)
+//! `cargo test -p kosmos-shell --features session-lock,raw-touch --test esterni
+//!   --config 'patch.crates-io.gpui_platform_linux.path="patches/gpui_platform_linux"'`
+#![cfg(target_os = "linux")]
+
+mod client;
+// Tocco e blocco si provano solo con la patch: senza le sue feature quegli ordini non partono.
+#[cfg_attr(not(all(feature = "session-lock", feature = "raw-touch")), allow(dead_code))]
+mod compositor;
+
+use std::io::{BufRead, BufReader};
+use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{Receiver, channel};
+use std::time::{Duration, Instant};
+
+use compositor::{Compositor, Event};
+
+const TIMEOUT: Duration = Duration::from_secs(60);
+
+struct Session {
+    // Prima il client: quando il compositore si chiude il client non deve più esserci.
+    client: Client,
+    compositor: Compositor,
+}
+
+struct Client {
+    child: Child,
+    lines: Receiver<String>,
+}
+
+impl Drop for Client {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+impl Session {
+    fn start(scene: &str) -> Self {
+        let compositor = Compositor::start();
+        let mut child = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", "client::client", "--ignored", "--nocapture"])
+            .env(client::SCENE, scene)
+            .env("WAYLAND_DISPLAY", compositor.socket())
+            .env("XDG_RUNTIME_DIR", compositor.socket().parent().unwrap())
+            .env_remove("WAYLAND_SOCKET")
+            .env_remove("DISPLAY")
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let (sender, lines) = channel();
+        let stdout = BufReader::new(child.stdout.take().unwrap());
+        std::thread::spawn(move || {
+            for line in stdout.lines().map_while(Result::ok) {
+                // libtest può scrivere «test … » sulla stessa riga della prima stampa.
+                if let Some((_, said)) = line.split_once(client::MARK) {
+                    let _ = sender.send(said.to_owned());
+                }
+            }
+        });
+        Self {
+            client: Client { child, lines },
+            compositor,
+        }
+    }
+
+    /// Il primo evento per cui `pick` dà qualcosa; un errore di protocollo ferma la prova.
+    fn wait<T>(&self, what: &str, mut pick: impl FnMut(&Event) -> Option<T>) -> T {
+        let deadline = Instant::now() + TIMEOUT;
+        loop {
+            let left = deadline.saturating_duration_since(Instant::now());
+            let event = self.compositor.events.recv_timeout(left);
+            let event = event.unwrap_or_else(|_| panic!("il compositore non ha visto: {what}"));
+            if let Event::Violation(text) = &event {
+                panic!("aspettando {what}, il client ha violato il protocollo: {text}");
+            }
+            if let Some(found) = pick(&event) {
+                return found;
+            }
+        }
+    }
+
+    fn said(&self, expected: &str) {
+        let line = self.client.lines.recv_timeout(TIMEOUT);
+        assert_eq!(line.as_deref(), Ok(expected), "riga attesa dal client");
+    }
+}
+
+#[test]
+fn a_bar_is_configured_across_the_screen() {
+    let session = Session::start("bar");
+    let (namespace, size, zone) =
+        session.wait("la configurazione della barra", |event| match event {
+            Event::LayerConfigured {
+                namespace,
+                size,
+                zone,
+            } => Some((namespace.clone(), *size, *zone)),
+            _ => None,
+        });
+    assert_eq!(
+        (namespace.as_str(), size, zone),
+        ("prova-barra", (compositor::WIDTH, 32), 32)
+    );
+    session.wait("il primo fotogramma", |event| {
+        matches!(event, Event::Mapped).then_some(())
+    });
+}
+
+#[test]
+fn a_private_queue_on_gpui_s_connection_gets_its_events() {
+    let session = Session::start("link");
+    session.said("sync 1");
+    // Il secondo parte da un compito GPUI più tardi, quando la coda è già ferma ad aspettare.
+    session.said("sync 2");
+}
+
+// Il tocco esiste solo nella copia patchata, che la feature `session-lock` implica.
+#[cfg(feature = "session-lock")]
+#[test]
+fn a_touch_reaches_gpui_as_a_touch_and_clicks() {
+    let session = Session::start("touch");
+    session.wait("il primo fotogramma", |event| {
+        matches!(event, Event::Mapped).then_some(())
+    });
+    session.compositor.touch_down(0, 100.0, 200.0);
+    session.compositor.touch_up(0);
+    session.said("click touch=true x=100 y=200");
+
+    // Un tocco annullato dal compositore non è un clic: il prossimo clic è quello del tocco dopo.
+    session.compositor.touch_down(0, 10.0, 20.0);
+    session.compositor.touch_cancel();
+    std::thread::sleep(Duration::from_millis(600));
+    session.compositor.touch_down(0, 50.0, 60.0);
+    session.compositor.touch_up(0);
+    session.said("click touch=true x=50 y=60");
+}
+
+#[cfg(feature = "session-lock")]
+#[test]
+fn the_session_locks_and_unlocks_only_on_request() {
+    let session = Session::start("lock");
+    session.said("unlock before locked: NotLocked");
+    session.wait("la superficie di blocco", |event| {
+        matches!(event, Event::LockMapped).then_some(())
+    });
+    session.compositor.send_locked();
+    session.said("Locked");
+    session.compositor.touch_down(0, 100.0, 200.0);
+    session.compositor.touch_up(0);
+    session.said("unlocked");
+    session.wait("lo sblocco", |event| {
+        matches!(event, Event::Unlocked).then_some(())
+    });
+}
+
+#[cfg(feature = "session-lock")]
+#[test]
+fn a_client_that_dies_leaves_the_session_locked() {
+    let mut session = Session::start("lock");
+    session.said("unlock before locked: NotLocked");
+    session.wait("la superficie di blocco", |event| {
+        matches!(event, Event::LockMapped).then_some(())
+    });
+    session.compositor.send_locked();
+    session.said("Locked");
+    // Uscita ordinata, con tutti i Drop: è il caso in cui uno sblocco di troppo potrebbe partire.
+    session.compositor.touch_down(0, 100.0, 700.0);
+    session.compositor.touch_up(0);
+    session.client.child.wait().unwrap();
+    let mut unlocked = false;
+    session.wait("la fine del client", |event| {
+        unlocked |= matches!(event, Event::Unlocked);
+        matches!(event, Event::ClientGone).then_some(())
+    });
+    // Il processo è già uscito: ciò che ha mandato è tutto nel socket, il compositore finisce di leggerlo.
+    std::thread::sleep(Duration::from_millis(200));
+    unlocked |= session
+        .compositor
+        .events
+        .try_iter()
+        .any(|event| matches!(event, Event::Unlocked));
+    assert!(!unlocked, "il client ha sbloccato uscendo");
+}
+
+#[cfg(feature = "raw-touch")]
+#[test]
+fn overlapping_fingers_each_arrive_with_their_own_id_and_never_click() {
+    let session = Session::start("raw");
+    session.wait("il primo fotogramma", |event| {
+        matches!(event, Event::Mapped).then_some(())
+    });
+    let compositor = &session.compositor;
+    compositor.touch_down(0, 10.0, 20.0);
+    compositor.touch_down(1, 110.0, 120.0);
+    compositor.touch_up(0);
+    compositor.touch_up(1);
+    // Un cancel vale per tutte le dita; gli id di Wayland si riusano, quelli di GPUI no.
+    compositor.touch_down(0, 30.0, 40.0);
+    compositor.touch_down(1, 130.0, 140.0);
+    compositor.touch_cancel();
+    for line in [
+        "finger 1 Started 10 20",
+        "finger 2 Started 110 120",
+        "finger 1 Ended 10 20",
+        "finger 2 Ended 110 120",
+        "finger 3 Started 30 40",
+        "finger 4 Started 130 140",
+        "finger 3 Cancelled 30 40",
+        "finger 4 Cancelled 130 140",
+    ] {
+        session.said(line);
+    }
+    let extra = session
+        .client
+        .lines
+        .recv_timeout(Duration::from_millis(600));
+    assert!(extra.is_err(), "riga di troppo: {extra:?}");
+}
+
+#[cfg(feature = "raw-touch")]
+#[test]
+fn two_overlapping_fingers_type_two_letters_on_the_keyboard() {
+    let session = Session::start("keyboard");
+    session.wait("il primo fotogramma", |event| {
+        matches!(event, Event::Mapped).then_some(())
+    });
+    let line = session.client.lines.recv_timeout(TIMEOUT).unwrap();
+    let keys = line.strip_prefix("keys ").expect("posizioni dei tasti");
+    let at: Vec<f64> = keys.split(' ').map(|n| n.parse().unwrap()).collect();
+    let compositor = &session.compositor;
+    // Il secondo pollice si posa prima che il primo si alzi: col riconoscitore di GPUI la seconda lettera si perde.
+    compositor.touch_down(0, at[0], at[1]);
+    compositor.touch_down(1, at[2], at[3]);
+    compositor.touch_up(0);
+    compositor.touch_up(1);
+    session.said(r#"Text("q")"#);
+    session.said(r#"Text("w")"#);
+    let extra = session
+        .client
+        .lines
+        .recv_timeout(Duration::from_millis(600));
+    assert!(extra.is_err(), "riga di troppo: {extra:?}");
+}

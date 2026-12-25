@@ -1,0 +1,678 @@
+//! Compositore di prova senza schermo, in un filo del processo di prova: quanto basta a GPUI per aprire finestre
+//! layer-shell e di blocco e disegnarci. I buffer non si leggono mai. Ciò che un compositore vero punirebbe chiudendo
+//! la connessione esce come `Event::Violation`.
+
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
+
+use wayland_protocols::ext::session_lock::v1::server::{
+    ext_session_lock_manager_v1::{self, ExtSessionLockManagerV1},
+    ext_session_lock_surface_v1::{self, ExtSessionLockSurfaceV1},
+    ext_session_lock_v1::{self, ExtSessionLockV1},
+};
+use wayland_protocols::xdg::shell::server::xdg_wm_base::{self, XdgWmBase};
+use wayland_protocols_wlr::layer_shell::v1::server::{
+    zwlr_layer_shell_v1::{self, ZwlrLayerShellV1},
+    zwlr_layer_surface_v1::{self, ZwlrLayerSurfaceV1},
+};
+use wayland_server::backend::{ClientData, ClientId, DisconnectReason, ObjectId};
+use wayland_server::protocol::{
+    wl_buffer::{self, WlBuffer},
+    wl_callback::{self, WlCallback},
+    wl_compositor::{self, WlCompositor},
+    wl_output::{self, WlOutput},
+    wl_region::{self, WlRegion},
+    wl_seat::{self, WlSeat},
+    wl_shm::{self, WlShm},
+    wl_shm_pool::{self, WlShmPool},
+    wl_surface::{self, WlSurface},
+    wl_touch::{self, WlTouch},
+};
+use wayland_server::{
+    Client, DataInit, Dispatch, Display, DisplayHandle, GlobalDispatch, ListeningSocket, New,
+    Resource,
+};
+
+pub const WIDTH: i32 = 480;
+pub const HEIGHT: i32 = 800;
+
+#[derive(Debug)]
+pub enum Event {
+    LayerConfigured {
+        namespace: String,
+        size: (i32, i32),
+        zone: i32,
+    },
+    /// Una superficie layer ha mostrato il primo buffer.
+    Mapped,
+    LockMapped,
+    Unlocked,
+    ClientGone,
+    Violation(String),
+}
+
+enum Order {
+    Locked,
+    Down(i32, f64, f64),
+    Up(i32),
+    Cancel,
+}
+
+pub struct Compositor {
+    pub events: Receiver<Event>,
+    orders: Option<Sender<Order>>,
+    thread: Option<JoinHandle<()>>,
+    socket: PathBuf,
+    _dir: tempfile::TempDir,
+}
+
+impl Compositor {
+    pub fn start() -> Self {
+        let dir = tempfile::tempdir().unwrap();
+        let socket = dir.path().join("wayland-prova");
+        let listener = ListeningSocket::bind_absolute(socket.clone()).unwrap();
+        let (events, received) = channel();
+        let (orders, taken) = channel();
+        let thread = std::thread::spawn(move || serve(listener, events, taken));
+        Self {
+            events: received,
+            orders: Some(orders),
+            thread: Some(thread),
+            socket,
+            _dir: dir,
+        }
+    }
+
+    pub fn socket(&self) -> &Path {
+        &self.socket
+    }
+
+    pub fn send_locked(&self) {
+        self.order(Order::Locked);
+    }
+
+    pub fn touch_down(&self, id: i32, x: f64, y: f64) {
+        self.order(Order::Down(id, x, y));
+    }
+
+    pub fn touch_up(&self, id: i32) {
+        self.order(Order::Up(id));
+    }
+
+    pub fn touch_cancel(&self) {
+        self.order(Order::Cancel);
+    }
+
+    fn order(&self, order: Order) {
+        self.orders
+            .as_ref()
+            .unwrap()
+            .send(order)
+            .expect("compositore vivo");
+    }
+}
+
+impl Drop for Compositor {
+    fn drop(&mut self) {
+        self.orders.take();
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join();
+        }
+    }
+}
+
+fn serve(listener: ListeningSocket, events: Sender<Event>, orders: Receiver<Order>) {
+    let mut display = Display::<State>::new().unwrap();
+    let handle = display.handle();
+    handle.create_global::<State, WlCompositor, _>(4, ());
+    handle.create_global::<State, WlShm, _>(1, ());
+    handle.create_global::<State, WlOutput, _>(3, ());
+    handle.create_global::<State, WlSeat, _>(5, ());
+    handle.create_global::<State, XdgWmBase, _>(1, ());
+    handle.create_global::<State, ZwlrLayerShellV1, _>(4, ());
+    handle.create_global::<State, ExtSessionLockManagerV1, _>(1, ());
+    let mut state = State {
+        events,
+        clock: Instant::now(),
+        serial: 0,
+        surfaces: HashMap::new(),
+        frames: Vec::new(),
+        touches: Vec::new(),
+        target: None,
+        lock: None,
+        locked: false,
+    };
+    loop {
+        while let Ok(Some(stream)) = listener.accept() {
+            let data = Arc::new(Watch(state.events.clone()));
+            display.handle().insert_client(stream, data).unwrap();
+        }
+        loop {
+            match orders.try_recv() {
+                Ok(order) => state.obey(order),
+                Err(TryRecvError::Empty) => break,
+                Err(TryRecvError::Disconnected) => return,
+            }
+        }
+        if display.dispatch_clients(&mut state).is_err() {
+            return;
+        }
+        let time = state.time();
+        for frame in state.frames.drain(..) {
+            frame.done(time);
+        }
+        let _ = display.flush_clients();
+        std::thread::sleep(Duration::from_millis(4));
+    }
+}
+
+/// GPUI apre una seconda connessione, breve, per scoprire la GPU: `ClientGone` vale per quella con una superficie.
+struct Watch(Sender<Event>);
+
+impl ClientData for Watch {
+    fn disconnected(&self, _: ClientId, reason: DisconnectReason) {
+        if let DisconnectReason::ProtocolError(error) = reason {
+            let _ = self.0.send(Event::Violation(format!("{error:?}")));
+        }
+    }
+}
+
+enum Role {
+    Layer {
+        surface: ZwlrLayerSurfaceV1,
+        namespace: String,
+        size: (i32, i32),
+        zone: i32,
+        configured: bool,
+    },
+    Lock {
+        acked: bool,
+    },
+}
+
+#[derive(Default)]
+struct Surface {
+    role: Option<Role>,
+    /// Il buffer da applicare al prossimo commit: `Some(None)` toglie quello mostrato.
+    pending: Option<Option<WlBuffer>>,
+    shown: Option<WlBuffer>,
+    frames: Vec<WlCallback>,
+}
+
+struct State {
+    events: Sender<Event>,
+    clock: Instant,
+    serial: u32,
+    surfaces: HashMap<ObjectId, Surface>,
+    frames: Vec<WlCallback>,
+    touches: Vec<WlTouch>,
+    /// L'ultima superficie comparsa, che riceve i tocchi.
+    target: Option<WlSurface>,
+    lock: Option<ExtSessionLockV1>,
+    locked: bool,
+}
+
+impl State {
+    fn time(&self) -> u32 {
+        self.clock.elapsed().as_millis() as u32
+    }
+
+    fn next_serial(&mut self) -> u32 {
+        self.serial += 1;
+        self.serial
+    }
+
+    fn tell(&self, event: Event) {
+        let _ = self.events.send(event);
+    }
+
+    fn violation(&self, text: &str) {
+        self.tell(Event::Violation(text.into()));
+    }
+
+    fn obey(&mut self, order: Order) {
+        let (time, serial) = (self.time(), self.next_serial());
+        if let Order::Locked = order {
+            self.locked = true;
+            self.lock.as_ref().expect("un blocco richiesto").locked();
+            return;
+        }
+        for touch in self.touches.iter().filter(|touch| touch.is_alive()) {
+            match order {
+                Order::Down(id, x, y) => {
+                    let target = self.target.as_ref().expect("una superficie mostrata");
+                    touch.down(serial, time, target, id, x, y);
+                    touch.frame();
+                }
+                Order::Up(id) => {
+                    touch.up(serial, time, id);
+                    touch.frame();
+                }
+                Order::Cancel => touch.cancel(),
+                Order::Locked => {}
+            }
+        }
+    }
+
+    fn commit(&mut self, wl_surface: &WlSurface) {
+        let serial = self.next_serial();
+        let Some(surface) = self.surfaces.get_mut(&wl_surface.id()) else {
+            return;
+        };
+        let was_shown = surface.shown.is_some();
+        if let Some(buffer) = surface.pending.take()
+            && let Some(old) = std::mem::replace(&mut surface.shown, buffer)
+            && surface.shown.as_ref() != Some(&old)
+            && old.is_alive()
+        {
+            old.release();
+        }
+        self.frames.append(&mut surface.frames);
+        let shown = surface.shown.is_some();
+        let mut event = None;
+        match &mut surface.role {
+            Some(Role::Layer {
+                surface,
+                namespace,
+                size,
+                zone,
+                configured,
+            }) => {
+                if !*configured {
+                    if shown {
+                        event = Some(Event::Violation("buffer prima del primo configure".into()));
+                    }
+                    *configured = true;
+                    let exact = |asked: i32, all: i32| if asked == 0 { all } else { asked };
+                    let size = (exact(size.0, WIDTH), exact(size.1, HEIGHT));
+                    surface.configure(serial, size.0 as u32, size.1 as u32);
+                    let namespace = namespace.clone();
+                    event = event.or(Some(Event::LayerConfigured {
+                        namespace,
+                        size,
+                        zone: *zone,
+                    }));
+                } else if shown && !was_shown {
+                    self.target = Some(wl_surface.clone());
+                    event = Some(Event::Mapped);
+                }
+            }
+            Some(Role::Lock { acked }) => {
+                if !*acked {
+                    event = Some(Event::Violation(
+                        "commit prima del primo ack_configure".into(),
+                    ));
+                } else if let Some(buffer) = &surface.shown {
+                    if buffer.data::<Dimensions>() != Some(&Dimensions(WIDTH, HEIGHT)) {
+                        event = Some(Event::Violation("buffer di misura diversa".into()));
+                    } else if !was_shown {
+                        self.target = Some(wl_surface.clone());
+                        event = Some(Event::LockMapped);
+                    }
+                } else {
+                    event = Some(Event::Violation("commit senza buffer".into()));
+                }
+            }
+            None => {}
+        }
+        if let Some(event) = event {
+            self.tell(event);
+        }
+    }
+}
+
+/// Un global senza eventi al bind.
+macro_rules! silent_global {
+    ($($interface:ty),*) => {$(
+        impl GlobalDispatch<$interface, ()> for State {
+            fn bind(
+                _: &mut Self,
+                _: &DisplayHandle,
+                _: &Client,
+                resource: New<$interface>,
+                _: &(),
+                init: &mut DataInit<'_, Self>,
+            ) {
+                init.init(resource, ());
+            }
+        }
+    )*};
+}
+
+/// Un oggetto le cui richieste non interessano alle prove.
+macro_rules! ignored {
+    ($($interface:ty, $request:ty, $data:ty);* $(;)?) => {$(
+        impl Dispatch<$interface, $data> for State {
+            fn request(
+                _: &mut Self,
+                _: &Client,
+                _: &$interface,
+                _: $request,
+                _: &$data,
+                _: &DisplayHandle,
+                _: &mut DataInit<'_, Self>,
+            ) {
+            }
+        }
+    )*};
+}
+
+#[derive(Debug, PartialEq)]
+struct Dimensions(i32, i32);
+
+silent_global!(
+    WlCompositor,
+    XdgWmBase,
+    ZwlrLayerShellV1,
+    ExtSessionLockManagerV1
+);
+ignored! {
+    WlBuffer, wl_buffer::Request, Dimensions;
+    WlCallback, wl_callback::Request, ();
+    WlOutput, wl_output::Request, ();
+    WlRegion, wl_region::Request, ();
+    WlTouch, wl_touch::Request, ();
+    XdgWmBase, xdg_wm_base::Request, ();
+}
+
+impl GlobalDispatch<WlShm, ()> for State {
+    fn bind(
+        _: &mut Self,
+        _: &DisplayHandle,
+        _: &Client,
+        resource: New<WlShm>,
+        _: &(),
+        init: &mut DataInit<'_, Self>,
+    ) {
+        let shm = init.init(resource, ());
+        shm.format(wl_shm::Format::Argb8888);
+        shm.format(wl_shm::Format::Xrgb8888);
+    }
+}
+
+impl GlobalDispatch<WlOutput, ()> for State {
+    fn bind(
+        _: &mut Self,
+        _: &DisplayHandle,
+        _: &Client,
+        resource: New<WlOutput>,
+        _: &(),
+        init: &mut DataInit<'_, Self>,
+    ) {
+        let output = init.init(resource, ());
+        output.geometry(
+            0,
+            0,
+            60,
+            100,
+            wl_output::Subpixel::Unknown,
+            "prova".into(),
+            "prova".into(),
+            wl_output::Transform::Normal,
+        );
+        output.mode(wl_output::Mode::Current, WIDTH, HEIGHT, 60_000);
+        output.scale(1);
+        output.done();
+    }
+}
+
+impl GlobalDispatch<WlSeat, ()> for State {
+    fn bind(
+        _: &mut Self,
+        _: &DisplayHandle,
+        _: &Client,
+        resource: New<WlSeat>,
+        _: &(),
+        init: &mut DataInit<'_, Self>,
+    ) {
+        let seat = init.init(resource, ());
+        seat.capabilities(wl_seat::Capability::Touch);
+    }
+}
+
+impl Dispatch<WlSeat, ()> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        _: &WlSeat,
+        request: wl_seat::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        match request {
+            wl_seat::Request::GetTouch { id } => state.touches.push(init.init(id, ())),
+            wl_seat::Request::Release => {}
+            _ => state.violation("puntatore o tastiera chiesti a un seat di solo tocco"),
+        }
+    }
+}
+
+impl Dispatch<WlShm, ()> for State {
+    fn request(
+        _: &mut Self,
+        _: &Client,
+        _: &WlShm,
+        request: wl_shm::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        if let wl_shm::Request::CreatePool { id, .. } = request {
+            init.init(id, ());
+        }
+    }
+}
+
+impl Dispatch<WlShmPool, ()> for State {
+    fn request(
+        _: &mut Self,
+        _: &Client,
+        _: &WlShmPool,
+        request: wl_shm_pool::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        if let wl_shm_pool::Request::CreateBuffer {
+            id, width, height, ..
+        } = request
+        {
+            init.init(id, Dimensions(width, height));
+        }
+    }
+}
+
+impl Dispatch<WlCompositor, ()> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        _: &WlCompositor,
+        request: wl_compositor::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        match request {
+            wl_compositor::Request::CreateSurface { id } => {
+                let surface = init.init(id, ());
+                state.surfaces.insert(surface.id(), Surface::default());
+            }
+            wl_compositor::Request::CreateRegion { id } => {
+                init.init(id, ());
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<WlSurface, ()> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        surface: &WlSurface,
+        request: wl_surface::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        match request {
+            wl_surface::Request::Attach { buffer, .. } => {
+                if let Some(surface) = state.surfaces.get_mut(&surface.id()) {
+                    surface.pending = Some(buffer);
+                }
+            }
+            wl_surface::Request::Frame { callback } => {
+                let callback = init.init(callback, ());
+                if let Some(surface) = state.surfaces.get_mut(&surface.id()) {
+                    surface.frames.push(callback);
+                }
+            }
+            wl_surface::Request::Commit => state.commit(surface),
+            _ => {}
+        }
+    }
+
+    fn destroyed(state: &mut Self, _: ClientId, surface: &WlSurface, _: &()) {
+        let gone = state.surfaces.remove(&surface.id());
+        if state.target.as_ref() == Some(surface) {
+            state.target = None;
+        }
+        if gone.is_some_and(|surface| surface.role.is_some()) {
+            state.tell(Event::ClientGone);
+        }
+    }
+}
+
+impl Dispatch<ZwlrLayerShellV1, ()> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        _: &ZwlrLayerShellV1,
+        request: zwlr_layer_shell_v1::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        if let zwlr_layer_shell_v1::Request::GetLayerSurface {
+            id,
+            surface,
+            namespace,
+            ..
+        } = request
+        {
+            let layer = init.init(id, surface.clone());
+            if let Some(surface) = state.surfaces.get_mut(&surface.id()) {
+                surface.role = Some(Role::Layer {
+                    surface: layer,
+                    namespace,
+                    size: (0, 0),
+                    zone: 0,
+                    configured: false,
+                });
+            }
+        }
+    }
+}
+
+impl Dispatch<ZwlrLayerSurfaceV1, WlSurface> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        _: &ZwlrLayerSurfaceV1,
+        request: zwlr_layer_surface_v1::Request,
+        surface: &WlSurface,
+        _: &DisplayHandle,
+        _: &mut DataInit<'_, Self>,
+    ) {
+        let Some(Surface {
+            role: Some(Role::Layer { size, zone, .. }),
+            ..
+        }) = state.surfaces.get_mut(&surface.id())
+        else {
+            return;
+        };
+        match request {
+            zwlr_layer_surface_v1::Request::SetSize { width, height } => {
+                *size = (width as i32, height as i32);
+            }
+            zwlr_layer_surface_v1::Request::SetExclusiveZone { zone: asked } => *zone = asked,
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<ExtSessionLockManagerV1, ()> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        _: &ExtSessionLockManagerV1,
+        request: ext_session_lock_manager_v1::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        if let ext_session_lock_manager_v1::Request::Lock { id } = request {
+            state.lock = Some(init.init(id, ()));
+        }
+    }
+}
+
+impl Dispatch<ExtSessionLockV1, ()> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        _: &ExtSessionLockV1,
+        request: ext_session_lock_v1::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        match request {
+            ext_session_lock_v1::Request::GetLockSurface { id, surface, .. } => {
+                let lock_surface = init.init(id, surface.clone());
+                let serial = state.next_serial();
+                if let Some(surface) = state.surfaces.get_mut(&surface.id()) {
+                    surface.role = Some(Role::Lock { acked: false });
+                }
+                lock_surface.configure(serial, WIDTH as u32, HEIGHT as u32);
+            }
+            ext_session_lock_v1::Request::UnlockAndDestroy if state.locked => {
+                state.locked = false;
+                state.tell(Event::Unlocked);
+            }
+            ext_session_lock_v1::Request::UnlockAndDestroy => {
+                state.violation("sblocco prima di locked")
+            }
+            ext_session_lock_v1::Request::Destroy if state.locked => {
+                state.violation("destroy a sessione bloccata");
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<ExtSessionLockSurfaceV1, WlSurface> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        _: &ExtSessionLockSurfaceV1,
+        request: ext_session_lock_surface_v1::Request,
+        surface: &WlSurface,
+        _: &DisplayHandle,
+        _: &mut DataInit<'_, Self>,
+    ) {
+        if let ext_session_lock_surface_v1::Request::AckConfigure { .. } = request
+            && let Some(Surface {
+                role: Some(Role::Lock { acked }),
+                ..
+            }) = state.surfaces.get_mut(&surface.id())
+        {
+            *acked = true;
+        }
+    }
+}

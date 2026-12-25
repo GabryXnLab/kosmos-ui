@@ -1,6 +1,6 @@
 # Kosmos · plot
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 236 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 246 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `angle`
 
@@ -962,6 +962,58 @@ pub fn grow(r: Rect, vertical: bool, zero_px: f32, k: f32) -> Rect {
 pub const H: f32 = 104.;
 ```
 
+### `hatch_lines`
+
+`kosmos::hatch_lines` · `crates/kosmos/src/plot/state_timeline.rs`
+
+Tratti del tratteggio a 45° (dal basso a sinistra all'alto a destra) che attraversano il rettangolo `(x, y, larghezza, altezza)`, già tagliati ai bordi: `((x0, y0), (x1, y1))`, un tratto ogni `step` px in orizzontale.
+
+```rust
+pub fn hatch_lines(x: f32, y: f32, w: f32, h: f32, step: f32) -> Vec<((f32, f32), (f32, f32))> {
+```
+
+### `heat_cells`
+
+`kosmos::heat_cells` · `crates/kosmos/src/plot/heatmap.rs`
+
+Celle di una riga di `cols` colonne larga `width` px: `(x, larghezza, opacità)` dal bordo sinistro, `None` = ignoto (anche un valore non finito e le colonne oltre la fine di `values`, così le righe corte restano allineate).
+
+```rust
+pub fn heat_cells(values: &[Option<f32>], cols: usize, width: f32) -> Vec<(f32, f32, Option<f32>)> {
+```
+
+### `Heatmap`
+
+`kosmos::Heatmap` · `crates/kosmos/src/plot/heatmap.rs`
+
+Mappa di calore: `Heatmap::new([HeatRow::new("lun", [Some(0.2), None, Some(0.9)])])` `.ticks([(0., "00"), (0.5, "12"), (1., "24")])`. Colonne = la riga più lunga. Altezza = righe × (cella + 2 px) (+ 16 con le tacche): niente altezza fissa attorno.
+
+```rust
+pub struct Heatmap {
+}  // campi non pub omessi
+    pub fn new(rows: impl IntoIterator<Item = HeatRow>) -> Self {
+    // Tacche dell'asse x sotto le righe: `(frazione 0-1 della larghezza, testo)`; 0 a sinistra, 1 a destra, le altre
+    pub fn ticks<S: Into<SharedString>>(mut self, ticks: impl IntoIterator<Item = (f32, S)>) -> Self {
+    // Larghezza della colonna delle etichette (92 px di base); `px(0.)` la toglie.
+    pub fn label_width(mut self, w: Pixels) -> Self {
+    // Altezza di una cella (18 px di base; 14 per una mappa compatta come 7 giorni × 24 ore).
+    pub fn cell_height(mut self, h: Pixels) -> Self {
+    // Colore pieno delle celle, da un token (`palette.series(1)`); di base l'accento del preset.
+    pub fn color(mut self, c: Hsla) -> Self {
+```
+
+### `HeatRow`
+
+`kosmos::HeatRow` · `crates/kosmos/src/plot/heatmap.rs`
+
+Riga della mappa: etichetta e un valore per colonna, 0-1 (fuori intervallo si taglia), `None` = ignoto.
+
+```rust
+pub struct HeatRow {
+}  // campi non pub omessi
+    pub fn new(label: impl Into<SharedString>, values: impl IntoIterator<Item = Option<f32>>) -> Self {
+```
+
 ### `height_for`
 
 `kosmos::plot::chart::graph_geom::height_for` · `crates/kosmos/src/plot/chart/graph_geom.rs`
@@ -970,6 +1022,26 @@ Altezza del disegno con `lines` righe d'etichetta: ogni riga oltre la prima alza
 
 ```rust
 pub fn height_for(l: &Layout, lines: usize) -> f32 {
+```
+
+### `HIST_GAP`
+
+`kosmos::plot::chart::bars_geom::HIST_GAP` · `crates/kosmos/src/plot/chart/bars_geom.rs`
+
+Fessura fra due classi contigue di un istogramma.
+
+```rust
+pub const HIST_GAP: f32 = 1.;
+```
+
+### `histogram_layout`
+
+`kosmos::plot::chart::bars_geom::histogram_layout` · `crates/kosmos/src/plot/chart/bars_geom.rs`
+
+Come [`layout`] ma per un istogramma: le barre riempiono il passo lasciando solo `HIST_GAP` px fra una classe e l'altra, senza tetto di larghezza; le serie affiancate si dividono la classe senza fessura.
+
+```rust
+pub fn histogram_layout(extent: f32, cats: usize, slots: usize) -> Layout {
 ```
 
 ### `id_hash`
@@ -1142,6 +1214,8 @@ pub struct Layout {
     pub gap: f32,
     pub slots: usize,
 }  // campi non pub omessi
+    // Pixel di una posizione categoriale frazionaria: 0 è l'inizio della prima categoria, 1 la sua fine (e l'inizio
+    pub fn at(&self, pos: f64) -> f32 {
     // Inizio e lunghezza della barra `slot` della categoria `cat`, centrata nel suo passo.
     pub fn bar_span(&self, cat: usize, slot: usize) -> (f32, f32) {
     // Categoria sotto la coordinata `pos` (px dall'inizio dell'asse delle categorie).
@@ -2868,6 +2942,64 @@ Tratti `[serie][categoria]`. Affiancate: ognuna parte da zero. Impilate: i valor
 
 ```rust
 pub fn stack(values: &[&[f64]], hidden: &[bool], mode: Mode) -> Vec<Vec<Span>> {
+```
+
+### `state_spans`
+
+`kosmos::state_spans` · `crates/kosmos/src/plot/state_timeline.rs`
+
+Segmenti di una riga larga `width` px: `(stato, x, larghezza)` dal bordo sinistro. Durate non finite o non positive si scartano; una riga senza durate è tutta ignota (non vuota). Fra due segmenti resta `SEG_GAP`, ognuno è largo almeno `SEG_MIN`.
+
+```rust
+pub fn state_spans(segments: &[(StateKind, f32)], width: f32) -> Vec<(StateKind, f32, f32)> {
+```
+
+### `StateKind`
+
+`kosmos::StateKind` · `crates/kosmos/src/plot/state_timeline.rs`
+
+Stato di un segmento. `Unknown` = non letto (tratteggio), `Off` = spento di proposito (`fg3` tenue), `Run` = in esecuzione (accento; se il preset ha `info` uguale all'accento, come Athena, `series(5)` per non confonderlo con `Info`).
+
+```rust
+pub enum StateKind {
+    Ok,
+    Warn,
+    Err,
+    Off,
+    Unknown,
+    Info,
+    Run,
+}
+    // Riempimento del segmento; `None` per `Unknown`, che si disegna tratteggiato (anche nelle legende dell'app).
+    pub fn color(self, p: &Palette) -> Option<Hsla> {
+```
+
+### `StateRow`
+
+`kosmos::StateRow` · `crates/kosmos/src/plot/state_timeline.rs`
+
+Riga della timeline: etichetta e segmenti `(stato, durata)` in ordine di tempo; la durata è in qualunque unità, conta solo la proporzione sul totale della riga.
+
+```rust
+pub struct StateRow {
+}  // campi non pub omessi
+    pub fn new(label: impl Into<SharedString>, segments: impl IntoIterator<Item = (StateKind, f32)>) -> Self {
+```
+
+### `StateTimeline`
+
+`kosmos::StateTimeline` · `crates/kosmos/src/plot/state_timeline.rs`
+
+Timeline di stati: `StateTimeline::new(vec![StateRow::new("api", [(StateKind::Ok, 90.), (StateKind::Err, 10.)])])` `.ticks([(0., "24 h fa"), (1., "ora")])`. Altezza = righe × 22 px (+ 18 con le tacche): niente altezza fissa attorno.
+
+```rust
+pub struct StateTimeline {
+}  // campi non pub omessi
+    pub fn new(rows: impl IntoIterator<Item = StateRow>) -> Self {
+    // Tacche dell'asse x sotto le righe: `(frazione 0-1 della larghezza, testo)`; 0 si allinea a sinistra, 1 a destra,
+    pub fn ticks<S: Into<SharedString>>(mut self, ticks: impl IntoIterator<Item = (f32, S)>) -> Self {
+    // Larghezza della colonna delle etichette (104 px di base); `px(0.)` la toglie (una riga sola in una card).
+    pub fn label_width(mut self, w: Pixels) -> Self {
 ```
 
 ### `stride`

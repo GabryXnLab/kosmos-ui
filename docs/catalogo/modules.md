@@ -1,6 +1,6 @@
 # Kosmos · modules
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 165 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 168 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `apply_filters`
 
@@ -1733,6 +1733,28 @@ pub struct Row(Lay);
     pub fn new() -> Self {
 ```
 
+### `safe_insets`
+
+`kosmos::safe_insets` · `crates/kosmos/src/modules/safe_area.rs`
+
+I margini dati con [`set_safe_insets`]; zero se l'app non ne ha dati.
+
+```rust
+pub fn safe_insets(window: &Window, cx: &App) -> Edges<Pixels> {
+```
+
+### `SafeArea`
+
+`kosmos::SafeArea` · `crates/kosmos/src/modules/safe_area.rs`
+
+Contenitore che rientra il contenuto dei margini sicuri della finestra. Si veste come un `div`: il fondo dato qui copre tutto, margini compresi. Il padding è quello dei margini: un padding proprio va sul figlio. Annidata in un'altra `SafeArea` non aggiunge niente. `SafeArea::new().size_full().bg(p.bg).child(vista)`, con `set_safe_insets(..)` quando cambiano.
+
+```rust
+pub struct SafeArea {
+}  // campi non pub omessi
+    pub fn new() -> Self {
+```
+
 ### `SchemaEvent`
 
 `kosmos::SchemaEvent` · `crates/kosmos/src/modules/settings_schema/mod.rs`
@@ -1831,6 +1853,16 @@ pub struct Section {
     pub fn badge(mut self, b: impl Into<SharedString>) -> Self {
     // Una linea sottile sopra questa sezione nel rail: separa i gruppi (es. lavoro / profilo e impostazioni).
     pub fn separated(mut self) -> Self {
+```
+
+### `set_safe_insets`
+
+`kosmos::set_safe_insets` · `crates/kosmos/src/modules/safe_area.rs`
+
+Margini sicuri di `window`, in pixel logici. Ridisegna la finestra solo se cambiano.
+
+```rust
+pub fn set_safe_insets(insets: Edges<Pixels>, window: &mut Window, cx: &mut App) {
 ```
 
 ### `SettingChanged`
@@ -2477,7 +2509,7 @@ pub fn tour_anchor(key: impl Into<SharedString>, element: impl IntoElement) -> D
 
 `kosmos::tour_anchor_bounds` · `crates/kosmos/src/modules/tour/anchor.rs`
 
-Limiti, nell'ultimo fotogramma, dell'elemento marcato `key`; `None` se non è mai stato disegnato.
+Limiti, nell'ultimo fotogramma, dell'elemento marcato `key`; `None` se non è disegnato (mai, o non più).
 
 ```rust
 pub fn anchor_bounds(cx: &App, key: &str) -> Option<Bounds<Pixels>> {

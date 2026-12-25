@@ -52,8 +52,10 @@ impl RenderOnce for Switch {
             .disabled(!self.enabled)
             .checked(on)
             .activate(self.on_click)
-            .build(c.switch_h / 2., window, cx, |lv, d| {
-                d.flex()
+            .build(if c.for_finger() { c.min_target / 2. } else { c.switch_h / 2. }, window, cx, |lv, d| {
+                // La pista sta in un figlio: da dito il controllo è più grande di lei senza gonfiarla.
+                let track = div()
+                    .flex()
                     .flex_none()
                     .items_center()
                     // Il `Button` di base centra: a pos 0 il pollice deve stare all'inizio della pista.
@@ -66,7 +68,13 @@ impl RenderOnce for Switch {
                     // Il bordo c'è sempre (trasparente da acceso): il pollice si sposta col margine e il bordo non lo scatta.
                     .border_1()
                     .border_color(if on { gpui_kit::transparent_black() } else { off(lv, p.line_strong) })
-                    .child(div().size(knob).ml(travel * pos).rounded_full().bg(off(lv, thumb)))
+                    .child(div().size(knob).ml(travel * pos).rounded_full().bg(off(lv, thumb)));
+                d.flex()
+                    .flex_none()
+                    .items_center()
+                    .justify_center()
+                    .when(c.for_finger(), |d| d.min_w(c.min_target).min_h(c.min_target))
+                    .child(track)
             })
     }
 }

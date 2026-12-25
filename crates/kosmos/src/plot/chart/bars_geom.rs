@@ -64,6 +64,8 @@ pub struct Layout {
 const GROUP_FILL: f32 = 0.72;
 pub const MAX_BAR: f32 = 34.;
 const SLOT_GAP: f32 = 3.;
+/// Fessura fra due classi contigue di un istogramma.
+pub const HIST_GAP: f32 = 1.;
 
 /// `extent` px divisi in `cats` categorie; `slots` barre per gruppo (1 se impilate). Il gruppo occupa il 72 % del
 /// passo, ogni barra al più `MAX_BAR` px.
@@ -75,7 +77,21 @@ pub fn layout(extent: f32, cats: usize, slots: usize) -> Layout {
     Layout { pitch, bar, gap, slots }
 }
 
+/// Come [`layout`] ma per un istogramma: le barre riempiono il passo lasciando solo `HIST_GAP` px fra una classe e
+/// l'altra, senza tetto di larghezza; le serie affiancate si dividono la classe senza fessura.
+pub fn histogram_layout(extent: f32, cats: usize, slots: usize) -> Layout {
+    let slots = slots.max(1);
+    let pitch = extent / cats.max(1) as f32;
+    Layout { pitch, bar: ((pitch - HIST_GAP) / slots as f32).max(1.), gap: 0., slots }
+}
+
 impl Layout {
+    /// Pixel di una posizione categoriale frazionaria: 0 è l'inizio della prima categoria, 1 la sua fine (e l'inizio
+    /// della seconda), `cats` la fine dell'ultima. Serve ai marcatori (il p95 di un istogramma a 6,2 classi).
+    pub fn at(&self, pos: f64) -> f32 {
+        pos as f32 * self.pitch
+    }
+
     /// Inizio e lunghezza della barra `slot` della categoria `cat`, centrata nel suo passo.
     pub fn bar_span(&self, cat: usize, slot: usize) -> (f32, f32) {
         let group = self.bar * self.slots as f32 + self.gap * (self.slots - 1) as f32;
@@ -130,7 +146,8 @@ pub fn grow(r: Rect, vertical: bool, zero_px: f32, k: f32) -> Rect {
 /// Sposta lungo un asse l'etichetta `[start, start+len]` se la linea di riferimento a `line` la attraversa: verso la
 /// fine dell'asse (`after`, oltre la linea) o verso l'inizio (prima della linea), con `pad` di respiro.
 pub fn clear_of_line(start: f32, len: f32, line: f32, after: bool, pad: f32) -> f32 {
-    if line < start - pad || line > start + len + pad {
+    // Una linea ignota (NaN) non sta nell'intervallo: l'etichetta resta dov'è.
+    if !(start - pad..=start + len + pad).contains(&line) {
         return start;
     }
     if after { line + pad } else { line - len - pad }
@@ -191,6 +208,29 @@ mod tests {
     }
 
     #[test]
+    fn histogram_bars_are_contiguous_with_one_pixel_gap() {
+        let h = histogram_layout(330., 11, 1);
+        assert_eq!((h.pitch, h.bar, h.gap), (30., 30. - HIST_GAP, 0.));
+        let (s0, w0) = h.bar_span(0, 0);
+        let (s1, _) = h.bar_span(1, 0);
+        assert!((s1 - (s0 + w0) - HIST_GAP).abs() < 1e-4, "fra due classi c'è solo la fessura");
+        assert!((s0 - HIST_GAP * 0.5).abs() < 1e-4);
+        assert!(histogram_layout(3300., 11, 1).bar > MAX_BAR, "nessun tetto di larghezza");
+        let g = histogram_layout(330., 11, 2);
+        let ((a, wa), (b, wb)) = (g.bar_span(3, 0), g.bar_span(3, 1));
+        assert!((b - (a + wa)).abs() < 1e-4 && (wa - wb).abs() < 1e-4, "serie affiancate senza fessura");
+        assert_eq!(histogram_layout(5., 100, 1).bar, 1., "mai sotto 1 px");
+    }
+
+    #[test]
+    fn fractional_position_is_in_category_units() {
+        let h = histogram_layout(330., 11, 1);
+        assert!((h.at(6.2) - 186.).abs() < 1e-3, "p95 a 6,2 classi");
+        assert_eq!((h.at(0.), h.at(11.)), (0., 330.));
+        assert_eq!(layout(300., 3, 1).at(1.5), 150., "vale anche fuori dall'istogramma: 1,5 è il centro della seconda");
+    }
+
+    #[test]
     fn category_hit_test() {
         let l = layout(300., 3, 1);
         assert_eq!(l.category_at(0., 3), Some(0));
@@ -230,5 +270,18 @@ mod tests {
         assert_eq!(clear_of_line(100., 30., 110., true, 3.), 113.);
         // sul bordo (entro il respiro) si sposta
         assert_eq!(clear_of_line(40., 13., 55., false, 3.), 55. - 13. - 3.);
+    }
+
+    #[test]
+    fn un_riferimento_ignoto_non_sposta_le_etichette() {
+        assert_eq!(clear_of_line(40., 13., f32::NAN, false, 3.), 40.);
+        assert_eq!(clear_of_line(40., 13., f32::NAN, true, 3.), 40.);
+    }
+
+    #[test]
+    fn infinito_e_serie_vuote_valgono_zero() {
+        let s = stack(&[&[f64::INFINITY, f64::NEG_INFINITY, f64::NAN], &[]], &[], Mode::Stacked);
+        assert_eq!(value_extent(&s), (0., 0.));
+        assert!(stack(&[], &[], Mode::Grouped).is_empty());
     }
 }

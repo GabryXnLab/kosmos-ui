@@ -4,9 +4,9 @@ use gpui_kit::base::{POPUP_PRIORITY, Placement, Positioner};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
-use super::anchor::anchor_bounds;
+use super::anchor::anchor_bounds_in;
 use crate::modules::layout::insets;
-use super::place::{center_coach, place_coach, scrim_rects};
+use super::place::{card_width, center_coach, place_coach, scrim_rects};
 use super::Tour;
 use crate::{Button, ButtonSize, IconName, Kosmos, Palette, Pill, Tone, TypeStyled};
 
@@ -69,8 +69,17 @@ impl Render for Tour {
         let at = self.flow.at();
         let (step, total) = (self.steps[at].clone(), self.steps.len());
         let win = window.viewport_size();
-        let target = anchor_bounds(cx, &step.anchor).map(|b| b.dilate(px(RING_PAD)));
-        let width = s.inspector_w;
+        let target = anchor_bounds_in(cx, window.window_handle().window_id(), &step.anchor).map(|b| b.dilate(px(RING_PAD)));
+        if target.is_some() {
+            // Se in questo fotogramma il bersaglio sparisce lo si sa solo dopo: un altro disegno porta la scheda al centro.
+            let key = step.anchor.clone();
+            window.on_next_frame(move |window, cx| {
+                if anchor_bounds_in(cx, window.window_handle().window_id(), &key).is_none() {
+                    window.refresh();
+                }
+            });
+        }
+        let width = card_width(s.inspector_w, win.width, px(MARGIN));
         let measured = self.card.get();
         // Prima misura: altezza stimata dalla larghezza, poi la scheda rimanda un fotogramma con quella vera.
         let card = size(width, if measured.height > Pixels::ZERO { measured.height } else { width * 0.6 });

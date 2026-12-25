@@ -9,6 +9,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 use kosmos::overlays::{self, Command, Dialog, DialogAction, Sheet, Side, Toast};
 use kosmos::*;
+use kosmos::Text;
 
 // --- come si parte: font, tema, tasti, radice con overlay
 fn main() {
@@ -28,9 +29,13 @@ fn main() {
         .detach();
         let bounds = Bounds::centered(None, window_size(size(px(1180.), px(780.))), cx);
         let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
-        if open_window(options, cx, |window, cx| overlays::root(cx.new(|_| Home), window, cx)).is_err() {
-            cx.quit();
-        }
+        let opened = open_window(options, cx, |window, cx| overlays::root(cx.new(|_| Home), window, cx));
+        cx.spawn(async move |cx| {
+            if opened.await.is_err() {
+                cx.update(|cx| cx.quit());
+            }
+        })
+        .detach();
     });
 }
 
@@ -640,6 +645,59 @@ fn tool_launcher(window: &mut Window, cx: &mut App) -> Entity<ToolGrid> {
     grid
 }
 
+// contenitori da tocco: lo stato (aperto, pagina, in aggiornamento) è della vista
+struct Tocco {
+    aperto: bool,
+    pagina: usize,
+    aggiorna: bool,
+    /// Un gesto riconosciuto altrove (il compositore) guida il foglio finché è `Some`.
+    spinta: Option<f32>,
+}
+
+impl Render for Tocco {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let righe = PullToRefresh::new("posta", self.aggiorna)
+            .title("Posta")
+            .on_refresh({
+                let vista = cx.entity();
+                move |_, cx| {
+                    vista.update(cx, |v, cx| {
+                        v.aggiorna = true;
+                        cx.notify();
+                    })
+                }
+            })
+            .child(
+                SwipeRow::new("riga-1", ListRow::new("messaggio-1", "Messaggio"))
+                    .leading([SwipeAction::new("Fissa", IconName::Pin).on_click(|_, _| {})])
+                    .trailing([SwipeAction::new("Archivia", IconName::Archive).on_click(|_, _| {})]),
+            );
+        let foglio = BottomSheet::new("foglio", "Dettagli")
+            .stops([0.5, 1.])
+            .open(self.aperto)
+            .progress(self.spinta)
+            .on_open_change({
+                let vista = cx.entity();
+                move |aperto, _, cx| {
+                    vista.update(cx, |v, cx| {
+                        v.aperto = aperto;
+                        cx.notify();
+                    })
+                }
+            })
+            .body(Text::body("Corpo del foglio"));
+        div().relative().size_full().child(PageView::new("pagine", 2, self.pagina, |i, _, _| Text::body(format!("Pagina {}", i + 1))).on_change({
+            let vista = cx.entity();
+            move |i, _, cx| {
+                vista.update(cx, |v, cx| {
+                    v.pagina = i;
+                    cx.notify();
+                })
+            }
+        })).child(righe).child(foglio)
+    }
+}
+
 /// Il lessico «strumento» del launcher di Athena sopra i testi neutri di `ToolGridLabels` (l'app lo mette con `set_labels`).
 pub fn tool_lexicon() -> Labels {
     let mut l = Labels::italian();
@@ -650,4 +708,20 @@ pub fn tool_lexicon() -> Labels {
         ..l.tool_grid
     };
     l
+}
+
+// --- tocco: notifica, controllo rapido, cursore grande; la tastiera è un'entità che emette `KeyboardEvent`
+fn tocco(volume: &Entity<SliderState>) -> impl IntoElement {
+    use kosmos::touch::{Notification, NotificationAction, QuickToggle, ToggleState, TouchSlider};
+    div()
+        .child(Notification::new("n", "Copia in corso").app("File").time("Adesso").progress(Some(0.3)).action(NotificationAction::new("Annulla", |_, _, _| {})).on_dismiss(|_, _, _| {}))
+        .child(QuickToggle::new("wifi", IconName::Wifi, "Wi-Fi", ToggleState::On).state_text("Casa").wide(true).on_toggle(|_, _, _| {}).on_details(|_, _, _| {}))
+        .child(TouchSlider::new(volume).icon(IconName::Volume2).label("Volume"))
+}
+
+fn tastiera_da_tocco(cx: &mut App) -> Entity<kosmos::touch::TouchKeyboard> {
+    use kosmos::touch::keyboard::{ENGLISH, ITALIAN, KeyboardEvent, TouchKeyboard};
+    let kb = cx.new(|cx| TouchKeyboard::new([&ITALIAN, &ENGLISH], cx));
+    cx.subscribe(&kb, |_, ev: &KeyboardEvent, _| eprintln!("{ev:?}")).detach();
+    kb
 }

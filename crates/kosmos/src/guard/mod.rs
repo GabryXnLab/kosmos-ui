@@ -10,17 +10,19 @@
 //! }
 //! ```
 //!
-//! Regole (`colore`, `raggio`, `durata`, `spaziatura`, `catena`, `renderer`, vedi [`RULES`]): ognuna conta le occorrenze
+//! Regole (`colore`, `raggio`, `durata`, `spaziatura`, `catena`, `renderer`, `tocco`, vedi [`RULES`]): ognuna conta le occorrenze
 //! per file e il messaggio dice cosa usare. Il **cricchetto** è un file nell'app con il conteggio per file e per regola:
 //! un conteggio che sale fa fallire il test; uno che scende senza che il file sia aggiornato anche (il messaggio dà il
 //! comando: `KOSMOS_GUARD_AGGIORNA=1 cargo test kosmos_guard`, che scrive solo verso il basso). Un file che non è nel
 //! cricchetto parte da zero su tutto, con una tolleranza di 1 catena ogni 100 righe di codice. Le eccezioni (canvas,
-//! paint a mano) stanno nel file del cricchetto con il motivo; niente `#[allow]` nel sorgente.
+//! paint a mano) stanno nel file del cricchetto con il motivo; niente `#[allow]` nel sorgente. Unica eccezione di riga:
+//! `// tocco: <motivo>` per la regola `tocco`, che elenca file:riga e dice cosa non vede ([`touch_lines`]).
 
 mod contrast;
 mod ratchet;
 mod rules;
 mod spacing;
+mod touch;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -30,6 +32,7 @@ pub use ratchet::Ratchet;
 use rules::code_lines;
 pub use rules::{RULES, Rule, count, style_literal};
 pub use spacing::spacing_counts;
+pub use touch::{TOUCH_COMPONENTS, touch_lines};
 
 const UPDATE_VAR: &str = "KOSMOS_GUARD_AGGIORNA";
 const UPDATE_CMD: &str = "KOSMOS_GUARD_AGGIORNA=1 cargo test kosmos_guard";
@@ -118,7 +121,11 @@ impl Guard {
                     None => 0,
                 };
                 if got > allowed {
-                    errors.push(format!("{rel}: {} sale a {got} (cricchetto {allowed}): {}", r.id, r.message));
+                    let mut at = String::new();
+                    if r.id == "tocco" {
+                        at = touch_lines(&text).iter().map(|n| format!("\n  {rel}:{n}")).collect();
+                    }
+                    errors.push(format!("{rel}: {} sale a {got} (cricchetto {allowed}): {}{at}", r.id, r.message));
                 } else if got < allowed && listed.is_some() && !update {
                     errors.push(format!("{rel}: {} scende a {got} (cricchetto {allowed}): aggiorna il cricchetto con `{UPDATE_CMD}`", r.id));
                 }

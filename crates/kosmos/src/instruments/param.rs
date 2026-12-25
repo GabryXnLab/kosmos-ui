@@ -217,7 +217,7 @@ impl Render for ParamRow {
                             .gap(sp.s1_5)
                             .type_style(k.theme.type_scale.body, None)
                             .text_color(p.fg2)
-                            .child(div().min_w_0().truncate().child(self.param.label.clone()))
+                            .child(div().min_w_0().truncate().child(crate::inspect::text(self.param.label.clone())))
                             .children(self.param.info.clone().map(|i| info_button(format!("param-info-{}", self.param.id), self.param.label.clone(), i))),
                     )
                     .child(div().flex_none().child({

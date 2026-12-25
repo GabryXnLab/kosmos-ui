@@ -10,7 +10,7 @@ use gpui_kit::*;
 use super::host::{OverlayRoot, with_host};
 use super::presence;
 use crate::inspect::{Inspect, Probe, Role};
-use crate::{Elevation, IconButton, IconName, Kosmos, Labels, TypeStyled};
+use crate::{Elevation, IconButton, IconName, Kosmos, Labels, TypeStyled, safe_insets};
 
 type Build = Rc<dyn Fn(&mut Window, &mut App) -> Sheet>;
 
@@ -107,9 +107,12 @@ impl OverlayRoot {
         let k = *Kosmos::get(cx);
         let (p, s, sp) = (*k.palette(), k.theme.shape, k.theme.space);
         let d = (st.build)(window, cx);
-        let width = sheet_width(d.width, s.control_h, window.viewport_size().width);
+        let safe = safe_insets(window, cx);
+        let width = sheet_width(d.width, s.control_h, window.viewport_size().width - safe.left - safe.right);
         let left = st.side.is_left();
-        let off = -(width * (1. - t));
+        // Il fondo dello sheet arriva al bordo: il margine di quel lato si aggiunge alla larghezza utile.
+        let panel_w = width + if left { safe.left } else { safe.right };
+        let off = -(panel_w * (1. - t));
         let header = div()
             .flex()
             .items_center()
@@ -137,16 +140,18 @@ impl OverlayRoot {
             .absolute()
             .top_0()
             .bottom_0()
-            .w(width)
+            .w(panel_w)
+            .pt(safe.top)
+            .pb(safe.bottom)
             .flex()
             .flex_col()
             .occlude()
             .bg(p.surface)
             .border_color(p.line_strong)
             .shadow(p.shadow(Elevation::Modal, s.card_shadow))
-            .map(|d| if left { d.left(off).border_r_1() } else { d.right(off).border_l_1() })
+            .map(|d| if left { d.left(off).pl(safe.left).border_r_1() } else { d.right(off).pr(safe.right).border_l_1() })
             .child(header)
-            .child(body);
+            .child(crate::inspect::scroll_area(body, "sheet-body", crate::inspect::ScrollAxis::Y, crate::inspect::Extent::Unknown));
         let scrim = div().absolute().inset_0().bg(p.scrim).opacity(t);
         let sheet = BaseSheet::new(cx)
             .focus_handle(st.focus.clone())

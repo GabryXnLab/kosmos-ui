@@ -21,6 +21,17 @@ impl Selection {
         Self { anchor: primary, primary, set }
     }
 
+    /// Da dove parte l'intervallo di Maiusc.
+    pub(crate) fn anchor(&self) -> Option<usize> {
+        self.anchor
+    }
+
+    /// Con l'ancora rimessa al suo posto dopo una rilettura; `None` lascia quella che c'è.
+    pub(crate) fn anchored_at(mut self, anchor: Option<usize>) -> Self {
+        self.anchor = anchor.or(self.anchor);
+        self
+    }
+
     /// La stessa selezione ridotta alle chiavi di `alive`; ancora e riga attiva cadono se la loro chiave non c'è più.
     pub fn retain_keys(&self, alive: &BTreeSet<usize>) -> Self {
         let keep = |k: &Option<usize>| k.filter(|k| alive.contains(k));

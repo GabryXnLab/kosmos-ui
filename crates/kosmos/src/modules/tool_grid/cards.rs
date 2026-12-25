@@ -13,7 +13,7 @@ use crate::{Card, IconName, Kosmos, MarkedText, TileSize, icon, mix};
 /// Testo con le parti trovate da `query` evidenziate; senza ricerca, il testo semplice.
 fn marked(text: &SharedString, query: &str, subsequence: bool) -> AnyElement {
     let marks = if query.trim().is_empty() { Vec::new() } else { match_marks(query, text, subsequence) };
-    if marks.is_empty() { text.clone().into_any_element() } else { MarkedText::new(text.clone(), &marks).into_any_element() }
+    if marks.is_empty() { crate::inspect::text(text.clone()) } else { MarkedText::new(text.clone(), &marks).into_any_element() }
 }
 
 /// Anello d'accento intorno alla card raggiunta con la tastiera: bordo pieno più un alone di `bar` px che non sposta il layout.
@@ -133,8 +133,8 @@ pub(super) fn mini_card(
                 .flex()
                 .flex_col()
                 .min_w_0()
-                .child(div().truncate().type_style(ty.body, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).child(t.name.clone()))
-                .child(div().truncate().type_style(ty.small, None).text_color(p.fg3).child(SharedString::from(category.to_string()))),
+                .child(div().truncate().type_style(ty.body, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).child(crate::inspect::text(t.name.clone())))
+                .child(div().truncate().type_style(ty.small, None).text_color(p.fg3).child(crate::inspect::text(category.to_string()))),
         )
         .on_click(move |_, w, cx| open(w, cx)); // componente: Card
     ringed(card, active, p.accent, s.r_lg, s.bar, p.shadow(crate::Elevation::Card, s.card_shadow))

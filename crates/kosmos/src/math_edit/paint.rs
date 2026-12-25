@@ -71,9 +71,8 @@ pub(super) fn paint_formula(window: &mut Window, cx: &mut App, s: &Scene) {
     if s.focused {
         let c = s.layout.caret(cursor);
         let bar = Rect { x: c.x - 1., y: c.y + 0.5, w: 2., h: (c.h - 1.).max(2.) };
-        let glow = BoxShadow { color: p.accent.opacity(0.6), offset: point(px(0.), px(0.)), blur_radius: px(6.), spread_radius: px(0.), inset: false };
         let b = Bounds::new(pt(o, bar.x, bar.y), size(px(bar.w), px(bar.h)));
-        window.paint_drop_shadows(b, Corners::all(px(1.)), &[glow]);
+        window.paint_drop_shadows(b, Corners::all(px(1.)), &p.caret_glow());
         quad(window, o, bar, p.accent, 1.);
     }
 }

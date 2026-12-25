@@ -4,6 +4,7 @@ use gpui_kit::*;
 
 use super::cursor::{Cursor, Motion, normalize, step};
 use super::model::{Node, Row, Shape, ShapeKind};
+use super::tree::{MAX_DEPTH, cluster_start, depth, sanitize};
 
 const UNDO_LIMIT: usize = 200;
 
@@ -44,6 +45,31 @@ struct Snapshot {
     cursor: Cursor,
 }
 
+/// Il documento prima di una composizione dell'IME, per toglierla per intero.
+pub(super) struct Mark {
+    row: Row,
+    cursor: Cursor,
+    anchor: Option<Cursor>,
+    undo: usize,
+}
+
+/// Dove comincia il termine che finisce in `i` (§3): lettere, cifre, sagome attaccate, senza operatori né spazi.
+fn left_term_start(nodes: &[Node], i: usize) -> usize {
+    let mut j = i;
+    while j > 0 {
+        let k = cluster_start(nodes, j - 1);
+        let belongs = match &nodes[k] {
+            Node::Shape(_) => true,
+            Node::Char(c) => c.is_alphanumeric() || *c == '.',
+        };
+        if !belongs {
+            break;
+        }
+        j = k;
+    }
+    j
+}
+
 pub struct Doc {
     pub(super) root: Row,
     pub(super) cursor: Cursor,
@@ -56,7 +82,9 @@ pub struct Doc {
 }
 
 impl Doc {
-    pub fn from_row(row: Row) -> Self {
+    /// La riga viene rimessa in forma: caselle nel numero giusto, niente caratteri di controllo, annidamento limitato.
+    pub fn from_row(mut row: Row) -> Self {
+        sanitize(&mut row, 0);
         let cursor = Cursor { path: vec![], index: row.0.len() };
         Self { root: row, cursor, anchor: None, undo: vec![], redo: vec![], typing: false }
     }
@@ -71,8 +99,9 @@ impl Doc {
 
     /// Per le prove e per chi riapre un documento con il cursore altrove.
     pub fn set_cursor(&mut self, cursor: Cursor) {
-        if self.root.at(&cursor.path).is_some_and(|r| cursor.index <= r.0.len()) {
-            self.cursor = cursor;
+        if let Some(r) = self.root.at(&cursor.path).filter(|r| cursor.index <= r.0.len()) {
+            let index = cluster_start(&r.0, cursor.index);
+            self.cursor = Cursor { path: cursor.path, index };
             self.anchor = None;
             self.typing = false;
         }
@@ -139,15 +168,45 @@ impl Doc {
         Some(Row(self.root.at(&self.cursor.path)?.0[lo..hi].to_vec()))
     }
 
-    pub fn replace_selection(&mut self, row: Row) {
+    pub fn replace_selection(&mut self, mut row: Row) {
+        sanitize(&mut row, self.cursor.path.len());
         self.checkpoint();
         self.take_selection();
         self.put_nodes(row.0);
     }
 
+    /// Una sagoma che supererebbe il tetto di annidamento non si inserisce.
     pub fn insert(&mut self, what: Insert) {
+        if !self.fits(&what) {
+            return;
+        }
         self.checkpoint();
         self.apply(what);
+    }
+
+    /// La sagoma, con ciò che avvolge, resta sotto il tetto.
+    fn fits(&self, what: &Insert) -> bool {
+        let Insert::Shape { wrap, .. } = what else { return true };
+        let Some(row) = self.root.at(&self.cursor.path) else { return false };
+        let taken = match (wrap, self.sel_range()) {
+            (Wrap::None, _) | (Wrap::Selection, None) => &[] as &[Node],
+            (_, Some((lo, hi))) => &row.0[lo..hi],
+            (Wrap::LeftTerm, None) => {
+                let i = self.cursor.index.min(row.0.len());
+                &row.0[left_term_start(&row.0, i)..i]
+            }
+        };
+        self.cursor.path.len() + 1 + depth(taken) <= MAX_DEPTH
+    }
+
+    pub(super) fn mark(&self) -> Mark {
+        Mark { row: self.root.clone(), cursor: self.cursor.clone(), anchor: self.anchor.clone(), undo: self.undo.len() }
+    }
+
+    pub(super) fn rewind(&mut self, m: Mark) {
+        (self.root, self.cursor, self.anchor) = (m.row, m.cursor, m.anchor);
+        self.undo.truncate(m.undo);
+        self.typing = false;
     }
 
     /// Toglie la selezione (se c'è) e la restituisce; il cursore va al suo inizio.
@@ -171,18 +230,11 @@ impl Doc {
         }
     }
 
-    /// Il termine a sinistra del cursore (§3): lettere, cifre, sagome attaccate, senza operatori né spazi; un
-    /// solo `Fence` tondo perde le parentesi.
+    /// Il termine a sinistra del cursore ([`left_term_start`]); un solo `Fence` tondo perde le parentesi.
     fn take_left_term(&mut self) -> Row {
         let Some(row) = self.root.at_mut(&self.cursor.path) else { return Row::default() };
         let i = self.cursor.index.min(row.0.len());
-        let mut j = i;
-        while j > 0 && match &row.0[j - 1] {
-            Node::Shape(_) => true,
-            Node::Char(c) => c.is_alphanumeric() || *c == '.',
-        } {
-            j -= 1;
-        }
+        let j = left_term_start(&row.0, i);
         let mut taken: Vec<Node> = row.0.drain(j..i).collect();
         self.cursor.index = j;
         if let [Node::Shape(Shape { kind: ShapeKind::Fence { open: '(', close: ')' }, slots })] = taken.as_mut_slice() {
@@ -195,7 +247,7 @@ impl Doc {
         match what {
             Insert::Text(s) => {
                 self.take_selection();
-                self.put_nodes(s.chars().map(Node::Char).collect());
+                self.put_nodes(s.chars().filter(|c| !c.is_control()).map(Node::Char).collect());
             }
             Insert::Shape { kind, wrap } => {
                 let selected = self.take_selection();
@@ -277,7 +329,7 @@ impl Doc {
         }
         let word: String = row.0[j..i].iter().filter_map(|n| if let Node::Char(c) = n { Some(*c) } else { None }).collect();
         let Some(cmd) = auto.iter().find(|a| a.word == word) else { return };
-        if auto.iter().any(|o| o.word != cmd.word && o.word.starts_with(cmd.word)) {
+        if auto.iter().any(|o| o.word != cmd.word && o.word.starts_with(cmd.word)) || !self.fits(&cmd.insert) {
             return;
         }
         if let Some(row) = self.root.at_mut(&self.cursor.path) {

@@ -29,7 +29,7 @@ pub(super) fn steps_list(steps: &[Step], scroll: bool, cx: &App) -> AnyElement {
     let mono = k.theme.fonts.mono;
     let list = div().id("wb-steps").flex().flex_col().gap(sp.s4);
     let list = if scroll { list.size_full().overflow_y_scroll() } else { list.w_full() };
-    list.children(steps.iter().enumerate().map(|(i, st)| {
+    let list = list.children(steps.iter().enumerate().map(|(i, st)| {
         let pill = step_badge(st, &Labels::get(cx).workbench).map(|(l, t)| Pill::new(l).tone(t));
         div()
             .flex()
@@ -58,8 +58,8 @@ pub(super) fn steps_list(steps: &[Step], scroll: bool, cx: &App) -> AnyElement {
                     .child(div().flex().items_center().gap(sp.s2).child(div().font_weight(FontWeight::SEMIBOLD).child(st.title.clone())).children(pill))
                     .child(div().font_family(mono).type_style(k.theme.type_scale.small, None).text_color(p.fg2).child(st.detail.clone())),
             )
-    }))
-    .into_any_element()
+    }));
+    if scroll { crate::inspect::tracked(list, "wb-steps", crate::inspect::ScrollAxis::Y) } else { list.into_any_element() }
 }
 
 /// Il contenuto di un risultato; `scroll` come in [`steps_list`].

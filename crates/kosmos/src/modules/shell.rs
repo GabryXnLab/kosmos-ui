@@ -210,7 +210,7 @@ impl RenderOnce for AppShell {
                     .type_style(k.theme.type_scale.body, None)
                     .text_color(p.fg3)
                     .child(icon(IconName::Search).size(s.icon).color(p.fg3))
-                    .child(div().flex_1().truncate().child(hint))
+                    .child(div().flex_1().truncate().child(crate::inspect::text(hint)))
                     .child(Kbd::new(shell.palette_shortcut.clone()))
             });
         let has_nav = self.nav.is_some() || self.breadcrumb.is_some();

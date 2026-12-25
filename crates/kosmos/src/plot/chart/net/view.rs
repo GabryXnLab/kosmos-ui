@@ -122,7 +122,7 @@ impl NetGraph {
     /// Nuovi dati: i nodi già presenti restano dove sono e la disposizione si aggiusta in pochi passi.
     pub fn set_graph(&mut self, nodes: Vec<NetNode>, edges: Vec<NetEdge>, cx: &mut Context<Self>) {
         self.st.replace(nodes, &edges);
-        cx.notify();
+        self.flush(cx);
     }
 
     /// Nodi evidenziati come selezione (la decide l'app, di solito in risposta a `NetEvent::Select`).
@@ -182,7 +182,7 @@ impl NetGraph {
         self.st.label_metrics = Metrics::for_size(f32::from(ink.size));
         self.st.prepare();
         // Un impulso percorre l'arco in due giri dello `Spinner`.
-        let flowing = !self.st.flows.is_empty() && !cx.reduce_motion();
+        let flowing = !self.st.flows.is_empty() && p.ambient_motion() && !cx.reduce_motion();
         let lap = Kosmos::get(cx).theme.motion.spin.as_secs_f32() * 2.;
         let secs = if flowing { self.born.elapsed().as_secs_f32() } else { 0. };
         let phase = if lap > 0. { secs / lap } else { 0. };

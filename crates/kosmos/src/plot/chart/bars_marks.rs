@@ -30,6 +30,19 @@ pub(super) fn band_extent(sub: bool) -> (f32, f32) {
     (8., 8. + b - 6.)
 }
 
+/// Fondo di una categoria evidenziata o sotto il cursore (`pitch`, `c`): colonna nelle verticali, riga intera del
+/// grafico (`frame`) nelle orizzontali.
+pub(super) fn band(w: &mut Window, (frame, area): (Bounds<Pixels>, Bounds<Pixels>), vertical: bool, sub: bool, (pitch, c): (f32, usize), tint: Hsla) {
+    let start = pitch * c as f32;
+    let bounds = if vertical {
+        let (up, extra) = band_extent(sub);
+        Bounds::new(point(area.origin.x + px(start + 2.), area.origin.y - px(up)), size(px(pitch - 4.), area.size.height + px(extra)))
+    } else {
+        Bounds::new(point(frame.origin.x + px(2.), area.origin.y + px(start + 1.)), size(frame.size.width - px(4.), px(pitch - 2.)))
+    };
+    w.paint_quad(fill(bounds, tint).corner_radii(px(10.)));
+}
+
 /// Linea tratteggiata a `at` pixel dall'origine dell'area e il suo nome (nel margine alto, a destra, se verticale; in alto al centro altrimenti: non toglie larghezza all'asse X né copre i valori).
 pub(super) fn reference(w: &mut Window, cx: &mut App, ink: &Ink, area: Bounds<Pixels>, vertical: bool, line: (f32, Hsla), name: (&str, Align)) {
     let (label, side) = name;

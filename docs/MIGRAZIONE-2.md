@@ -162,3 +162,32 @@ Aggiunte senza rottura: `Text::leading(ratio)` (alpha.12); `MasterDetail` ad alb
 `.collapsed`/`set_collapsed`/`MasterDetailToggle` (alpha.13); `Field::new(&stato).revealable()` su un `InputState` già
 mascherato, coi testi `Labels::field.reveal`/`conceal` (alpha.14); `IconButton::side` mai sotto il bersaglio minimo
 (alpha.15). Note per app e punti di revisione non corretti: `docs/f4-richieste/`.
+
+## Dopo alpha.20: gpui-kit 1.1 e GPUI ufficiale (B-04)
+
+Si sale tutto insieme: Kosmos, `gpui-kit` e toolchain. Note a monte: `gh release view v0.12.0 -R longbridge/gpui-kit` (e v0.13.0, v1.0.0, v1.1.0).
+
+| Cosa cambia | Come |
+|---|---|
+| `gpui-kit` è `=1.1.0`, il motore è la `gpui` ufficiale 0.3.0 | nel `Cargo.toml` dell'app `gpui-kit = { version = "=1.1.0", … }`; con `default-features = false` aggiungere la feature `"gpui-pre"` (nome storico: sceglie la GPUI ufficiale). Chi dipende da `gpui-pre` direttamente passa a `gpui = "=0.3.0"` |
+| Rust minimo 1.100 | `rust-toolchain.toml` a `1.100.1`, come Kosmos |
+| `gpui_kit::open_window` restituisce un `Task` | si attende l'esito in `cx.spawn(async move \|cx\| { if opened.await.is_err() { cx.update(\|cx\| cx.quit()) } }).detach()`. Se il `Task` cade la finestra non si apre. La chiusura che costruisce la vista è `'static`: `move` dove cattura variabili locali; ciò che serviva dopo l'apertura va dentro la chiusura (esempi `guscio`, `navigazione`) |
+| `panels::detach_to_window` restituisce `Task<Result<AnyWindowHandle>>` invece di `Result<…>` | si attende o si stacca (`.detach()`): se cade, la finestra non si apre. `FloatingPanel` non cambia firma |
+| X11 è la feature `x11` di `kosmos`, accesa di default | nessun ritocco. Per il solo Wayland: `default-features = false` su `kosmos` e nessuna `x11` sul `gpui-kit` dell'app |
+| `gpui_component::IconName` è `#[non_exhaustive]` | un `match` esaustivo aggiunge `_ =>` |
+| `Colorize::mix` di gpui-component: il fattore pesa sempre l'altro colore | chi la usa inverte il fattore |
+
+Cambi di comportamento a monte, a firma invariata: più righe incollate in un campo a riga singola diventano spazi; un campo che passa in sola
+lettura perde la cronologia di annullamento; Tab e frecce fanno scorrere l'area fino al controllo a fuoco; il font di sistema del tema di
+gpui-component (solo chi usa `install_tokens`) riceve il nome alla fine dell'aggiornamento che esegue `init`.
+
+## alpha.21, il resto: tocco, tema, ispettore
+
+| Cosa cambia | Come |
+|---|---|
+| `Theme` e `Palette` hanno il campo `profile` (`RenderProfile`) | un preset scritto per intero nell'app aggiunge `profile: Default::default()`; chi parte da un preset di Kosmos non fa nulla |
+| `Labels` ha `touch_keyboard`, `notification`, `quick_toggle`, `touch` | un `Labels { .. }` scritto per intero li aggiunge |
+| `SystemOptions` ha `follow_accent`, `SystemPrefs` ha `accent` | un letterale completo li aggiunge o usa `..Default::default()` |
+| `system::read_prefs` non è più pubblica | `install_system`: legge le preferenze e poi ne segue i cambiamenti a eventi, senza più processi periodici |
+| `Node` di `inspect` dice `truncated`, `clipped`, `scroll` | `None` vuol dire «non misurato», non «a posto» |
+| regola `tocco` di `kosmos::guard` | un'app col cricchetto aggiunge il conteggio di oggi per questa regola |

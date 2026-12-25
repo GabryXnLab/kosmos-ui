@@ -26,7 +26,7 @@ impl Styled for Subhead {
 impl RenderOnce for Subhead {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let p = *Kosmos::get(cx).palette();
-        let mut d = div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().text_color(p.fg2).font_weight(FontWeight::SEMIBOLD).child(self.text);
+        let mut d = div().min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis().text_color(p.fg2).font_weight(FontWeight::SEMIBOLD).child(crate::inspect::text(self.text));
         d.style().refine(&self.style);
         d
     }

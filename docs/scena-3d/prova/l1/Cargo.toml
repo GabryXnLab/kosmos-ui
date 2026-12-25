@@ -1,0 +1,17 @@
+[package]
+name = "l1"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+gpui = { package = "gpui-pre", version = "=0.3.14", default-features = false, features = ["wayland"] }
+gpui_platform = { package = "gpui-pre-platform", version = "=0.3.14", features = ["wayland"] }
+wgpu = { version = "30.0.2", default-features = false, features = ["std", "vulkan", "wgsl"] }
+smallvec = "1"
+bytemuck = { version = "1", features = ["derive"] }
+glam = { version = "0.30", features = ["bytemuck"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+pollster = "0.4"
+anyhow = "1"
+libc = "0.2"

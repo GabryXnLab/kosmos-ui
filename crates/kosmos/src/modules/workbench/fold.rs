@@ -30,7 +30,7 @@ impl Workbench {
             .on_click(cx.listener(open))
             .child(icon(IconSource::lucide("sliders-horizontal")).size(s.icon).color(p.accent))
             .child(div().flex_none().child(Text::overline(wl.params.clone())))
-            .child(div().flex_1().min_w_0().truncate().font_family(k.theme.fonts.mono).type_style(k.theme.type_scale.small, None).text_color(p.fg2).child(summary))
+            .child(div().flex_1().min_w_0().truncate().font_family(k.theme.fonts.mono).type_style(k.theme.type_scale.small, None).text_color(p.fg2).child(crate::inspect::text(summary)))
             .child(Button::new("wb-fields-edit", wl.params_edit.clone()).ghost().size(ButtonSize::Sm).icon(IconSource::lucide("chevron-down")).on_click(cx.listener(open))); // componente: Button
         Card::new().padding(s.r_sm).child(row).into_any_element()
     }

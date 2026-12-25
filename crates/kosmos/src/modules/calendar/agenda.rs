@@ -74,8 +74,8 @@ impl Calendar {
                                 div()
                                     .flex_1()
                                     .min_w_0()
-                                    .child(div().truncate().type_style(ty.body, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).child(e.title.clone()))
-                                    .children(e.subtitle.clone().map(|t| div().truncate().type_style(ty.small, None).text_color(p.fg3).child(t))),
+                                    .child(div().truncate().type_style(ty.body, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).child(crate::inspect::text(e.title.clone())))
+                                    .children(e.subtitle.clone().map(|t| div().truncate().type_style(ty.small, None).text_color(p.fg3).child(crate::inspect::text(t)))),
                             )
                     });
                     div()
@@ -95,6 +95,6 @@ impl Calendar {
         .track_scroll(&self.agenda_scroll)
         .flex_1()
         .min_h_0();
-        div().flex().flex_col().flex_1().min_h_0().child(list).into_any_element()
+        div().flex().flex_col().flex_1().min_h_0().child(crate::inspect::scroll_area(list, "cal-agenda", crate::inspect::ScrollAxis::Y, crate::inspect::Extent::Handle(self.agenda_scroll.0.borrow().base_handle.clone()))).into_any_element()
     }
 }

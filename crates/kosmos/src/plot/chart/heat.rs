@@ -425,4 +425,11 @@ mod tests {
         let h = CalendarHeatmap::new().days(vec![((2026, 11, 1), 1.), ((2026, 11, 1), 2.)]);
         assert_eq!(h.value(days_from_civil((2026, 11, 1))), Some(2.));
     }
+
+    #[test]
+    fn an_infinite_value_is_unknown_and_a_single_value_gets_the_top_level() {
+        let h = CalendarHeatmap::new().days(vec![((2026, 11, 1), f64::INFINITY), ((2026, 11, 2), 7.)]);
+        assert_eq!(h.value(days_from_civil((2026, 11, 1))), None);
+        assert_eq!(level_of(7., &h.thresholds), 4);
+    }
 }

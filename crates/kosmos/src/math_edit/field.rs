@@ -7,7 +7,7 @@ use std::rc::Rc;
 use gpui_kit::*;
 
 use super::cursor::{Cursor, Motion};
-use super::edit::{AutoCommand, Doc, Insert, MathSyntax};
+use super::edit::{AutoCommand, Doc, Insert, Mark, MathSyntax};
 use super::layout::{Layout, layout};
 use super::model::{Row, ShapeKind};
 use super::text_measure::TextMeasure;
@@ -50,6 +50,8 @@ pub struct MathFieldState {
     pub(super) drag_from: Option<Cursor>,
     /// Caratteri in composizione (IME, tasti morti) già scritti nel documento.
     pub(super) marked: usize,
+    /// Il documento senza quei caratteri; vale solo finché `marked` non è zero.
+    pub(super) before_marked: Option<Mark>,
     _blur: Subscription,
 }
 
@@ -76,6 +78,7 @@ impl MathFieldState {
             scroll: Rc::new(Cell::new(0.)),
             drag_from: None,
             marked: 0,
+            before_marked: None,
             _blur: blur,
         }
     }
@@ -186,6 +189,7 @@ impl MathFieldState {
     /// Scrive `text` al posto di quello in composizione; quanti nodi ha aggiunto (una parola automatica ne fa uno solo).
     pub(super) fn put_text(&mut self, text: &str) -> usize {
         self.drop_marked();
+        self.before_marked = Some(self.doc.mark());
         let auto = self.auto();
         let path = self.doc.cursor.path.clone();
         let start = self.doc.sel_range().map_or(self.doc.cursor.index, |(lo, _)| lo);

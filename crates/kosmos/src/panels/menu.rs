@@ -280,9 +280,9 @@ fn row(
             .w_full()
             .text_color(tone)
             .when_some(icon_name, |d, n| d.child(icon(n).color(if danger { p.err } else { p.fg2 })))
-            .child(div().flex_1().child(label.clone()))
+            .child(div().flex_1().child(crate::inspect::text(label.clone())))
             .when_some(shortcut, |d, sc| {
-                d.child(div().pl(sp.s4).font_family(k.theme.fonts.mono).type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(sc))
+                d.child(div().pl(sp.s4).font_family(k.theme.fonts.mono).type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(crate::inspect::text(sc)))
             })
     })
     .on_click(move |_, w, cx| on_click(w, cx))

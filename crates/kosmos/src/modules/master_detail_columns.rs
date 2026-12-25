@@ -179,7 +179,7 @@ pub(super) fn header(ctx: &ColsCtx, actions_w: Pixels, cx: &App) -> Div {
     let k = *Kosmos::get(cx);
     let (sp, p) = (k.theme.space, *k.palette());
     let cells = ctx.visible().map(|(_, c, w)| {
-        aligned(div().flex().items_center().flex_none().w(w).min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis(), c.align).child(c.title.clone())
+        aligned(div().flex().items_center().flex_none().w(w).min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis(), c.align).child(crate::inspect::text(c.title.clone()))
     });
     div()
         .flex()
@@ -393,5 +393,14 @@ mod tests {
     fn two_flexible_columns_split_the_rest() {
         let cols = [c(100., 100., true, u8::MAX), c(100., 60., true, u8::MAX)];
         assert_eq!(column_plan(400., 0., &cols), vec![Some(220.), Some(180.)]);
+    }
+
+    #[test]
+    fn empty_and_non_positive_widths_give_no_negative_column() {
+        assert_eq!(column_plan(100., 8., &[]), Vec::<Option<f32>>::new());
+        for avail in [0., -500., f32::NAN, f32::NEG_INFINITY] {
+            let w = column_plan(avail, 8., &riftgate());
+            assert!(w.iter().flatten().all(|w| w.is_finite() && *w >= 0.), "{avail}: {w:?}");
+        }
     }
 }

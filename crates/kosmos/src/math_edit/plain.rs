@@ -12,7 +12,8 @@ impl MathSyntax for PlainSyntax {
     }
 
     fn from_text(&self, text: &str) -> Row {
-        Row(text.chars().map(Node::Char).collect())
+        // Un testo incollato può avere a capo: il disegno della formula è una riga sola.
+        Row(text.chars().filter(|c| !c.is_control()).map(Node::Char).collect())
     }
 
     fn auto_commands(&self) -> &[AutoCommand] {

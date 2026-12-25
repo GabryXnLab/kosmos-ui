@@ -1,16 +1,20 @@
 [workspace]
 resolver = "3"
-members = ["crates/kosmos"]
+members = ["crates/kosmos", "crates/kosmos-scene-core", "crates/kosmos-shell"]
+# Copia di un crate pubblicato per chi la sceglie con [patch.crates-io] (patches/README.md): il workspace non la usa.
+exclude = ["patches/gpui_platform_linux"]
 
 [workspace.package]
-version = "2.0.0-alpha.19"
+version = "2.0.0-alpha.20"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 publish = false
 
 [workspace.dependencies]
 # Versione esatta: Athena e Riftgate devono risolvere la stessa gpui-kit, o i tipi non combaciano.
-gpui-kit = { version = "=0.11.0", default-features = false, features = ["component", "assets", "x11"] }
+# `gpui-pre` è il nome storico della feature: dalla 1.0 sceglie la GPUI ufficiale. X11 lo accende la feature `x11` di
+# kosmos (default); Wayland su Linux c'è sempre, gpui-kit non lo espone come feature.
+gpui-kit = { version = "=1.1.0", default-features = false, features = ["gpui-pre", "component", "assets"] }
 
 # Ciclo corto della vetrina (S-07, docs/MISURE.md): il link dell'esempio, non la sua compilazione, è metà del tempo
 # (binario da ~950 MB per i DWARF di gpui). Valgono solo per il pacchetto kosmos (esempi e test): le dipendenze e
@@ -20,8 +24,8 @@ gpui-kit = { version = "=0.11.0", default-features = false, features = ["compone
 debug = 0
 strip = "debuginfo"
 
-# Dipendenze (gpui-pre-*, gpui-component, gpui-kit, wgpu…) senza DWARF: sono la quasi totalità del debuginfo della target
+# Dipendenze (gpui, gpui-component, gpui-kit, wgpu…) senza DWARF: sono la quasi totalità del debuginfo della target
 # e del link dei binari di test (docs/MISURE.md §OPT-2). Il debug di `kosmos` resta quello del profilo; per scendere in una
-# dipendenza: CARGO_PROFILE_DEV_PACKAGE_GPUI_PRE_DEBUG=2 (o il nome del crate).
+# dipendenza: CARGO_PROFILE_DEV_PACKAGE_GPUI_DEBUG=2 (o il nome del crate).
 [profile.dev.package."*"]
 debug = 0

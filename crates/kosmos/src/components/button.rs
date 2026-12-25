@@ -199,15 +199,15 @@ impl RenderOnce for Button {
                 .when(beside, |d| d.child(Spinner::new(spin_id).size(spin_px).color(fg)))
                 .when_some(icon_name.filter(|_| !loading), |d, name| d.child(icon(name).size(s.icon).color(fg)))
                 .map(|d| match (wrap, loading) {
-                    (true, _) => d.child(div().flex_1().min_w_0().when(loading, |l| l.text_color(dim)).child(label)),
-                    (false, true) => d.child(div().text_color(dim).child(label)),
-                    (false, false) => d.child(label),
+                    (true, _) => d.child(div().flex_1().min_w_0().when(loading, |l| l.text_color(dim)).child(crate::inspect::text(label))),
+                    (false, true) => d.child(div().text_color(dim).child(crate::inspect::text(label))),
+                    (false, false) => d.child(crate::inspect::text(label)),
                 })
                 .when_some(badge, |d, t| {
-                    d.child(div().flex_none().px(sp.s1_5).rounded(s.r_xs).bg(mix(bg_or(bg, p.surface), fg, 0.22)).text_color(fg).font_family(k.theme.fonts.mono).font_weight(c.strong_weight).type_style(k.theme.type_scale.small, Some(k.theme.type_scale.eyebrow.size)).child(t))
+                    d.child(div().flex_none().px(sp.s1_5).rounded(s.r_xs).bg(mix(bg_or(bg, p.surface), fg, 0.22)).text_color(fg).font_family(k.theme.fonts.mono).font_weight(c.strong_weight).type_style(k.theme.type_scale.small, Some(k.theme.type_scale.eyebrow.size)).child(crate::inspect::text(t)))
                 })
                 .when_some(shortcut, |d, t| {
-                    d.child(div().flex_none().px(sp.s1_5).py(sp.s0_5).rounded(s.r_xs).border_1().border_color(mix(p.surface, fg, 0.26)).text_color(mix(fg, p.surface, 0.25)).font_family(k.theme.fonts.mono).type_style(k.theme.type_scale.small, Some(k.theme.type_scale.eyebrow.size)).child(t))
+                    d.child(div().flex_none().px(sp.s1_5).py(sp.s0_5).rounded(s.r_xs).border_1().border_color(mix(p.surface, fg, 0.26)).text_color(mix(fg, p.surface, 0.25)).font_family(k.theme.fonts.mono).type_style(k.theme.type_scale.small, Some(k.theme.type_scale.eyebrow.size)).child(crate::inspect::text(t)))
                 });
             d.style().refine(&own);
             d

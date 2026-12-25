@@ -183,8 +183,8 @@ impl RenderOnce for ListRow {
                 .bg(off(p.raised))
                 .border_1()
                 .border_color(off(p.line_strong))
-                .child(div().type_style(k.theme.type_scale.title, None).line_height(relative(1.)).font_weight(FontWeight::SEMIBOLD).text_color(off(p.fg)).child(d))
-                .child(div().type_style(k.theme.type_scale.small, None).line_height(relative(1.)).text_color(off(p.fg2)).child(m))
+                .child(div().type_style(k.theme.type_scale.title, None).line_height(relative(1.)).font_weight(FontWeight::SEMIBOLD).text_color(off(p.fg)).child(crate::inspect::text(d)))
+                .child(div().type_style(k.theme.type_scale.small, None).line_height(relative(1.)).text_color(off(p.fg2)).child(crate::inspect::text(m)))
                 .into_any_element()
         });
         let meta_color = off(self.meta_tone.map_or(p.fg2, |t| t.color(&p)));
@@ -209,7 +209,7 @@ impl RenderOnce for ListRow {
                             .when(!plain, |d| d.truncate().type_style(k.theme.type_scale.body, None))
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(title_color)
-                            .child(self.title.clone()),
+                            .child(crate::inspect::text(self.title.clone())),
                     )
                     .when_some(detail, |d, t| {
                         d.child(
@@ -217,7 +217,7 @@ impl RenderOnce for ListRow {
                                 .when(!plain, |d| d.truncate())
                                 .type_style(k.theme.type_scale.small, None)
                                 .text_color(detail_color)
-                                .child(t),
+                                .child(crate::inspect::text(t)),
                         )
                     })
                     .when_some(self.below, |d, b| d.child(div().w_full().pt(sp.s1).child(b)))
@@ -228,13 +228,13 @@ impl RenderOnce for ListRow {
                                 .justify_between()
                                 .gap(sp.s2)
                                 .type_style(k.theme.type_scale.small, None)
-                                .child(div().text_color(off(p.fg3)).child(l))
-                                .child(div().font_family(k.theme.fonts.mono).text_color(meta_color).child(r)),
+                                .child(div().text_color(off(p.fg3)).child(crate::inspect::text(l)))
+                                .child(div().font_family(k.theme.fonts.mono).text_color(meta_color).child(crate::inspect::text(r))),
                         )
                     })
                     .into_any_element(),
             ),
-            self.value.map(|v| div().flex_none().type_style(k.theme.type_scale.small, None).text_color(off(p.fg2)).child(v).into_any_element()),
+            self.value.map(|v| div().flex_none().type_style(k.theme.type_scale.small, None).text_color(off(p.fg2)).child(crate::inspect::text(v)).into_any_element()),
             self.trailing.map(|t| div().flex().flex_none().items_center().child(t).into_any_element()),
             (self.chevron && enabled).then(|| icon(IconSource::lucide("chevron-right")).color(p.fg3).into_any_element()),
         ];
@@ -302,7 +302,7 @@ mod tests {
         cx.update(|cx| {
             gpui_kit::init(cx);
             for (hc, selected, mark) in [(false, true, false), (true, false, false), (true, true, true)] {
-                let o = SystemOptions { dark: Some(false), reduce_motion: Some(false), high_contrast: Some(hc), text_scale: Some(1.) };
+                let o = SystemOptions { dark: Some(false), reduce_motion: Some(false), high_contrast: Some(hc), text_scale: Some(1.), ..Default::default() };
                 install_system(presets::athena(), o, cx);
                 assert_eq!(selection_mark(Kosmos::get(cx), selected, px(8.)).is_some(), mark, "hc {hc}, selected {selected}");
             }

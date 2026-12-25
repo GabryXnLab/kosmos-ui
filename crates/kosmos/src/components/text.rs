@@ -351,9 +351,10 @@ impl RenderOnce for Text {
         let text: SharedString = if spec.upper { self.text.to_uppercase().into() } else { self.text };
         let text_for_probe = text.clone();
         let content = match id {
-            Some(id) => SelectableText::new(id, text).selection_color(p.soft(p.accent)).into_any_element(),
+            // SelectableText non espone il suo layout: a ispettore acceso si disegna il testo semplice, identico.
+            Some(id) if !crate::inspect::is_active() => SelectableText::new(id, text).selection_color(p.soft(p.accent)).into_any_element(),
             None if balanced => BalancedText::new(text).into_any_element(),
-            None => text.into_any_element(),
+            _ => crate::inspect::text(text),
         };
         let mut d = frame.child(content);
         if let Some(level) = self.variant.heading_level() {

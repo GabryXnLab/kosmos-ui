@@ -10,12 +10,13 @@ use super::geom::{card_fit, layout_overlaps, minutes_to_y, y_to_minutes};
 use super::types::{CalEvent, CalendarEvent, format_time};
 use super::Calendar;
 use crate::components::interact::Control;
-use crate::inspect::Role;
+use crate::inspect::{Inspect, Probe, Role};
 use crate::{Elevation, Kosmos, TypeStyled, icon, mix};
 
 pub(super) const MIN_HOUR_H: f32 = 40.;
 const GUTTER: f32 = 52.;
 const ALL_DAY_ROW_H: f32 = 22.;
+const ALL_DAY_MAX: usize = 3;
 
 impl Calendar {
     /// Giorno e minuto (grezzo) sotto il puntatore, dalle misure dell'ultimo fotogramma.
@@ -58,8 +59,9 @@ impl Calendar {
         cx.notify();
     }
 
-    fn pointer_down_event(&mut self, i: usize, pos: Point<Pixels>, clicks: usize, resize: bool, cx: &mut Context<Self>) {
-        let e = &self.events[i];
+    fn pointer_down_event(&mut self, id: &SharedString, pos: Point<Pixels>, clicks: usize, resize: bool, cx: &mut Context<Self>) {
+        // Per id: gli eventi possono cambiare fra il disegno della scheda e il gesto.
+        let Some(e) = self.events.iter().find(|e| &e.id == id) else { return };
         let (id, orig, movable) = (e.id.clone(), e.range, e.movable);
         self.selected = Some(id.clone());
         if movable && clicks >= 2 && !resize {
@@ -124,15 +126,17 @@ impl Calendar {
                 .border_b_1()
                 .border_color(p.line)
                 .child(div().w(px(GUTTER)).flex_none().pr(sp.s2).py(sp.s1_5).type_style(ty.eyebrow, None).text_color(p.fg3).text_right().whitespace_nowrap().child(self.labels.all_day.to_uppercase()))
-                .children(all_day.iter().map(|ids| {
-                    div().flex_1().min_w_0().flex().flex_col().gap(sp.s0_5).p(sp.s0_5).border_l_1().border_color(p.line).children(ids.iter().take(3).map(|&i| {
+                .children(all_day.iter().enumerate().map(|(ci, ids)| {
+                    div().flex_1().min_w_0().flex().flex_col().gap(sp.s0_5).p(sp.s0_5).border_l_1().border_color(p.line).children(ids.iter().take(ALL_DAY_MAX).map(|&i| {
                         let e = &self.events[i];
                         let l = look(e.kind, e.tint, &p);
                         let sel = self.selected.as_ref() == Some(&e.id);
                         let this = cx.entity();
                         let radius = k.theme.shape.r_xs * 0.5;
-                        let activate: crate::components::OnClick = Box::new(move |_, _, cx| this.update(cx, |c, cx| c.pointer_select(i, cx)));
-                        Control::new(("cal-allday", i).into(), e.title.clone(), Role::Button).selected(sel).activate(Some(activate)).build(radius, window, cx, |_, d| {
+                        let id = e.id.clone();
+                        let activate: crate::components::OnClick = Box::new(move |_, _, cx| this.update(cx, |c, cx| c.pointer_select(&id, cx)));
+                        // Un id per giorno: un evento di più giorni ha più chip, ognuna col suo fuoco.
+                        Control::new(("cal-allday", ci * 1_000_000 + i).into(), e.title.clone(), Role::Button).selected(sel).activate(Some(activate)).build(radius, window, cx, |_, d| {
                             paint(d, &l, radius, s.bar)
                                 .h(px(ALL_DAY_ROW_H))
                                 .px(sp.s1_5)
@@ -141,9 +145,14 @@ impl Calendar {
                                 .type_style(ty.small, None)
                                 .text_color(l.fg)
                                 .when(sel, |x| x.border_color(p.accent))
-                                .child(div().min_w_0().flex_1().truncate().child(e.title.clone()))
+                                .child(div().min_w_0().flex_1().truncate().child(crate::inspect::text(e.title.clone())))
                         })
                     }))
+                    .when(ids.len() > ALL_DAY_MAX, |d| {
+                        let more = self.labels.more.replace("{n}", &(ids.len() - ALL_DAY_MAX).to_string());
+                        let text = SharedString::from(more.clone());
+                        d.child(div().probe(move || Probe::new(Role::ListItem).text(text)).px(sp.s1_5).type_style(ty.eyebrow, None).text_color(p.fg3).child(more))
+                    })
                 }))
         });
 
@@ -165,19 +174,22 @@ impl Calendar {
                 .filter_map(|(i, r)| {
                     let s = if r.start.date < day { 0 } else { r.start.minute }.max(from * 60);
                     let e = if r.end.date > day { DAY_MIN } else { r.end.minute }.min(to * 60);
-                    (e > s).then_some((i, s, e, r))
+                    // Un evento senza durata non copre minuti ma si vede, se l'inizio è fra le ore mostrate.
+                    let instant = r.minutes() <= 0 && r.start.date == day && (from * 60..to * 60).contains(&r.start.minute);
+                    (e > s || instant).then_some((i, s, e.max(s), r))
                 })
                 .collect();
             let lanes = layout_overlaps(&clipped.iter().map(|c| (c.1, c.2)).collect::<Vec<_>>());
             let mut cards: Vec<(bool, Div)> = clipped.iter().zip(&lanes).map(|(&(i, s, e, r), lane)| {
                 let top = minutes_to_y(s, hh, from) + 1.;
+                // La scheda non scende sotto `s2`: i brevissimi avrebbero altezza nulla o negativa.
                 let h = (e - s) as f32 / 60. * hh - 2.;
                 let live = dragged == Some(i);
                 let front = live || self.selected.as_ref() == Some(&self.events[i].id);
                 (front, div()
                     .absolute()
                     .top(px(top))
-                    .h(px(h))
+                    .h(px(h.max(f32::from(sp.s2))))
                     .left(relative(lane.col as f32 / lane.cols as f32))
                     .w(relative(1. / lane.cols as f32))
                     .px(sp.s0_5)
@@ -298,7 +310,7 @@ impl Calendar {
             .child(body_measure)
             .child(div().relative().flex().h(px(total_h + 8.)).child(div().relative().w(px(GUTTER)).flex_none().h_full().children(labels).children(now_label)).child(grid));
 
-        div().flex().flex_col().flex_1().min_h_0().child(header).children(all_day_row).child(body)
+        div().flex().flex_col().flex_1().min_h_0().child(header).children(all_day_row).child(crate::inspect::tracked(body, "cal-week-body", crate::inspect::ScrollAxis::Y))
     }
 
     /// Clic su un evento di mese o agenda: lo seleziona; al doppio clic, se è modificabile, chiede di aprirlo.
@@ -309,8 +321,8 @@ impl Calendar {
         cx.notify();
     }
 
-    fn pointer_select(&mut self, i: usize, cx: &mut Context<Self>) {
-        let id = self.events[i].id.clone();
+    fn pointer_select(&mut self, id: &SharedString, cx: &mut Context<Self>) {
+        let Some(id) = self.events.iter().find(|e| &e.id == id).map(|e| e.id.clone()) else { return };
         self.selected = Some(id.clone());
         cx.emit(CalendarEvent::Select(id));
         cx.notify();
@@ -327,7 +339,9 @@ impl Calendar {
         let sel = self.selected.as_ref() == Some(&e.id);
         let fit = card_fit(cols, h);
         let group = SharedString::from(format!("cal-ev-{i}"));
-        let handle = e.movable.then(|| {
+        let (id_resize, id_move) = (e.id.clone(), e.id.clone());
+        // `h` è l'altezza della durata: sotto `s2` il disegno la porta a `s2` e la maniglia coprirebbe tutta la scheda.
+        let handle = (e.movable && h >= f32::from(sp.s2)).then(|| {
             div()
                 .absolute()
                 .left_0()
@@ -337,7 +351,7 @@ impl Calendar {
                 .cursor_row_resize()
                 .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
                     cx.stop_propagation();
-                    this.pointer_down_event(i, ev.position, ev.click_count, true, cx);
+                    this.pointer_down_event(&id_resize, ev.position, ev.click_count, true, cx);
                 }))
                 .child(div().absolute().left_1_2().ml(-grip_w / 2.).bottom(sp.s0_5).w(grip_w).h(s.bar).rounded_full().bg(gpui_kit::transparent_black()).group_hover(group.clone(), move |x| x.bg(grip)))
         });
@@ -356,7 +370,7 @@ impl Calendar {
             .when(live, |d| d.shadow(p.shadow(Elevation::Float, true)))
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
                 cx.stop_propagation();
-                this.pointer_down_event(i, ev.position, ev.click_count, false, cx);
+                this.pointer_down_event(&id_move, ev.position, ev.click_count, false, cx);
             }))
             .child(
                 div()
@@ -367,13 +381,13 @@ impl Calendar {
                     .font_weight(FontWeight::SEMIBOLD)
                     .children(e.icon.clone().filter(|_| fit.icon).map(|ic| icon(ic).size(s.icon_xs).color(l.tint)))
                     // Il titolo è un blocco con il proprio taglio: dentro un contenitore flex il puntini non scattano.
-                    .child(div().min_w_0().flex_1().when(fit.title_lines > 1, |d| d.text_ellipsis().line_clamp(fit.title_lines)).when(fit.title_lines == 1, |d| d.truncate()).child(e.title.clone())),
+                    .child(div().min_w_0().flex_1().when(fit.title_lines > 1, |d| d.text_ellipsis().line_clamp(fit.title_lines)).when(fit.title_lines == 1, |d| d.truncate()).child(crate::inspect::text(e.title.clone()))),
             )
             .when(fit.time, |d| {
                 let time = if fit.start_only { format_time(range.start.minute) } else { format!("{}–{}", format_time(range.start.minute), format_time(range.end.minute)) };
-                d.child(div().truncate().text_color(l.fg2).child(time))
+                d.child(div().truncate().text_color(l.fg2).child(crate::inspect::text(time)))
             })
-            .when(fit.subtitle, |d| d.children(e.subtitle.clone().map(|t| div().truncate().text_color(l.fg2).child(t))))
+            .when(fit.subtitle, |d| d.children(e.subtitle.clone().map(|t| div().truncate().text_color(l.fg2).child(crate::inspect::text(t)))))
             .children(handle)
     }
 }

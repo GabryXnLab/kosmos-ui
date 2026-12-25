@@ -52,7 +52,15 @@ pub fn place_coach(target: Bounds<Pixels>, card: Size<Pixels>, want: Placement, 
     let (x, y) = (clamp(x, cw, ww), clamp(y, ch, wh));
     let arrow = if matches!(side, Placement::Top | Placement::Bottom) { cx - x } else { cy - y };
     let along = if matches!(side, Placement::Top | Placement::Bottom) { cw } else { ch };
-    Coach { origin: point(px(x), px(y)), side, arrow: px(arrow.max(ARROW_INSET).min(along - ARROW_INSET)) }
+    // Su una scheda più corta di due inset la punta sta a metà, non fuori dalla scheda.
+    let inset = ARROW_INSET.min(along / 2.);
+    Coach { origin: point(px(x), px(y)), side, arrow: px(arrow.max(inset).min(along - inset)) }
+}
+
+/// Larghezza della scheda: quella del tema, ristretta se la finestra non la contiene con i margini (i bottoni
+/// restano raggiungibili).
+pub(super) fn card_width(wanted: Pixels, window: Pixels, margin: Pixels) -> Pixels {
+    wanted.min((window - margin * 2.).max(Pixels::ZERO))
 }
 
 /// Dove si mette la scheda quando il bersaglio non c'è: al centro della finestra.
@@ -77,7 +85,7 @@ mod tests {
     use gpui_kit::base::Placement;
     use gpui_kit::{Bounds, Pixels, Size, point, px, size};
 
-    use super::{Coach, place_coach, scrim_rects};
+    use super::{Coach, card_width, center_coach, place_coach, scrim_rects};
 
     const WIN: Size<Pixels> = Size { width: px(1000.), height: px(700.) };
     const CARD: Size<Pixels> = Size { width: px(340.), height: px(200.) };
@@ -156,6 +164,29 @@ mod tests {
         let [t, b, l, r] = scrim_rects(target(-50., 650., 200., 200.), WIN);
         for x in [t, b, l, r] {
             assert!(x.left() >= px(0.) && x.top() >= px(0.) && x.right() <= WIN.width && x.bottom() <= WIN.height, "{x:?}");
+        }
+    }
+
+    #[test]
+    fn in_una_finestra_piu_stretta_della_scheda_la_scheda_si_restringe() {
+        assert_eq!(card_width(px(340.), px(1000.), px(12.)), px(340.), "con spazio resta quella del tema");
+        assert_eq!(card_width(px(340.), px(300.), px(12.)), px(276.));
+        assert_eq!(card_width(px(340.), px(10.), px(12.)), px(0.), "mai negativa");
+    }
+
+    #[test]
+    fn una_finestra_minuscola_non_porta_scheda_e_freccia_fuori_posto() {
+        let tiny = Size { width: px(40.), height: px(30.) };
+        let card = Size { width: px(16.), height: px(12.) };
+        for want in [Placement::Top, Placement::Bottom, Placement::Left, Placement::Right] {
+            let c = place_coach(target(10., 10., 20., 10.), card, want, tiny, px(16.), px(12.));
+            let along = if matches!(c.side, Placement::Top | Placement::Bottom) { card.width } else { card.height };
+            assert!(c.origin.x >= px(0.) && c.origin.y >= px(0.), "{c:?}");
+            assert!(c.arrow >= px(0.) && c.arrow <= along, "{c:?}");
+        }
+        assert_eq!(center_coach(CARD, tiny), point(px(0.), px(0.)));
+        for r in scrim_rects(target(10., 10., 20., 10.), Size { width: px(0.), height: px(0.) }) {
+            assert_eq!(r.size, size(px(0.), px(0.)));
         }
     }
 }

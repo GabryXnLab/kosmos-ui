@@ -32,6 +32,7 @@ pub use gpui_kit::base::{Align, Placement};
 pub use popover::{Popover, PopoverClose};
 pub use section_nav::{COMPACT_BELOW, SectionItem, SectionNav, SectionSelected};
 pub use split::{Split, clamp_pixels, clamp_split};
+pub(crate) use split::clamp_room;
 pub use tabs::Tabs;
 
 use gpui_kit::prelude::*;

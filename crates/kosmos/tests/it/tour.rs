@@ -4,7 +4,7 @@ use std::rc::Rc;
 
 use gpui_kit::prelude::*;
 use gpui_kit::{Entity, TestAppContext, VisualTestContext, Window, div, px, size};
-use kosmos::{Tour, TourEvent, TourStep, install, presets, tour_anchor};
+use kosmos::{Tour, TourEvent, TourStep, install, presets, tour_anchor, tour_anchor_bounds};
 
 struct Host {
     tour: Entity<Tour>,
@@ -130,4 +130,86 @@ fn fuoco_avanti(vcx: &mut VisualTestContext, n: usize) {
         vcx.update(|w, cx| w.focus_next(cx));
         frames(vcx);
     }
+}
+
+struct Mutevole {
+    tour: Entity<Tour>,
+    bersaglio: bool,
+    fuori: gpui_kit::FocusHandle,
+}
+
+impl Render for Mutevole {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div()
+            .size_full()
+            .child(div().track_focus(&self.fuori).w(px(10.)).h(px(10.)))
+            .when(self.bersaglio, |d| d.child(div().m(px(40.)).child(tour_anchor("sparisce", div().w(px(120.)).h(px(32.))))))
+            .child(self.tour.clone())
+    }
+}
+
+fn mutevole(cx: &mut TestAppContext, passi: usize) -> (Entity<Mutevole>, VisualTestContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        install(presets::athena(), true, cx);
+    });
+    let window = cx.add_window(|window, cx| {
+        let steps = (0..passi).map(|_| TourStep::new("sparisce", "Passo", "Testo")).collect();
+        Mutevole { tour: cx.new(|cx| Tour::new(steps, window, cx)), bersaglio: true, fuori: cx.focus_handle() }
+    });
+    let view = window.root(cx).unwrap();
+    let mut vcx = VisualTestContext::from_window(window.into(), cx);
+    vcx.simulate_resize(size(px(900.), px(600.)));
+    frames(&mut vcx);
+    (view, vcx)
+}
+
+#[gpui_kit::test]
+fn un_bersaglio_sparito_non_resta_registrato(cx: &mut TestAppContext) {
+    let (view, mut vcx) = mutevole(cx, 1);
+    let tour = vcx.read(|cx| view.read(cx).tour.clone());
+    start(&tour, &mut vcx);
+    assert!(vcx.read(|cx| tour_anchor_bounds(cx, "sparisce")).is_some());
+    view.update(&mut vcx, |v, cx| {
+        v.bersaglio = false;
+        cx.notify();
+    });
+    frames(&mut vcx);
+    assert!(vcx.read(|cx| tour_anchor_bounds(cx, "sparisce")).is_none(), "l'elemento non c'è più");
+    assert!(vcx.read(|cx| tour.read(cx).is_active()), "il tour va avanti, con la scheda al centro");
+    view.update(&mut vcx, |v, cx| {
+        v.bersaglio = true;
+        cx.notify();
+    });
+    frames(&mut vcx);
+    assert!(vcx.read(|cx| tour_anchor_bounds(cx, "sparisce")).is_some(), "ricomparso, si ritrova");
+}
+
+#[gpui_kit::test]
+fn avviato_due_volte_il_tour_restituisce_il_fuoco_a_chi_lo_aveva(cx: &mut TestAppContext) {
+    let (view, mut vcx) = mutevole(cx, 2);
+    let (tour, fuori) = vcx.read(|cx| (view.read(cx).tour.clone(), view.read(cx).fuori.clone()));
+    vcx.update(|w, cx| w.focus(&fuori, cx));
+    frames(&mut vcx);
+    start(&tour, &mut vcx);
+    start(&tour, &mut vcx);
+    vcx.simulate_keystrokes("escape");
+    assert!(vcx.update(|w, _| fuori.is_focused(w)));
+}
+
+#[gpui_kit::test]
+fn un_tour_senza_passi_non_parte_e_non_disegna(cx: &mut TestAppContext) {
+    let (view, mut vcx) = mutevole(cx, 0);
+    let tour = vcx.read(|cx| view.read(cx).tour.clone());
+    start(&tour, &mut vcx);
+    vcx.update(|w, cx| {
+        tour.update(cx, |t, cx| {
+            t.next(w, cx);
+            t.back(w, cx);
+            t.skip(w, cx);
+            t.stop(w, cx);
+        })
+    });
+    frames(&mut vcx);
+    assert!(!vcx.read(|cx| tour.read(cx).is_active()));
 }

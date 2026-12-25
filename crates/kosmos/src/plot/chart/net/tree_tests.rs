@@ -3,7 +3,7 @@
 
 use super::label_place;
 use super::minimap;
-use super::model::{NetEdge, NetMode, NetNode};
+use super::model::{NetEdge, NetEvent, NetMode, NetNode};
 use super::state::NetState;
 use crate::Tone;
 
@@ -141,4 +141,47 @@ fn a_label_never_covers_the_disc_of_any_other_visible_node() {
             assert!(dx * dx + dy * dy >= o.r * o.r, "l'etichetta di {} copre il disco di {}", st.nodes[d.i as usize].id, st.nodes[o.i as usize].id);
         }
     }
+}
+
+#[test]
+fn new_data_says_the_mouse_left_the_hovered_node() {
+    let mut st = settled(NetMode::Tiers);
+    let s = st.cam.to_screen(st.size, at(&st, "b"));
+    st.moved(s, false);
+    st.events.clear();
+    let (nodes, edges) = tree();
+    st.replace(nodes, &edges);
+    assert_eq!(st.hovered_id(), None);
+    assert_eq!(st.events, vec![NetEvent::Hover(None)]);
+    st.events.clear();
+    let (nodes, edges) = tree();
+    st.replace(nodes, &edges);
+    assert!(st.events.is_empty(), "senza nodo sotto il mouse non c'è nulla da dire");
+}
+
+#[gpui_kit::test]
+fn an_emptied_graph_still_tells_the_app_the_mouse_left(cx: &mut gpui_kit::TestAppContext) {
+    use gpui_kit::{point, px};
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        crate::install(crate::presets::athena(), true, cx);
+    });
+    let (nodes, edges) = tree();
+    let (view, vcx) = cx.add_window_view(|_, _| super::NetGraph::new().graph(nodes, edges));
+    for _ in 0..200 {
+        vcx.run_until_parked();
+        vcx.update(|w, _| w.refresh());
+    }
+    let p = view.read_with(vcx, |g, _| {
+        let s = g.st.cam.to_screen(g.st.size, at(&g.st, "b"));
+        point(g.bounds.origin.x + px(s[0]), g.bounds.origin.y + px(s[1]))
+    });
+    vcx.simulate_mouse_move(p, None, gpui_kit::Modifiers::default());
+    assert_eq!(view.read_with(vcx, |g, _| g.st.hovered_id()).as_deref(), Some("b"));
+    let log = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let l = log.clone();
+    vcx.update(|_, cx| cx.subscribe(&view, move |_, ev: &NetEvent, _| l.borrow_mut().push(ev.clone())).detach());
+    view.update(vcx, |g, cx| g.set_graph(Vec::new(), Vec::new(), cx));
+    vcx.run_until_parked();
+    assert_eq!(*log.borrow(), [NetEvent::Hover(None)]);
 }

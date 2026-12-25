@@ -19,9 +19,12 @@ mod place;
 mod plain;
 mod scroll;
 mod text_measure;
+mod tree;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_hunt;
 #[cfg(test)]
 mod tests_layout;
 #[cfg(test)]

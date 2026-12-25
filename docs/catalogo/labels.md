@@ -1,6 +1,6 @@
 # Kosmos · labels
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 21 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 25 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `BoardLabels`
 
@@ -160,6 +160,9 @@ pub struct Labels {
     pub common: CommonLabels,
     pub shell: ShellLabels,
     pub keyboard: KeyboardLabels,
+    pub touch_keyboard: TouchKeyboardLabels,
+    pub notification: NotificationLabels,
+    pub quick_toggle: QuickToggleLabels,
     pub master_detail: MasterDetailLabels,
     pub settings_form: SettingsFormLabels,
     pub settings_schema: SchemaLabels,
@@ -177,6 +180,7 @@ pub struct Labels {
     pub chat: ChatLabels,
     pub tags: TagLabels,
     pub navigation: NavigationLabels,
+    pub touch: TouchLabels,
     pub input: InputLabels,
     pub media: MediaLabels,
     pub object_list: ObjectListLabels,
@@ -211,6 +215,22 @@ pub struct Labels {
         /// Come `folder_open`, per la cartella chiusa.
         folder_closed: "{title}, chiusa, elementi: {n}", "{title}, closed, items: {n}";
         list: "Elenco", "List";
+    }
+```
+
+### `NotificationLabels`
+
+`kosmos::NotificationLabels` · `crates/kosmos/src/labels.rs`
+
+`touch::Notification`.
+
+```rust
+    NotificationLabels {
+        expand: "Espandi la notifica", "Expand notification";
+        collapse: "Comprimi la notifica", "Collapse notification";
+        dismiss: "Ignora la notifica", "Dismiss notification";
+        /// Contiene `{n}`.
+        more: "Altre {n}", "{n} more";
     }
 ```
 
@@ -251,6 +271,22 @@ pub struct Labels {
 ```rust
     PanelLabels {
         detach: "Stacca in una finestra", "Detach into a window";
+    }
+```
+
+### `QuickToggleLabels`
+
+`kosmos::QuickToggleLabels` · `crates/kosmos/src/labels.rs`
+
+`touch::QuickToggle`.
+
+```rust
+    QuickToggleLabels {
+        on: "Acceso", "On";
+        off: "Spento", "Off";
+        unavailable: "Non disponibile", "Unavailable";
+        /// Contiene `{name}`.
+        details: "Dettagli di {name}", "{name} details";
     }
 ```
 
@@ -321,6 +357,45 @@ pub fn set_labels(labels: Labels, cx: &mut App) {
         no_results_for: "Nessun risultato per «{q}»", "No results for “{q}”";
         no_results_hint: "Prova con meno lettere, un altro nome o un'altra categoria.", "Try fewer letters, another name or another category.";
         clear: "Azzera ricerca e filtri", "Clear search and filters";
+    }
+```
+
+### `TouchKeyboardLabels`
+
+`kosmos::TouchKeyboardLabels` · `crates/kosmos/src/labels.rs`
+
+`touch::keyboard`: nomi e facce dei tasti di servizio.
+
+```rust
+    TouchKeyboardLabels {
+        shift: "Maiuscole", "Shift";
+        caps_lock: "Blocco maiuscole", "Caps lock";
+        space: "Spazio", "Space";
+        symbols_key: "?123", "?123";
+        symbols: "Numeri e simboli", "Numbers and symbols";
+        more_symbols_key: "=\\<", "=\\<";
+        more_symbols: "Altri simboli", "More symbols";
+        letters_key: "ABC", "ABC";
+        letters: "Lettere", "Letters";
+        language: "Cambia lingua", "Switch language";
+        /// Contiene `{c}`: la lettera.
+        alternates: "Varianti di {c}", "Variants of {c}";
+    }
+```
+
+### `TouchLabels`
+
+`kosmos::TouchLabels` · `crates/kosmos/src/labels.rs`
+
+Contenitori da tocco (`touch::`): nomi dei controlli equivalenti ai gesti.
+
+```rust
+    TouchLabels {
+        expand: "Espandi", "Expand";
+        collapse: "Riduci", "Collapse";
+        row_actions: "Mostra le azioni", "Show actions";
+        hide_row_actions: "Nascondi le azioni", "Hide actions";
+        refresh: "Aggiorna", "Refresh";
     }
 ```
 

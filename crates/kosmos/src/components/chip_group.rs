@@ -105,7 +105,7 @@ impl RenderOnce for ChipGroup {
                         .when(on, |d| d.bg(off(p.soft(p.accent))).border_color(off(p.accent)).text_color(off(p.accent)).font_weight(FontWeight::MEDIUM))
                         .when(!on, |d| d.bg(mix(p.surface, p.hover, lv.hover)).border_color(off(p.line)).text_color(off(mix(p.fg2, p.fg, lv.hover))))
                         .when(on, |d| d.child(icon(IconName::Check).size(s.icon * 0.7).color(off(p.accent))))
-                        .child(label)
+                        .child(crate::inspect::text(label))
                 })
         }).collect());
         group.flex().flex_wrap().min_w_0().gap(sp.s2).children(chips)

@@ -85,7 +85,7 @@ fn bullets(items: &[SharedString], cx: &App) -> Div {
 }
 
 /// La scheda della guida; `close` la comprime (o la chiude se è sovrapposta).
-pub(super) fn guide_card(g: &Guide, this: &Entity<super::Workbench>, close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> impl IntoElement {
+pub(super) fn guide_card(g: &Guide, this: &Entity<super::Workbench>, close: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> Stateful<Div> {
     let k = *Kosmos::get(cx);
     let sp = k.theme.space;
     let (p, s) = (*k.palette(), k.theme.shape);
@@ -135,11 +135,11 @@ pub(super) fn guide_card(g: &Guide, this: &Entity<super::Workbench>, close: impl
 }
 
 /// Superficie della guida: card in colonna o scheda sovrapposta.
-pub(super) fn guide_surface(body: impl IntoElement, overlay: bool) -> AnyElement {
+pub(super) fn guide_surface(body: Stateful<Div>, overlay: bool) -> AnyElement {
     if overlay {
-        OverlayCard::new().child(div().occlude().max_h_full().flex().flex_col().child(body)).into_any_element()
+        OverlayCard::new().child(div().occlude().max_h_full().flex().flex_col().child(crate::inspect::tracked(body, "wb-guide-body", crate::inspect::ScrollAxis::Y))).into_any_element()
     } else {
-        crate::Card::new().child(div().size_full().min_h_0().flex().flex_col().child(body)).into_any_element()
+        crate::Card::new().child(div().size_full().min_h_0().flex().flex_col().child(crate::inspect::tracked(body, "wb-guide-body", crate::inspect::ScrollAxis::Y))).into_any_element()
     }
 }
 

@@ -7,7 +7,7 @@ use kosmos::{Kosmos, SystemOptions, follow_window_appearance, install_system, pr
 fn forced_values_win_and_theme_derives_from_base(cx: &mut TestAppContext) {
     cx.update(|cx| {
         gpui_kit::init(cx);
-        let o = SystemOptions { dark: Some(true), reduce_motion: Some(true), high_contrast: Some(false), text_scale: Some(1.25) };
+        let o = SystemOptions { dark: Some(true), reduce_motion: Some(true), high_contrast: Some(false), text_scale: Some(1.25), ..Default::default() };
         install_system(presets::athena(), o, cx);
         let base = presets::athena();
         let k = Kosmos::get(cx);
@@ -39,7 +39,7 @@ fn follow_window_appearance_aligns_theme(cx: &mut TestAppContext) {
     vcx.update(|_, cx| assert!(!Kosmos::get(cx).dark, "la finestra di prova è chiara"));
 
     vcx.update(|w, cx| {
-        install_system(presets::athena(), SystemOptions { dark: Some(true), reduce_motion: Some(false), high_contrast: Some(false), text_scale: Some(1.) }, cx);
+        install_system(presets::athena(), SystemOptions { dark: Some(true), reduce_motion: Some(false), high_contrast: Some(false), text_scale: Some(1.), ..Default::default() }, cx);
         follow_window_appearance(w, cx);
         assert!(Kosmos::get(cx).dark);
     });

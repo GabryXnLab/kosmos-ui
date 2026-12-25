@@ -121,7 +121,7 @@ pub(super) fn grid(panels: &[Panel], cx: &App) -> impl IntoElement {
         let col = Col::new(div().h_full().flex().flex_col().child(p.card(false, cx))).rows(p.rows).spans(p.span);
         g = g.cell(p.order.iter().fold(col, |c, &(bp, key)| c.order_at(bp, key)));
     }
-    div().id("wb-panel-grid").size_full().overflow_y_scroll().child(g)
+    crate::inspect::tracked(div().id("wb-panel-grid").size_full().overflow_y_scroll().child(g), "wb-panel-grid", crate::inspect::ScrollAxis::Y)
 }
 
 /// Il pannello `i` a tutta area (scheda attiva).

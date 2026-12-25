@@ -15,7 +15,7 @@ pub struct Rule {
     pub message: &'static str,
 }
 
-pub const RULES: [Rule; 6] = [
+pub const RULES: [Rule; 7] = [
     Rule {
         id: "colore",
         count: |l| tokens(l, &COLOR),
@@ -49,6 +49,11 @@ pub const RULES: [Rule; 6] = [
         count: |l| l.iter().filter(|s| gpui_kit_import(s)).count() as u32,
         message: "import diretto del renderer: usa `kosmos::prelude::*` e i tipi di `kosmos`, non `gpui_kit`; `scripts/api.sh prelude`",
     },
+    Rule {
+        id: "tocco",
+        count: |l| super::touch::touch_lines(&l.join("\n")).len() as u32,
+        message: "tocco a mano che l'ispettore non vede: usa un componente Kosmos (`Button`, `ListRow`, `Card`…), dichiara il nodo con `.probe(..)` nella stessa catena o motiva con `// tocco: <motivo>`; `scripts/api.sh Probe`",
+    },
 ];
 
 pub(super) fn rule(id: &str) -> Option<&'static Rule> {
@@ -76,14 +81,14 @@ pub(super) fn code_lines(text: &str) -> Vec<&str> {
         if s.starts_with("#[cfg(test)]") && opens_module(raw.get(n + 1).copied().unwrap_or_default()) {
             break;
         }
-        if !s.is_empty() && !s.starts_with("//") {
+        if !s.is_empty() && (!s.starts_with("//") || s.starts_with(super::touch::EXCUSE)) {
             out.push(*line);
         }
     }
     out
 }
 
-fn opens_module(next: &str) -> bool {
+pub(super) fn opens_module(next: &str) -> bool {
     let next = next.trim();
     let next = ["pub(crate) ", "pub(super) ", "pub "].iter().find_map(|p| next.strip_prefix(p)).unwrap_or(next);
     next.strip_prefix("mod").is_some_and(|r| !r.starts_with(|c: char| c.is_alphanumeric() || c == '_'))

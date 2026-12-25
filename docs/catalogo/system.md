@@ -16,7 +16,7 @@ pub fn follow_window_appearance(window: &mut Window, cx: &mut App) {
 
 `kosmos::install_system` · `crates/kosmos/src/system.rs`
 
-Una sola chiamata d'installazione: tema, aspetto iniziale del sistema (i cambi a caldo: [`follow_window_appearance`]), movimento ridotto, alto contrasto e scala del testo. Ciò che `options` forza non viene più riletto dal sistema.
+Una sola chiamata d'installazione: tema, aspetto iniziale del sistema (i cambi a caldo: [`follow_window_appearance`]), movimento ridotto, alto contrasto, scala del testo e accento. Ciò che `options` forza non viene più riletto dal sistema.
 
 ```rust
 pub fn install_system(base: Theme, options: SystemOptions, cx: &mut App) {
@@ -34,6 +34,7 @@ pub struct SystemOptions {
     pub reduce_motion: Option<bool>,
     pub high_contrast: Option<bool>,
     pub text_scale: Option<f32>,
+    pub follow_accent: bool,
 }  // campi non pub omessi
 ```
 
@@ -48,5 +49,6 @@ pub struct SystemPrefs {
     pub reduce_motion: bool,
     pub high_contrast: bool,
     pub text_scale: f32,
+    pub accent: Option<Hsla>,
 }  // campi non pub omessi
 ```

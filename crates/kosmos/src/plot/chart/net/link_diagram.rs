@@ -146,7 +146,7 @@ impl RenderOnce for LinkDiagram {
         let mut lane = div().relative().w_full().h(px(LANE_H)).flex().items_center().child(div().absolute().left_0().right(px(HEAD)).top_0().bottom_0().flex().items_center().child(stroke));
         lane = if self.forward { lane.child(div().absolute().right_0().top_0().bottom_0().flex().items_center().child(head)) } else { lane.child(div().absolute().left_0().top_0().bottom_0().flex().items_center().child(head)) };
         if self.active && look.particles > 0 {
-            if cx.reduce_motion() {
+            if cx.reduce_motion() || !p.ambient_motion() {
                 lane = lane.child(dots(look, self.forward, 0., color));
             } else {
                 let (forward, period) = (self.forward, Duration::from_secs_f32((1. / look.speed.max(MIN_SPEED)).min(MAX_LAP_S)));

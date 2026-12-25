@@ -1,0 +1,8 @@
+// Modified copy of gpui_platform_linux 0.3.0 by the GPUI authors (Apache-2.0, see LICENSE-APACHE).
+// Changes by Kosmos: Wayland touch (upstream pull request #446), `raw_touch` and `session_lock`.
+#![cfg(any(target_os = "linux", target_os = "freebsd"))]
+mod linux;
+
+#[cfg(feature = "wayland")]
+pub use linux::{raw_touch, session_lock};
+pub use linux::{current_platform, linux_platform};

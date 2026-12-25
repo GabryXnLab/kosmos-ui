@@ -21,12 +21,13 @@ fn finite(xs: f64, m: f64, lo: f64, hi: f64) -> bool {
 /// dalla larghezza e la banda non si restringe.
 pub fn band_runs(xs: &[f64], mid: &[f64], lo: &[f64], hi: &[f64], x: &Scale, y: &Scale, columns: usize) -> Vec<BandRun> {
     let n = xs.len().min(mid.len()).min(lo.len()).min(hi.len());
-    let from = xs[..n].partition_point(|&v| v < x.data.0).saturating_sub(1);
-    let to = (xs[..n].partition_point(|&v| v <= x.data.1) + 1).min(n);
+    // Ricerca lineare e non dicotomica: una x ignota (NaN) la porterebbe fuori strada e taglierebbe i dati dopo.
+    let from = xs[..n].iter().position(|&v| v >= x.data.0).unwrap_or(n).saturating_sub(1);
+    let to = (xs[..n].iter().rposition(|&v| v <= x.data.1).map_or(0, |i| i + 1) + 1).min(n);
     let mut out = Vec::new();
     let mut run = BandRun::default();
     let dense = to.saturating_sub(from) > 2 * columns.max(1);
-    // colonna corrente: (colonna, x px, somma centri, n, min lo, max hi)
+    // colonna corrente: (colonna, x px, media centri, n, min lo, max hi); media corrente, la somma traboccherebbe
     let mut col: Option<(usize, f32, f64, usize, f64, f64)> = None;
     let push = |run: &mut BandRun, px: f32, m: f64, l: f64, h: f64| {
         run.mid.push((px, y.to_px(m)));
@@ -34,8 +35,8 @@ pub fn band_runs(xs: &[f64], mid: &[f64], lo: &[f64], hi: &[f64], x: &Scale, y: 
         run.hi.push((px, y.to_px(h)));
     };
     let flush_col = |run: &mut BandRun, col: &mut Option<(usize, f32, f64, usize, f64, f64)>| {
-        if let Some((_, px, sum, k, l, h)) = col.take() {
-            push(run, px, sum / k as f64, l, h);
+        if let Some((_, px, mean, _, l, h)) = col.take() {
+            push(run, px, mean, l, h);
         }
     };
     for i in from..to {
@@ -53,9 +54,9 @@ pub fn band_runs(xs: &[f64], mid: &[f64], lo: &[f64], hi: &[f64], x: &Scale, y: 
         }
         let c = (px.max(0.) as usize).min(columns.saturating_sub(1));
         match &mut col {
-            Some((cc, _, sum, k, l, h)) if *cc == c => {
-                *sum += mid[i];
+            Some((cc, _, mean, k, l, h)) if *cc == c => {
                 *k += 1;
+                *mean += mid[i] / *k as f64 - *mean / *k as f64;
                 *l = l.min(lo[i]);
                 *h = h.max(hi[i]);
             }
@@ -138,5 +139,34 @@ mod tests {
     fn spread_is_symmetric_or_a_range() {
         assert_eq!(spread(71., 62., 80.), Spread::Symmetric(9.));
         assert_eq!(spread(71., 60., 80.), Spread::Range(60., 80.));
+    }
+
+    #[test]
+    fn an_unknown_x_interrupts_the_run_without_dropping_the_rest() {
+        let (x, y) = scales(7.);
+        for gap in 0..8 {
+            let mut xs: Vec<f64> = (0..8).map(f64::from).collect();
+            xs[gap] = f64::NAN;
+            let drawn: usize = band_runs(&xs, &[50.; 8], &[40.; 8], &[60.; 8], &x, &y, 100).iter().map(|r| r.mid.len()).sum();
+            assert_eq!(drawn, 7, "x ignota in {gap}");
+        }
+    }
+
+    #[test]
+    fn dense_huge_values_keep_their_mean() {
+        let n = 1000;
+        let xs: Vec<f64> = (0..n).map(f64::from).collect();
+        let v = vec![1e308; xs.len()];
+        let x = Scale { data: (0., f64::from(n)), px: (0., 10.) };
+        let y = Scale { data: (0., 1e308), px: (100., 0.) };
+        let runs = band_runs(&xs, &v, &v, &v, &x, &y, 10);
+        assert!(runs[0].mid.iter().all(|p| p.1.abs() < 1e-3), "{:?}", runs[0].mid);
+    }
+
+    #[test]
+    fn empty_and_single_point_series() {
+        let (x, y) = scales(2.);
+        assert!(band_runs(&[], &[], &[], &[], &x, &y, 100).is_empty());
+        assert_eq!(band_runs(&[1.], &[50.], &[40.], &[60.], &x, &y, 0)[0].mid, vec![(50., 50.)]);
     }
 }

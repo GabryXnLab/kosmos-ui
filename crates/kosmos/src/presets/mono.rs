@@ -7,7 +7,7 @@ use gpui_kit::{FontWeight, px};
 
 use crate::components::{IconName, Ink};
 use crate::theme::Theme;
-use crate::tokens::{BorderTone, ConsequencesStyle, Controls, DangerStyle, DotHalo, ErrorStyle, HoverStyle, ListRowStyle, MetricStyle, PageHeaderStyle, ProgressFill, SegmentedStyle, SortCycle, ToastStyle, RadiusStep, Easing, Fonts, Level, Motion, Palette, Shape, Space, StateScale, TypeScale, hex, hexa};
+use crate::tokens::{RenderProfile, BorderTone, ConsequencesStyle, Controls, DangerStyle, DotHalo, ErrorStyle, HoverStyle, ListRowStyle, MetricStyle, PageHeaderStyle, ProgressFill, SegmentedStyle, SortCycle, ToastStyle, RadiusStep, Easing, Fonts, Level, Motion, Palette, Shape, Space, StateScale, TypeScale, hex, hexa};
 
 pub fn riftgate_mono() -> Theme {
     let ts = TypeScale::mono();
@@ -44,6 +44,7 @@ pub fn riftgate_mono() -> Theme {
             glow: 0.,
             aura: 0.,
             state: StateScale { hover: 0.14, press: 0.20, soft: 0.14, disabled: 0.55 },
+            profile: RenderProfile::Full,
         },
         light: Palette {
             dark: false,
@@ -76,6 +77,7 @@ pub fn riftgate_mono() -> Theme {
             glow: 0.,
             aura: 0.,
             state: StateScale { hover: 0.12, press: 0.15, soft: 0.11, disabled: 0.55 },
+            profile: RenderProfile::Full,
         },
         space: Space::comfortable(),
         shape: Shape {

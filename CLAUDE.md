@@ -10,7 +10,7 @@ quella è il riferimento visivo, il preset `athena` ne riporta i valori esatti.
 
 ## Stack
 
-Rust 2024, solo **cargo**. `gpui-kit` a versione **esatta** (`=0.11.0` dal 2026-11-23, S-02; le app sul tag precedente hanno tipi diversi e non combaciano: le porta a 0.11 l'autopilota di Kosmos, voci AD-02 e AD-03, poi un bump a ogni rilascio di gruppo), icone Lucide di `gpui-kit-assets`, font Geist/Geist Mono (li registra l'app).
+Rust 2024, solo **cargo**. `gpui-kit` a versione **esatta** (`=1.1.0` con la GPUI ufficiale 0.3.0 dal 2026-12-24, B-04; un'app su un tag precedente ha tipi diversi e non combacia: sale insieme a Kosmos e a Rust 1.100, `docs/MIGRAZIONE-2.md`), icone Lucide di `gpui-kit-assets`, font Geist/Geist Mono (li registra l'app).
 
 **I file tracciati sono pubblici** (README in inglese, `LICENSE-*`): niente nomi di macchine, dominio, IP, percorsi di home o nomi di account; usa `$HOME`, `~` o un file ignorato (`.cargo/config.toml`). `scripts/pubblico.sh` lo controlla ed è la prima riga di `verify.sh`.
 
@@ -53,6 +53,7 @@ python3 scripts/albero.py [--tema athena,mono] [--pagine …]   # accessibilità
 python3 scripts/albero.py --app ~/repos/athena:athena-desktop --schermate subjects,study   # lo stesso sulle schermate demo di un'app (scatta.sh --albero; l'app chiama inspect::dump_on_env); difetti nel suo handoff
 KOSMOS_FRAME_STATS=1 KOSMOS_MOTION_LOOP=1 KOSMOS_PAGE=Movimento KOSMOS_SMOKE_SECS=8 cargo run --release --features examples --example vetrina   # tempi CPU dei fotogrammi (docs/MISURE.md)
 KOSMOS_TOKENS_DUMP=/tmp/t.toml cargo run --features examples --example vetrina   # scrive il preset corrente in TOML e chiude
+scripts/tokens-web.py --out <cartella> [--preset mono | --toml <dump>]   # dal dump: kosmos-tokens.css (--k-*, chiaro/scuro) e kosmos-tokens.json (grafici) con rev e SHA-256 in testa, per le dashboard web (Iris); prova: python3 scripts/test_tokens_web.py
 scripts/scatta.sh galleria KOSMOS_PAGE=elementi --albero <json> -o <png>   # albero dei controlli in JSON (id, rettangolo, ruolo, testo, stato) con la cattura: kosmos::inspect, limiti in CATALOGO §S-05
 KOSMOS_PAGE=elementi cargo run --features examples --example galleria   # una sola pagina della vetrina (nome o indice) a finestra piena, senza rail
 scripts/pagina.sh campi   # ciclo corto (~3 s a ogni modifica): compila solo quella pagina (modulo o titolo) come esempio `pagina`, poi `cargo run --features pagina --example pagina` o `scatta.sh pagina`

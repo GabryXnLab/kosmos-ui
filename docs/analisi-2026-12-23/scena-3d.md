@@ -26,10 +26,10 @@ inferenza, **[N]** cercato e non trovato. Nessuna build fatta: L1 **non è prova
 Z in alto, `f64`. Servono: pose dal produttore più veloce dello schermo (vale l'ultima), frecce scalate, colore per vertice (tensioni),
 suolo, ombre, selezione, etichette. Non servono skinning né morph.
 
-### Morphe (Fiocco e Gunter)
+### Morphe (Fiocco e Piuma)
 Letto dai GLB consegnati, `personaggi/*/out/*.glb` [M]:
 
-| Misura | Fiocco | Gunter |
+| Misura | Fiocco | Piuma |
 |---|---|---|
 | Triangoli / vertici | 78.154 / 39.962 | 61.080 / 31.133 |
 | Primitive / materiali | 28 / 16 | 13 / 8 |
@@ -41,7 +41,7 @@ Letto dai GLB consegnati, `personaggi/*/out/*.glb` [M]:
 - Estensioni usate, non richieste: `KHR_materials_specular` (colore speculare 1,4 e 1,6, sopra 1) e `KHR_materials_ior`
   (1,45), solo sull'occhio [M]. Tutti i materiali sono a doppia faccia, metallicità 0; `shine` di Fiocco è emissivo [M].
 - Tetto del contratto: 80.000 triangoli (`tools/controlla.py:203`); LOD ≤ 20.000 previsto da V10, non fatto [V].
-- V11 chiede skinning, morph, clip e contratto in Kosmos (`gunter/PIANO.md:30`) [V]. La richiesta aperta copre solo Talos:
+- V11 chiede skinning, morph, clip e contratto in Kosmos (`piuma/PIANO.md:30`) [V]. La richiesta aperta copre solo Talos:
   `fiocco/README.md` dice che quella per l'avatar **non è scritta** [V].
 - Aspetto di riferimento (`viewer/index.html:125-143`) [V]: ACES filmico, sRGB, `RoomEnvironment` filtrato (0,04), luce
   emisferica 0,9, sole 2,0, ombre PCF morbide. Senza ambiente riflesso occhi e becco non possono combaciare [I].
@@ -289,7 +289,7 @@ di altro. Rosso solo la GPU → si taglia (ombra 1024, MSAA 2×). Le soglie sono
    ermeticità vieta di dipendere dal driver).
 5. **Guardia**: `cargo tree -p kosmos` non contiene `kosmos-scene`; nessun `wgpu::` nei tipi pubblici.
 
-I GLB di Morphe pesano 5,6 e 3,7 MB e Gunter è un personaggio altrui: **nel repo pubblico non entrano**. Nei test
+I GLB di Morphe pesano 5,6 e 3,7 MB: **nel repo pubblico non entrano**. Nei test
 va un modello piccolo generato da noi con pelle, morph sparsi e additivi; Fiocco si prova da un percorso esterno.
 
 ### Rischi

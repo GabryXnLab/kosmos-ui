@@ -150,7 +150,8 @@ fn reference_name_is_pulled_toward_the_text_colour() {
 
 #[test]
 fn highlight_band_stays_inside_the_frame() {
-    use super::bars::{band_extent, margins};
+    use super::bars::margins;
+    use super::bars_marks::band_extent;
     for sub in [false, true] {
         let (up, extra) = band_extent(sub);
         let (_, _, top, bottom) = margins(true, false, sub);
@@ -214,4 +215,22 @@ fn unmeasured_parts_are_marked_outside_the_bar() {
     assert_eq!(st[1][0], (60., 60.), "nessun tratto nella barra");
     let d = BarChart::new().categories(["t"]).stacked().series(series());
     assert_eq!(d.legend_name(1), "b");
+}
+
+#[test]
+fn bar_values_beyond_the_categories_do_not_set_the_scale() {
+    use super::bars::{BarChart, Bars};
+    let c = BarChart::new().categories(["a", "b"]).series(vec![Bars::new("x", vec![3., 4., 1000.])]);
+    assert_eq!(c.view.map(|v| v.0), Some((0., 4.)));
+    let c = BarChart::new().series(vec![Bars::new("x", vec![3., 4., 1000.])]).categories(["a", "b"]).stacked();
+    assert_eq!(c.view.map(|v| v.0), Some((0., 4.)), "anche con le categorie date dopo");
+}
+
+#[test]
+fn zero_unknown_and_missing_bar_values_keep_a_usable_domain() {
+    use super::bars::{BarChart, Bars};
+    for values in [vec![], vec![0.], vec![f64::NAN], vec![f64::INFINITY]] {
+        let c = BarChart::new().categories(["a", "b", "c"]).series(vec![Bars::new("x", values.clone())]);
+        assert_eq!(c.view.map(|v| v.0), Some((0., 1.)), "{values:?}");
+    }
 }

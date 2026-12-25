@@ -116,7 +116,11 @@ impl Calendar {
     }
 
     /// Data mostrata: il mese, la settimana o il primo giorno dell'agenda la contengono.
+    /// Cambiando settimana il trascinamento in corso si annulla: le colonne sotto il puntatore sono altri giorni.
     pub fn set_anchor(&mut self, anchor: CalDate, cx: &mut Context<Self>) {
+        if anchor.week_start() != self.anchor.week_start() {
+            self.drag = None;
+        }
         self.anchor = anchor;
         self.rebuild_agenda();
         self.agenda_scroll.scroll_to_item(0, ScrollStrategy::Top);

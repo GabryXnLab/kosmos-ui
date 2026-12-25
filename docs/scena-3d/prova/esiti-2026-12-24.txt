@@ -1,0 +1,274 @@
+# Uscite grezze del 2026-12-24, 00:22-00:47, macchina carica (vedi PROVA.md). Un blocco per caso, in ordine di misura.
+
+## atlante 1280x720 20 s
+carico prima: 22.82 19.92 16.32 21/1377 1286008
+fotogrammi: finestra=1192 (59.1/s) 3d_resi=0 3d_mostrati=1144
+intervallo_finestra_ms: p50=16.76 p95=19.63 p99=26.01 max=31.55 n=1191
+intervallo_3d_ms: p50=16.87 p95=26.35 p99=35.83 max=48.00 n=1143
+ui_cpu_ms: p50=6.19 p95=7.26 p99=8.24 max=11.48 n=1191
+ui_muro_ms: p50=10.84 p95=14.84 p99=16.74 max=20.85 n=1192
+ui_paint_3d_ms: p50=2.34 p95=3.65 p99=4.41 max=5.74 n=1192
+posa_schermo_ms: p50=24.83 p95=30.03 p99=35.39 max=42.23 n=1144
+gpu_processo_ms_per_fotogramma=4.00
+memoria_mb: pss=82 rss=85 vram=86 gtt=10 | pss nel tempo 89 89 89 89 89 89 86 86 85 82 | gtt+vram nel tempo 96 96 96 96 96 96 96 96 96 96
+carico dopo: 22.91 20.13 16.47 25/1409 1288019
+riposo_10s: 3d=0 finestra=0
+
+## vuota 1280x720 20 s
+carico prima: 24.31 20.66 16.72 26/1405 1290730
+fotogrammi: finestra=1204 (60.0/s) 3d_resi=0 3d_mostrati=0
+intervallo_finestra_ms: p50=16.70 p95=17.94 p99=18.55 max=21.31 n=1203
+ui_cpu_ms: p50=3.32 p95=3.96 p99=5.61 max=7.84 n=1203
+ui_muro_ms: p50=4.91 p95=7.59 p99=9.89 max=16.45 n=1204
+ui_paint_3d_ms: p50=0.00 p95=0.00 p99=0.00 max=0.01 n=1204
+gpu_processo_ms_per_fotogramma=1.18
+memoria_mb: pss=18 rss=21 vram=50 gtt=10 | pss nel tempo 66 66 66 66 66 66 18 18 18 18 | gtt+vram nel tempo 60 60 60 60 60 60 60 60 60 60
+carico dopo: 24.42 20.92 16.89 25/1411 1291642
+riposo_10s: 3d=0 finestra=0
+
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=true
+## l1 1280x720 20 s
+carico prima: 24.90 21.20 17.05 24/1410 1294236
+fotogrammi: finestra=730 (36.1/s) 3d_resi=730 3d_mostrati=726
+intervallo_finestra_ms: p50=27.36 p95=34.13 p99=38.06 max=64.64 n=729
+intervallo_3d_ms: p50=27.03 p95=37.46 p99=42.14 max=126.01 n=725
+ui_cpu_ms: p50=9.42 p95=10.77 p99=14.60 max=17.45 n=729
+ui_muro_ms: p50=18.21 p95=23.97 p99=27.78 max=60.57 n=730
+ui_paint_3d_ms: p50=2.83 p95=6.27 p99=9.81 max=24.77 n=730
+posa_schermo_ms: p50=42.89 p95=53.92 p99=60.12 max=118.22 n=726
+gpu_processo_ms_per_fotogramma=14.82
+gpu_scena_ms: p50=9.65 p95=10.16 p99=10.44 max=11.21 n=730
+copia_da_buffer_ms: p50=2.24 p95=4.12 p99=5.04 max=5.91 n=730
+posa_immagine_pronta_ms: p50=15.36 p95=18.37 p99=19.58 max=24.18 n=730
+memoria_mb: pss=75 rss=78 vram=278 gtt=80 | pss nel tempo 86 86 86 89 89 89 89 79 78 75 | gtt+vram nel tempo 358 358 358 358 358 358 358 358 358 358
+carico dopo: 24.68 21.40 17.20 26/1431 1296404
+riposo_10s: 3d=0 finestra=0
+
+## l2 1280x720 15 s   (il file è stato poi sovrascritto dal giro da 5 s qui sotto: questo blocco è l'uscita del terminale)
+carico prima: 17.26 20.39 19.23 17/1352 1357146 gpu 8% 1: 1240Mhz *
+fotogrammi: finestra=906 (59.8/s) 3d_resi=906 3d_mostrati=905
+intervallo_finestra_ms: p50=16.62 p95=18.64 p99=19.92 max=25.21 n=905
+intervallo_3d_ms: p50=16.71 p95=21.77 p99=23.93 max=40.02 n=904
+ui_cpu_ms: p50=4.85 p95=6.53 p99=8.48 max=11.72 n=905
+ui_muro_ms: p50=7.51 p95=11.58 p99=13.45 max=16.58 n=906
+ui_paint_3d_ms: p50=1.89 p95=3.15 p99=3.87 max=4.93 n=906
+posa_schermo_ms: p50=6.59 p95=10.47 p99=11.96 max=15.77 n=905
+gpu_processo_ms_per_fotogramma=10.43
+memoria_mb: pss=77 rss=80 vram=150 gtt=13
+carico dopo: 17.08 20.19 19.19 15/1344 1357248 gpu 100% 1: 1183Mhz *
+riposo_10s: 3d=0 finestra=0
+
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=false formato=Bgra8Unorm
+## l2 1280x720 5 s
+carico prima: 21.25 19.54 19.03 23/1377 1393856 gpu 100% 1: 1240Mhz *
+fotogrammi: finestra=311 (60.1/s) 3d_resi=311 3d_mostrati=311
+intervallo_finestra_ms: p50=16.66 p95=18.13 p99=21.37 max=24.00 n=310
+intervallo_3d_ms: p50=16.75 p95=22.14 p99=25.03 max=34.26 n=310
+ui_cpu_ms: p50=4.60 p95=5.80 p99=9.53 max=10.07 n=310
+ui_muro_ms: p50=7.35 p95=11.72 p99=14.28 max=20.60 n=311
+ui_paint_3d_ms: p50=1.20 p95=2.49 p99=3.05 max=3.78 n=311
+posa_schermo_ms: p50=6.63 p95=10.55 p99=13.45 max=18.89 n=311
+gpu_processo_ms_per_fotogramma=10.18
+memoria_mb: pss=69 rss=72 vram=150 gtt=13 | pss nel tempo 69 69 69 69 69 69 69 69 69 69 | gtt+vram nel tempo 162 162 162 162 162 162 162 162 162 162
+carico dopo: 21.39 19.60 19.06 22/1386 1393920 gpu 100% 1: 400Mhz *
+riposo_10s: 3d=0 finestra=0
+
+## vuota 1280x720 15 s
+carico prima: 16.62 19.94 19.12 18/1368 1360290 gpu 100% 1: 400Mhz *
+fotogrammi: finestra=904 (60.0/s) 3d_resi=0 3d_mostrati=0
+intervallo_finestra_ms: p50=16.67 p95=17.97 p99=18.70 max=23.28 n=903
+ui_cpu_ms: p50=2.05 p95=2.71 p99=3.45 max=7.13 n=903
+ui_muro_ms: p50=2.55 p95=4.43 p99=5.24 max=10.81 n=904
+ui_paint_3d_ms: p50=0.00 p95=0.00 p99=0.00 max=0.03 n=904
+gpu_processo_ms_per_fotogramma=1.08
+memoria_mb: pss=69 rss=72 vram=50 gtt=10 | pss nel tempo 69 69 69 69 69 69 69 69 69 69 | gtt+vram nel tempo 60 60 60 60 60 60 60 60 60 60
+carico dopo: 16.99 19.86 19.10 20/1355 1361067 gpu 100% 1: 400Mhz *
+riposo_10s: 3d=0 finestra=0
+
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=true
+## l1 1280x720 15 s
+carico prima: 16.69 19.61 19.04 16/1367 1362988
+fotogrammi: finestra=688 (45.3/s) 3d_resi=688 3d_mostrati=687
+intervallo_finestra_ms: p50=19.61 p95=30.25 p99=32.55 max=33.65 n=687
+intervallo_3d_ms: p50=20.67 p95=32.03 p99=34.38 max=36.66 n=686
+ui_cpu_ms: p50=8.01 p95=9.33 p99=12.27 max=14.45 n=687
+ui_muro_ms: p50=14.29 p95=17.78 p99=19.53 max=24.24 n=688
+ui_paint_3d_ms: p50=2.58 p95=5.03 p99=5.67 max=7.37 n=688
+posa_schermo_ms: p50=32.47 p95=43.57 p99=46.53 max=49.34 n=687
+gpu_processo_ms_per_fotogramma=13.07
+gpu_scena_ms: p50=8.53 p95=9.18 p99=9.53 max=10.01 n=688
+copia_da_buffer_ms: p50=2.54 p95=3.99 p99=4.79 max=5.08 n=688
+posa_immagine_pronta_ms: p50=13.94 p95=16.29 p99=17.47 max=19.02 n=688
+memoria_mb: pss=86 rss=89 vram=246 gtt=83 | pss nel tempo 86 86 86 86 86 86 86 86 86 86 | gtt+vram nel tempo 329 329 329 329 329 329 329 329 329 329
+carico dopo: 16.67 19.46 19.00 18/1368 1363528
+riposo_10s: 3d=0 finestra=0
+
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=false formato=Bgra8Unorm
+## l2 2560x1440 15 s
+carico prima: 16.54 19.16 18.91 18/1360 1365941 gpu 100% 1: 1240Mhz *
+fotogrammi: finestra=543 (35.9/s) 3d_resi=543 3d_mostrati=543
+intervallo_finestra_ms: p50=26.70 p95=33.81 p99=35.18 max=37.85 n=542
+intervallo_3d_ms: p50=27.18 p95=35.47 p99=38.63 max=42.17 n=542
+ui_cpu_ms: p50=4.48 p95=5.94 p99=8.95 max=12.85 n=542
+ui_muro_ms: p50=6.81 p95=11.17 p99=12.50 max=23.97 n=543
+ui_paint_3d_ms: p50=1.82 p95=2.49 p99=3.37 max=4.52 n=543
+posa_schermo_ms: p50=5.43 p95=9.22 p99=11.36 max=21.97 n=543
+gpu_processo_ms_per_fotogramma=20.89
+memoria_mb: pss=71 rss=74 vram=323 gtt=15 | pss nel tempo 71 71 71 71 71 71 71 71 71 71 | gtt+vram nel tempo 338 338 338 338 338 338 338 338 338 338
+carico dopo: 16.65 19.05 18.88 15/1362 1367189 gpu 100% 1: 1133Mhz *
+riposo_10s: 3d=0 finestra=0
+
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=true
+## l1 2560x1440 15 s
+carico prima: 16.40 18.84 18.81 16/1367 1369124
+fotogrammi: finestra=309 (20.2/s) 3d_resi=309 3d_mostrati=309
+intervallo_finestra_ms: p50=49.86 p95=53.61 p99=58.63 max=62.32 n=308
+intervallo_3d_ms: p50=49.66 p95=55.93 p99=58.99 max=62.69 n=308
+ui_cpu_ms: p50=20.49 p95=23.62 p99=28.76 max=30.24 n=308
+ui_muro_ms: p50=36.54 p95=41.24 p99=43.16 max=49.13 n=309
+ui_paint_3d_ms: p50=12.99 p95=17.14 p99=18.55 max=20.32 n=309
+posa_schermo_ms: p50=83.37 p95=90.32 p99=95.76 max=98.55 n=309
+gpu_processo_ms_per_fotogramma=30.85
+gpu_scena_ms: p50=18.39 p95=19.34 p99=19.87 max=20.34 n=309
+copia_da_buffer_ms: p50=8.96 p95=12.09 p99=13.64 max=13.78 n=309
+posa_immagine_pronta_ms: p50=32.72 p95=36.90 p99=38.47 max=39.93 n=309
+memoria_mb: pss=125 rss=128 vram=492 gtt=181 | pss nel tempo 125 125 125 125 125 125 125 125 125 125 | gtt+vram nel tempo 673 673 673 673 673 673 673 673 673 673
+carico dopo: 16.32 18.70 18.77 16/1358 1369582
+riposo_10s: 3d=0 finestra=0
+
+## atlante 2560x1440 15 s
+carico prima: 16.26 18.53 18.71 14/1374 1371668
+fotogrammi: finestra=413 (27.1/s) 3d_resi=0 3d_mostrati=413
+intervallo_finestra_ms: p50=36.04 p95=43.74 p99=46.41 max=50.58 n=412
+intervallo_3d_ms: p50=36.53 p95=44.62 p99=46.12 max=47.07 n=412
+ui_cpu_ms: p50=14.24 p95=16.04 p99=22.89 max=27.09 n=412
+ui_muro_ms: p50=22.89 p95=28.38 p99=31.11 max=32.27 n=413
+ui_paint_3d_ms: p50=7.75 p95=10.02 p99=11.00 max=11.57 n=413
+posa_schermo_ms: p50=56.42 p95=66.42 p99=69.82 max=73.18 n=413
+gpu_processo_ms_per_fotogramma=10.25
+memoria_mb: pss=149 rss=152 vram=189 gtt=10 | pss nel tempo 149 149 149 149 149 149 149 149 149 149 | gtt+vram nel tempo 199 199 199 199 199 199 199 199 199 199
+carico dopo: 16.29 18.42 18.67 17/1354 1372151
+riposo_10s: 3d=0 finestra=0
+
+### Da qui L1 con MemoryHints::MemoryUsage
+[l1-l1-1280x720]
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=true
+## l1 1280x720 10 s
+carico prima: 23.56 20.53 19.43 28/1419 1405492 gpu 100% 1: 1220Mhz *
+fotogrammi: finestra=437 (42.7/s) 3d_resi=437 3d_mostrati=430
+intervallo_finestra_ms: p50=22.87 p95=27.84 p99=32.96 max=92.51 n=436
+intervallo_3d_ms: p50=22.99 p95=29.81 p99=50.53 max=92.43 n=429
+ui_cpu_ms: p50=9.07 p95=10.54 p99=14.05 max=15.52 n=436
+ui_muro_ms: p50=18.32 p95=23.53 p99=27.79 max=31.85 n=437
+ui_paint_3d_ms: p50=3.16 p95=6.66 p99=8.76 max=10.40 n=437
+posa_schermo_ms: p50=38.56 p95=46.29 p99=55.39 max=105.60 n=430
+gpu_processo_ms_per_fotogramma=14.43
+gpu_scena_ms: p50=9.46 p95=9.90 p99=10.08 max=10.47 n=437
+copia_da_buffer_ms: p50=2.20 p95=4.03 p99=4.80 max=6.11 n=437
+posa_immagine_pronta_ms: p50=14.60 p95=18.13 p99=18.73 max=19.66 n=437
+memoria_mb: pss=84 rss=87 vram=182 gtt=29 | pss nel tempo 83 83 83 83 84 84 84 84 84 84 | gtt+vram nel tempo 212 212 212 212 212 212 212 212 212 212
+carico dopo: 24.24 20.78 19.53 25/1417 1405607 gpu 100% 1: 400Mhz *
+riposo_10s: 3d=0 finestra=0
+
+[l1-l1-1280x720-ombra1024]
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=true
+## l1 1280x720 10 s
+carico prima: 24.68 21.21 19.71 29/1424 1408238 gpu 100% 1: 525Mhz *
+fotogrammi: finestra=431 (42.2/s) 3d_resi=431 3d_mostrati=428
+intervallo_finestra_ms: p50=22.70 p95=30.44 p99=34.04 max=35.89 n=430
+intervallo_3d_ms: p50=22.93 p95=32.75 p99=41.49 max=53.45 n=427
+ui_cpu_ms: p50=8.97 p95=10.43 p99=14.01 max=15.33 n=430
+ui_muro_ms: p50=17.27 p95=22.50 p99=26.39 max=31.25 n=431
+ui_paint_3d_ms: p50=3.07 p95=5.99 p99=7.32 max=10.94 n=431
+posa_schermo_ms: p50=37.65 p95=47.31 p99=54.23 max=60.22 n=428
+gpu_processo_ms_per_fotogramma=12.70
+gpu_scena_ms: p50=7.55 p95=7.91 p99=8.05 max=8.34 n=431
+copia_da_buffer_ms: p50=2.18 p95=4.06 p99=5.07 max=5.30 n=431
+posa_immagine_pronta_ms: p50=12.91 p95=16.42 p99=18.09 max=20.16 n=431
+memoria_mb: pss=84 rss=87 vram=150 gtt=29 | pss nel tempo 84 84 84 84 84 84 84 84 84 84 | gtt+vram nel tempo 179 179 179 179 179 179 179 179 179 179
+carico dopo: 25.33 21.47 19.81 28/1446 1408887 gpu 100% 1: 400Mhz *
+riposo_10s: 3d=0 finestra=0
+
+[l2-l2-1280x720-ombra1024]
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=false formato=Bgra8Unorm
+## l2 1280x720 10 s
+carico prima: 26.01 21.88 19.98 25/1418 1411430 gpu 100% 1: 413Mhz *
+fotogrammi: finestra=609 (60.0/s) 3d_resi=609 3d_mostrati=608
+intervallo_finestra_ms: p50=16.69 p95=18.43 p99=19.80 max=22.63 n=608
+intervallo_3d_ms: p50=16.63 p95=21.92 p99=23.99 max=37.06 n=607
+ui_cpu_ms: p50=5.46 p95=6.64 p99=9.51 max=10.87 n=608
+ui_muro_ms: p50=9.13 p95=13.20 p99=14.38 max=18.42 n=609
+ui_paint_3d_ms: p50=2.08 p95=3.52 p99=4.43 max=5.36 n=609
+posa_schermo_ms: p50=7.88 p95=11.65 p99=12.98 max=14.34 n=608
+gpu_processo_ms_per_fotogramma=9.04
+memoria_mb: pss=69 rss=72 vram=150 gtt=13 | pss nel tempo 69 69 69 69 69 69 69 69 69 69 | gtt+vram nel tempo 162 162 162 162 162 162 162 162 162 162
+carico dopo: 26.09 22.03 20.05 28/1415 1411841 gpu 100% 1: 400Mhz *
+riposo_10s: 3d=0 finestra=0
+
+[l1-l1-1280x720-ombra1024-msaa1]
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=true
+## l1 1280x720 10 s
+carico prima: 27.16 22.90 20.44 29/1425 1418142 gpu 100% 1: 400Mhz *
+fotogrammi: finestra=516 (50.7/s) 3d_resi=516 3d_mostrati=511
+intervallo_finestra_ms: p50=19.24 p95=23.97 p99=29.32 max=33.17 n=515
+intervallo_3d_ms: p50=19.25 p95=25.52 p99=38.75 max=50.76 n=510
+ui_cpu_ms: p50=7.72 p95=8.93 p99=13.10 max=13.92 n=515
+ui_muro_ms: p50=14.56 p95=19.37 p99=21.87 max=23.78 n=516
+ui_paint_3d_ms: p50=2.80 p95=6.06 p99=7.38 max=8.46 n=516
+posa_schermo_ms: p50=31.39 p95=38.29 p99=42.41 max=50.53 n=511
+gpu_processo_ms_per_fotogramma=8.75
+gpu_scena_ms: p50=3.41 p95=3.53 p99=3.65 max=3.72 n=516
+copia_da_buffer_ms: p50=2.11 p95=3.48 p99=4.27 max=5.97 n=516
+posa_immagine_pronta_ms: p50=8.58 p95=11.85 p99=13.06 max=14.24 n=516
+memoria_mb: pss=94 rss=97 vram=118 gtt=28 | pss nel tempo 90 90 90 90 90 90 90 90 90 94 | gtt+vram nel tempo 146 146 146 146 146 146 146 146 146 146
+carico dopo: 27.22 23.05 20.52 27/1431 1418271 gpu 100% 1: 400Mhz *
+riposo_10s: 3d=0 finestra=0
+
+[l2-l2-1280x720-ombra1024-msaa1]
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=false formato=Bgra8Unorm
+## l2 1280x720 10 s
+carico prima: 27.03 23.27 20.65 27/1419 1421002 gpu 100% 1: 400Mhz *
+fotogrammi: finestra=608 (59.9/s) 3d_resi=608 3d_mostrati=608
+intervallo_finestra_ms: p50=16.65 p95=18.22 p99=19.19 max=25.72 n=607
+intervallo_3d_ms: p50=16.71 p95=20.53 p99=22.58 max=29.83 n=607
+ui_cpu_ms: p50=4.65 p95=5.46 p99=8.78 max=9.56 n=607
+ui_muro_ms: p50=7.58 p95=10.38 p99=12.15 max=20.91 n=608
+ui_paint_3d_ms: p50=1.98 p95=3.05 p99=3.81 max=5.83 n=608
+posa_schermo_ms: p50=6.53 p95=8.99 p99=11.06 max=20.29 n=608
+gpu_processo_ms_per_fotogramma=5.32
+memoria_mb: pss=70 rss=73 vram=86 gtt=15 | pss nel tempo 70 70 70 70 70 70 70 70 70 70 | gtt+vram nel tempo 101 101 101 101 101 101 101 101 101 101
+carico dopo: 27.10 23.41 20.72 27/1415 1421190 gpu 100% 1: 400Mhz *
+riposo_10s: 3d=0 finestra=0
+
+[l1-l1-2560x1440-b]
+adattatore: AMD Radeon Vega 11 Graphics (RADV RAVEN) | radv Mesa 26.1.8 | Vulkan IntegratedGpu | timestamp=true
+## l1 2560x1440 10 s
+carico prima: 27.04 23.76 20.92 26/1425 1424131 gpu 100% 1: 400Mhz *
+fotogrammi: finestra=162 (15.6/s) 3d_resi=162 3d_mostrati=162
+intervallo_finestra_ms: p50=63.00 p95=79.39 p99=86.56 max=90.48 n=161
+intervallo_3d_ms: p50=62.07 p95=82.61 p99=99.58 max=103.84 n=161
+ui_cpu_ms: p50=22.47 p95=27.77 p99=30.99 max=31.24 n=161
+ui_muro_ms: p50=51.67 p95=66.00 p99=72.13 max=75.76 n=162
+ui_paint_3d_ms: p50=17.71 p95=28.64 p99=31.00 max=35.32 n=162
+posa_schermo_ms: p50=110.50 p95=138.33 p99=148.59 max=160.11 n=162
+gpu_processo_ms_per_fotogramma=34.35
+gpu_scena_ms: p50=20.17 p95=20.85 p99=21.09 max=21.37 n=162
+copia_da_buffer_ms: p50=9.45 p95=12.44 p99=13.61 max=15.04 n=162
+posa_immagine_pronta_ms: p50=35.56 p95=39.36 p99=40.02 max=41.31 n=162
+memoria_mb: pss=138 rss=141 vram=309 gtt=65 | pss nel tempo 138 138 138 138 138 138 138 138 138 138 | gtt+vram nel tempo 374 374 374 374 374 374 374 374 374 374
+carico dopo: 26.87 23.83 20.97 26/1423 1424683 gpu 100% 1: 400Mhz *
+riposo_10s: 3d=0 finestra=0
+
+[l2-vuota-2560x1440-b]
+## vuota 2560x1440 10 s
+carico prima: 26.79 24.02 21.10 29/1419 1427111 gpu 100% 1: 400Mhz *
+fotogrammi: finestra=605 (60.0/s) 3d_resi=0 3d_mostrati=0
+intervallo_finestra_ms: p50=16.65 p95=18.34 p99=19.38 max=21.65 n=604
+ui_cpu_ms: p50=2.98 p95=4.10 p99=6.56 max=8.31 n=604
+ui_muro_ms: p50=4.53 p95=7.24 p99=8.27 max=9.46 n=605
+ui_paint_3d_ms: p50=0.00 p95=0.00 p99=0.00 max=0.09 n=605
+gpu_processo_ms_per_fotogramma=3.06
+memoria_mb: pss=68 rss=71 vram=96 gtt=10 | pss nel tempo 68 68 68 68 68 68 68 68 68 68 | gtt+vram nel tempo 106 106 106 106 106 106 106 106 106 106
+carico dopo: 26.59 24.07 21.15 27/1434 1427587 gpu 100% 1: 400Mhz *
+riposo_10s: 3d=0 finestra=0
+

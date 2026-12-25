@@ -355,12 +355,66 @@ labels! {
     }
 }
 
+labels! {
+    /// Contenitori da tocco (`touch::`): nomi dei controlli equivalenti ai gesti.
+    TouchLabels {
+        expand: "Espandi", "Expand";
+        collapse: "Riduci", "Collapse";
+        row_actions: "Mostra le azioni", "Show actions";
+        hide_row_actions: "Nascondi le azioni", "Hide actions";
+        refresh: "Aggiorna", "Refresh";
+    }
+}
+
+labels! {
+    /// `touch::keyboard`: nomi e facce dei tasti di servizio.
+    TouchKeyboardLabels {
+        shift: "Maiuscole", "Shift";
+        caps_lock: "Blocco maiuscole", "Caps lock";
+        space: "Spazio", "Space";
+        symbols_key: "?123", "?123";
+        symbols: "Numeri e simboli", "Numbers and symbols";
+        more_symbols_key: "=\\<", "=\\<";
+        more_symbols: "Altri simboli", "More symbols";
+        letters_key: "ABC", "ABC";
+        letters: "Lettere", "Letters";
+        language: "Cambia lingua", "Switch language";
+        /// Contiene `{c}`: la lettera.
+        alternates: "Varianti di {c}", "Variants of {c}";
+    }
+}
+
+labels! {
+    /// `touch::Notification`.
+    NotificationLabels {
+        expand: "Espandi la notifica", "Expand notification";
+        collapse: "Comprimi la notifica", "Collapse notification";
+        dismiss: "Ignora la notifica", "Dismiss notification";
+        /// Contiene `{n}`.
+        more: "Altre {n}", "{n} more";
+    }
+}
+
+labels! {
+    /// `touch::QuickToggle`.
+    QuickToggleLabels {
+        on: "Acceso", "On";
+        off: "Spento", "Off";
+        unavailable: "Non disponibile", "Unavailable";
+        /// Contiene `{name}`.
+        details: "Dettagli di {name}", "{name} details";
+    }
+}
+
 /// Tutti i testi dei componenti e il formato dei numeri. Global di GPUI: se l'app non lo imposta vale l'italiano.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Labels {
     pub common: CommonLabels,
     pub shell: ShellLabels,
     pub keyboard: KeyboardLabels,
+    pub touch_keyboard: TouchKeyboardLabels,
+    pub notification: NotificationLabels,
+    pub quick_toggle: QuickToggleLabels,
     pub master_detail: MasterDetailLabels,
     pub settings_form: SettingsFormLabels,
     pub settings_schema: SchemaLabels,
@@ -378,6 +432,7 @@ pub struct Labels {
     pub chat: ChatLabels,
     pub tags: TagLabels,
     pub navigation: NavigationLabels,
+    pub touch: TouchLabels,
     pub input: InputLabels,
     pub media: MediaLabels,
     pub object_list: ObjectListLabels,
@@ -404,6 +459,9 @@ impl Labels {
             common: CommonLabels::italian(),
             shell: ShellLabels::italian(),
             keyboard: KeyboardLabels::italian(),
+            touch_keyboard: TouchKeyboardLabels::italian(),
+            notification: NotificationLabels::italian(),
+            quick_toggle: QuickToggleLabels::italian(),
             master_detail: MasterDetailLabels::italian(),
             settings_form: SettingsFormLabels::italian(),
             settings_schema: SchemaLabels::italian(),
@@ -421,6 +479,7 @@ impl Labels {
             chat: ChatLabels::italian(),
             tags: TagLabels::italian(),
             navigation: NavigationLabels::italian(),
+            touch: TouchLabels::italian(),
             input: InputLabels::italian(),
             media: MediaLabels::italian(),
             object_list: ObjectListLabels::italian(),
@@ -440,6 +499,9 @@ impl Labels {
             common: CommonLabels::english(),
             shell: ShellLabels::english(),
             keyboard: KeyboardLabels::english(),
+            touch_keyboard: TouchKeyboardLabels::english(),
+            notification: NotificationLabels::english(),
+            quick_toggle: QuickToggleLabels::english(),
             master_detail: MasterDetailLabels::english(),
             settings_form: SettingsFormLabels::english(),
             settings_schema: SchemaLabels::english(),
@@ -457,6 +519,7 @@ impl Labels {
             chat: ChatLabels::english(),
             tags: TagLabels::english(),
             navigation: NavigationLabels::english(),
+            touch: TouchLabels::english(),
             input: InputLabels::english(),
             media: MediaLabels::english(),
             object_list: ObjectListLabels::english(),
@@ -492,6 +555,10 @@ pub fn set_labels(labels: Labels, cx: &mut App) {
 pub fn fill(template: &str, key: &str, value: impl std::fmt::Display) -> String {
     template.replace(&format!("{{{key}}}"), &value.to_string())
 }
+
+/// Nomi delle lingue nella lingua stessa (barra spaziatrice della tastiera a schermo): non si traducono, quindi non stanno in [`Labels`].
+pub(crate) const LANGUAGE_ITALIAN: &str = "Italiano";
+pub(crate) const LANGUAGE_ENGLISH: &str = "English";
 
 #[cfg(test)]
 mod tests {

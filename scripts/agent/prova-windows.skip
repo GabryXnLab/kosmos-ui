@@ -1,0 +1,2 @@
+# Test esclusi su Windows vero (kit/prova-windows.sh, solo `-p kosmos`). Letti il 2026-12-23: nessuno.
+# Piattaforma di prova GPUI senza finestre; nessun ascolto di rete, servizio o registro.

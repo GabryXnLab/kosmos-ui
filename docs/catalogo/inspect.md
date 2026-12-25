@@ -1,6 +1,6 @@
 # Kosmos · inspect
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 10 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 19 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `clear`
 
@@ -20,6 +20,23 @@ Negli esempi: con `KOSMOS_DUMP_TREE=<file.json>` attiva l'ispettore e, a finestr
 
 ```rust
 pub fn dump_on_env(window: &mut Window, cx: &mut App) {
+```
+
+### `Extent`
+
+`kosmos::inspect::Extent` · `crates/kosmos/src/inspect/scroll.rs`
+
+Da dove si legge quanto è grande il contenuto.
+
+```rust
+pub enum Extent {
+    Handle(ScrollHandle),
+    /// Pagine larghe quanto l'area, affiancate.
+    Pages(usize),
+    /// Altezza totale nota (liste virtuali a righe fisse).
+    Height(Pixels),
+    Unknown,
+}
 ```
 
 ### `Inspect`
@@ -51,6 +68,9 @@ pub struct Node {
     pub probe: Probe,
     pub bounds: Bounds<Pixels>,
     pub visible: bool,
+    pub truncated: Option<bool>,
+    pub clipped: Option<bool>,
+    pub scroll: Option<ScrollInfo>,
 }  // campi non pub omessi
 ```
 
@@ -143,6 +163,44 @@ pub enum Role {
     pub fn as_str(self) -> &'static str {
 ```
 
+### `scroll_area`
+
+`kosmos::inspect::scroll_area` · `crates/kosmos/src/inspect/scroll.rs`
+
+Dichiara `el` area di scorrimento. Spento l'ispettore restituisce `el` e basta.
+
+```rust
+pub fn scroll_area(el: impl IntoElement, id: impl Into<ElementId>, axis: ScrollAxis, extent: Extent) -> AnyElement {
+```
+
+### `ScrollAxis`
+
+`kosmos::inspect::ScrollAxis` · `crates/kosmos/src/inspect/scroll.rs`
+
+```rust
+pub enum ScrollAxis {
+    X,
+    Y,
+    Both,
+}
+    pub fn as_str(self) -> &'static str {
+```
+
+### `ScrollInfo`
+
+`kosmos::inspect::ScrollInfo` · `crates/kosmos/src/inspect/scroll.rs`
+
+L'area di scorrimento più vicina che contiene un nodo.
+
+```rust
+pub struct ScrollInfo {
+    pub id: SharedString,
+    pub axis: ScrollAxis,
+    pub visible: Size<Pixels>,
+    pub total: Option<Size<Pixels>>,
+}  // campi non pub omessi
+```
+
 ### `set_active`
 
 `kosmos::inspect::set_active` · `crates/kosmos/src/inspect.rs`
@@ -151,12 +209,71 @@ pub enum Role {
 pub fn set_active(on: bool) {
 ```
 
+### `styled`
+
+`kosmos::inspect::styled` · `crates/kosmos/src/inspect/text.rs`
+
+Come [`text`] per un [`StyledText`] già composto (evidenziazioni): `original` è il suo testo.
+
+```rust
+pub fn styled(original: impl Into<SharedString>, inner: StyledText) -> AnyElement {
+```
+
+### `text`
+
+`kosmos::inspect::text` · `crates/kosmos/src/inspect/text.rs`
+
+Testo semplice da mettere in un contenitore che può tagliarlo (`truncate`, `line_clamp`, altezza fissa). Spento l'ispettore è la stringa stessa; acceso disegna uguale e registra se è troncato o ritagliato.
+
+```rust
+pub fn text(text: impl Into<SharedString>) -> AnyElement {
+```
+
+### `TextInfo`
+
+`kosmos::inspect::TextInfo` · `crates/kosmos/src/inspect.rs`
+
+Un testo misurato nell'ultimo fotogramma.
+
+```rust
+pub struct TextInfo {
+    pub text: SharedString,
+    pub bounds: Bounds<Pixels>,
+    pub truncated: bool,
+    pub clipped: bool,
+    pub scroll: Option<ScrollInfo>,
+}  // campi non pub omessi
+```
+
+### `texts`
+
+`kosmos::inspect::texts` · `crates/kosmos/src/inspect.rs`
+
+I testi misurati nell'ultimo fotogramma, anche quelli fuori da ogni nodo.
+
+```rust
+pub fn texts() -> Vec<TextInfo> {
+```
+
 ### `to_json`
 
 `kosmos::inspect::to_json` · `crates/kosmos/src/inspect.rs`
 
-Il registro in JSON: `{"viewport":{w,h},"min_target":px,"nodes":[{id,role,text,label,level,bounds:{x,y,w,h},visible, interactive,focusable,disabled,selected,busy,checked,focused,invalid}]}`; `min_target` = `Controls::min_target` del tema.
+Il registro in JSON: `{"viewport":{w,h},"min_target":px,"nodes":[{id,role,text,label,level,bounds:{x,y,w,h},visible, interactive,focusable,disabled,selected,busy,checked,focused,invalid,truncated,clipped,scroll:{id,axis,visible:{w,h}, total:{w,h}}}],"texts":[{text,bounds,truncated,clipped,scroll}]}`; `texts` elenca solo i testi troncati o ritagliati, `min_target` = `Controls::min_target` del tema.
 
 ```rust
 pub fn to_json(viewport: gpui_kit::Size<Pixels>, min_target: Pixels) -> String {
+```
+
+### `tracked`
+
+`kosmos::inspect::tracked` · `crates/kosmos/src/inspect/scroll.rs`
+
+[`scroll_area`] per un `div` che scorre senza un suo `ScrollHandle`: a ispettore acceso gliene dà uno (tenuto fra i fotogrammi) per leggere l'estensione.
+
+```rust
+pub fn tracked<E>(el: E, id: impl Into<ElementId>, axis: ScrollAxis) -> AnyElement
+where
+    E: StatefulInteractiveElement + IntoElement + 'static,
+{
 ```

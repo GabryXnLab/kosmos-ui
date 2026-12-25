@@ -19,7 +19,7 @@ import non_esiste  # noqa: E402  (tabella «non esiste → usa», A-10)
 REPO = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 SRC = api.SRC
 OUT = os.path.join(REPO, "docs", "catalogo")
-SUMMARY = 36  # caratteri del riassunto dei tipi nell'indice
+SUMMARY = 30  # caratteri del riassunto dei tipi nell'indice
 MAX_TOKENS = 6000
 KIND = {"action": "a", "macro": "S", "struct": "S", "enum": "E", "trait": "T", "fn": "f", "type": "ty", "const": "c", "static": "c"}
 MOD = re.compile(r"^(pub(?:\(crate\))?\s+)?mod\s+(\w+)\s*;")

@@ -155,6 +155,7 @@ impl RenderOnce for ScrollArea {
         let mut inner = div().flex().flex_col().flex_none().w_full();
         inner.style().refine(&self.style);
         let scroller = div().id(self.id.clone()).size_full().flex().flex_col().overflow_y_scroll().track_scroll(&handle).child(inner.children(self.children)).vertical_scrollbar(&handle);
+        let scroller = crate::inspect::scroll_area(scroller, self.id.clone(), crate::inspect::ScrollAxis::Y, crate::inspect::Extent::Handle(handle.clone()));
         div()
             .flex()
             .flex_col()

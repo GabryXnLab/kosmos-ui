@@ -75,10 +75,20 @@ impl FloatingPanel {
             })
             .ok();
         };
-        match detach_to_window(self.content.clone(), self.title.clone(), self.size, back, cx) {
-            Ok(_) => self.detached = true,
-            Err(e) => eprintln!("[kosmos] pannello non staccato: {e}"),
-        }
+        // Subito, non a finestra aperta: il contenuto non si disegna in due finestre insieme.
+        self.detached = true;
+        let opened = detach_to_window(self.content.clone(), self.title.clone(), self.size, back, cx);
+        cx.spawn(async move |this, cx| {
+            if let Err(e) = opened.await {
+                eprintln!("[kosmos] pannello non staccato: {e}");
+                this.update(cx, |p, cx| {
+                    p.detached = false;
+                    cx.notify();
+                })
+                .ok();
+            }
+        })
+        .detach();
         cx.notify();
     }
 }
@@ -122,7 +132,7 @@ impl Render for FloatingPanel {
                 this.pos = clamp_position(drag_position(this.press_pos, this.press, e.event.position), this.size, window.viewport_size());
                 cx.notify();
             }))
-            .child(div().flex_1().min_w_0().truncate().type_style(k.theme.type_scale.small, None).font_weight(FontWeight::MEDIUM).child(self.title.clone()))
+            .child(div().flex_1().min_w_0().truncate().type_style(k.theme.type_scale.small, None).font_weight(FontWeight::MEDIUM).child(crate::inspect::text(self.title.clone())))
             .child(IconButton::new("kfp-detach", IconName::ExternalLink, Labels::get(cx).panel.detach.clone()).on_click(cx.listener(|this, _, _, cx| this.detach(cx)))) // componente: IconButton
             .child(IconButton::new("kfp-close", IconName::X, Labels::get(cx).common.close.clone()).on_click(cx.listener(|this, _, window, cx| { // componente: IconButton
                 this.open = false;

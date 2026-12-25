@@ -247,6 +247,17 @@ impl Element for Lay {
     }
 }
 
+impl Lay {
+    /// Il verso in cui scorre, per l'ispettore.
+    pub(crate) fn scroll_axis(&self) -> Option<crate::inspect::ScrollAxis> {
+        match self.kind {
+            Kind::Scroll => Some(crate::inspect::ScrollAxis::Y),
+            Kind::Reel => Some(crate::inspect::ScrollAxis::X),
+            _ => None,
+        }
+    }
+}
+
 /// Una primitiva = newtype di [`Lay`]: elemento, figli, gestori e i metodi comuni (padding e misura nel genitore).
 macro_rules! primitive {
     ($t:ident) => {
@@ -267,7 +278,15 @@ macro_rules! primitive {
             }
 
             fn prepaint(&mut self, id: Option<&gpui_kit::GlobalElementId>, iid: Option<&gpui_kit::InspectorElementId>, bounds: gpui_kit::Bounds<gpui_kit::Pixels>, state: &mut Self::RequestLayoutState, window: &mut gpui_kit::Window, cx: &mut gpui_kit::App) -> Self::PrepaintState {
-                self.0.prepaint(id, iid, bounds, state, window, cx)
+                let area = $crate::inspect::is_active()
+                    .then(|| self.0.scroll_axis())
+                    .flatten()
+                    .map(|axis| $crate::inspect::open_area(gpui_kit::Element::id(&self.0), axis, bounds.size));
+                let pre = self.0.prepaint(id, iid, bounds, state, window, cx);
+                if let Some(ix) = area {
+                    $crate::inspect::close_area(ix, &$crate::inspect::Extent::Unknown);
+                }
+                pre
             }
 
             #[allow(clippy::too_many_arguments)]

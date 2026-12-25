@@ -178,7 +178,7 @@ impl RadarChart {
     }
 
     fn top(&self) -> f64 {
-        self.max.unwrap_or_else(|| nice_max(self.series.iter().flat_map(|s| s.values.iter().copied())))
+        self.max.unwrap_or_else(|| nice_max(self.series.iter().flat_map(|s| s.values.iter().take(self.axes.len()).copied())))
     }
 
     fn color(&self, i: usize, p: &Palette) -> Hsla {
@@ -424,5 +424,12 @@ mod tests {
         assert_eq!((chart().rings(1).rings, chart().rings(20).rings), (2, 8));
         assert_eq!(chart().value_text(f64::NAN, ','), "—");
         assert_eq!(chart().value_format(|v| format!("{v} %")).value_text(60., ','), "60 %");
+    }
+
+    #[test]
+    fn values_beyond_the_axes_do_not_set_the_scale() {
+        let c = RadarChart::new().axes(["a", "b", "c"]).series(vec![Radar::new("x", vec![10., 20., 30., 1000.])]);
+        assert_eq!(c.top(), 50.);
+        assert_eq!(c.series(vec![Radar::new("x", vec![0.3, 0.7, 0.1])]).top(), 1.);
     }
 }

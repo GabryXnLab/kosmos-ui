@@ -1,0 +1,1090 @@
+diff --git a/src/gpui_platform_linux.rs b/src/gpui_platform_linux.rs
+index a5390e7..3392f61 100644
+--- a/src/gpui_platform_linux.rs
++++ b/src/gpui_platform_linux.rs
+@@ -1,4 +1,8 @@
++// Modified copy of gpui_platform_linux 0.3.0 by the GPUI authors (Apache-2.0, see LICENSE-APACHE).
++// Changes by Kosmos: Wayland touch (upstream pull request #446), `raw_touch` and `session_lock`.
+ #![cfg(any(target_os = "linux", target_os = "freebsd"))]
+ mod linux;
+ 
++#[cfg(feature = "wayland")]
++pub use linux::{raw_touch, session_lock};
+ pub use linux::{current_platform, linux_platform};
+diff --git a/src/linux/wayland/client.rs b/src/linux/wayland/client.rs
+index 8b509e8..0d40f6e 100644
+--- a/src/linux/wayland/client.rs
++++ b/src/linux/wayland/client.rs
+@@ -38,7 +38,7 @@ use wayland_client::{
+     Connection, Dispatch, Proxy, QueueHandle, delegate_noop,
+     protocol::{
+         wl_buffer, wl_compositor, wl_keyboard, wl_pointer, wl_registry, wl_seat, wl_shm,
+-        wl_shm_pool, wl_surface,
++        wl_shm_pool, wl_surface, wl_touch,
+     },
+ };
+ use wayland_protocols::ext::background_effect::v1::client::{
+@@ -96,6 +96,7 @@ use crate::linux::{
+         clipboard::{Clipboard, DataOffer, FILE_LIST_MIME_TYPE, TEXT_MIME_TYPES},
+         cursor::Cursor,
+         serial::{ActivationContext, Serial, SerialKind, SerialTracker},
++        session_lock::{self, SessionLock},
+         to_shape,
+         window::WaylandWindow,
+     },
+@@ -107,8 +108,8 @@ use gpui::{
+     KeyUpEvent, Keystroke, Modifiers, ModifiersChangedEvent, MouseButton, MouseDownEvent,
+     MouseExitEvent, MouseMoveEvent, MouseUpEvent, NavigationDirection, Pixels, PlatformDisplay,
+     PlatformFrameSignal, PlatformInput, PlatformKeyboardLayout, PlatformWindow, Point, ScrollDelta,
+-    ScrollEvent, ScrollSource, SharedString, Size, TouchPhase, WindowButtonLayout, WindowKind,
+-    WindowParams, point, px, size,
++    ScrollEvent, ScrollSource, SharedString, Size, TouchEvent, TouchId, TouchPhase,
++    WindowButtonLayout, WindowKind, WindowParams, point, px, size,
+ };
+ use gpui_renderer_wgpu::{CompositorGpuHint, GpuContext};
+ use wayland_protocols::wp::linux_dmabuf::zv1::client::{
+@@ -404,6 +405,8 @@ pub(crate) struct WaylandClientState {
+     scroll_event_received: bool,
+     enter_token: Option<()>,
+     button_pressed: Option<MouseButton>,
++    wl_touch: Option<wl_touch::WlTouch>,
++    touches: Touches,
+     mouse_focused_window: Option<WaylandWindowStatePtr>,
+     keyboard_focused_window: Option<WaylandWindowStatePtr>,
+     loop_handle: LoopHandle<'static, ()>,
+@@ -418,6 +421,7 @@ pub(crate) struct WaylandClientState {
+     graphical_environment: GraphicalEnvironment,
+     /// Long-lived sources this client registered on the loop, removed when it drops.
+     registrations: Vec<RegistrationToken>,
++    pub(super) session_lock: SessionLock,
+     pub common: Rc<RefCell<LinuxCommon>>,
+     ime_enabled: Option<bool>,
+ }
+@@ -444,6 +448,109 @@ impl<DataOffer, Window> DragState<DataOffer, Window> {
+     }
+ }
+ 
++/// The fingers on a touchscreen. `wl_touch` names the surface only when a
++/// touch goes down, and its up and cancel events carry no position, so each
++/// touch keeps the window it began in and where it last was. The
++/// compositor's ids are reused for later touches; GPUI's are not.
++struct Touches<Window = WaylandWindowStatePtr> {
++    active: Vec<ActiveTouch<Window>>,
++    next_id: u64,
++}
++
++struct ActiveTouch<Window> {
++    wayland_id: i32,
++    id: TouchId,
++    window: Window,
++    position: Point<Pixels>,
++}
++
++impl<Window> Default for Touches<Window> {
++    fn default() -> Self {
++        Self {
++            active: Vec::new(),
++            next_id: 0,
++        }
++    }
++}
++
++impl<Window: Clone> Touches<Window> {
++    fn down(
++        &mut self,
++        wayland_id: i32,
++        window: Window,
++        position: Point<Pixels>,
++    ) -> SmallVec<[(Window, TouchEvent); 2]> {
++        // A compositor that lost a touch's up and gives its id out again
++        // would otherwise leave GPUI waiting for that touch to end.
++        let mut events: SmallVec<[(Window, TouchEvent); 2]> = self
++            .remove(wayland_id, TouchPhase::Cancelled)
++            .into_iter()
++            .collect();
++        self.next_id += 1;
++        let id = TouchId(self.next_id);
++        self.active.push(ActiveTouch {
++            wayland_id,
++            id,
++            window: window.clone(),
++            position,
++        });
++        events.push((window, touch_event(id, TouchPhase::Started, position)));
++        events
++    }
++
++    fn motion(&mut self, wayland_id: i32, position: Point<Pixels>) -> Option<(Window, TouchEvent)> {
++        let touch = self
++            .active
++            .iter_mut()
++            .find(|touch| touch.wayland_id == wayland_id)?;
++        touch.position = position;
++        Some((
++            touch.window.clone(),
++            touch_event(touch.id, TouchPhase::Moved, position),
++        ))
++    }
++
++    fn up(&mut self, wayland_id: i32) -> Option<(Window, TouchEvent)> {
++        self.remove(wayland_id, TouchPhase::Ended)
++    }
++
++    /// The compositor took every touch for itself, such as for a gesture of its own.
++    fn cancel(&mut self) -> Vec<(Window, TouchEvent)> {
++        self.active
++            .drain(..)
++            .map(|touch| {
++                (
++                    touch.window,
++                    touch_event(touch.id, TouchPhase::Cancelled, touch.position),
++                )
++            })
++            .collect()
++    }
++
++    fn forget_window(&mut self, mut closed: impl FnMut(&Window) -> bool) {
++        self.active.retain(|touch| !closed(&touch.window));
++    }
++
++    fn remove(&mut self, wayland_id: i32, phase: TouchPhase) -> Option<(Window, TouchEvent)> {
++        let index = self
++            .active
++            .iter()
++            .position(|touch| touch.wayland_id == wayland_id)?;
++        let touch = self.active.remove(index);
++        Some((touch.window, touch_event(touch.id, phase, touch.position)))
++    }
++}
++
++fn touch_event(id: TouchId, phase: TouchPhase, position: Point<Pixels>) -> TouchEvent {
++    TouchEvent {
++        id,
++        phase,
++        position,
++        predicted_position: None,
++        force: None,
++    }
++}
++
+ trait FileDragDataOffer {
+     fn finish(&self);
+     fn destroy(&self);
+@@ -807,6 +914,7 @@ impl WaylandClientStatePtr {
+         let client = self.get_client();
+         let mut state = client.borrow_mut();
+         let closed_window = state.windows.remove(surface_id).unwrap();
++        state.session_lock.surface_closed(surface_id);
+         if let Some(window) = state.mouse_focused_window.take()
+             && !window.ptr_eq(&closed_window)
+         {
+@@ -822,6 +930,9 @@ impl WaylandClientStatePtr {
+         {
+             state.cursor_hidden_window = Some(window);
+         }
++        state
++            .touches
++            .forget_window(|window| window.ptr_eq(&closed_window));
+     }
+ }
+ 
+@@ -903,6 +1014,9 @@ impl Drop for WaylandConnection {
+         if let Some(wl_pointer) = &state.wl_pointer {
+             wl_pointer.release();
+         }
++        if let Some(wl_touch) = &state.wl_touch {
++            wl_touch.release();
++        }
+         if let Some(cursor_shape_device) = &state.cursor_shape_device {
+             cursor_shape_device.destroy();
+         }
+@@ -1034,6 +1148,7 @@ impl WaylandConnection {
+             Ok(())
+         })?;
+ 
++        let session_lock = SessionLock::bind(&globals, &qh);
+         let compositor_gpu = detect_compositor_gpu();
+         let gpu_context = Rc::new(RefCell::new(None));
+ 
+@@ -1064,6 +1179,7 @@ impl WaylandConnection {
+         let cursor = Cursor::new(&conn, &globals, 24);
+ 
+         let state = Rc::new(RefCell::new(WaylandClientState {
++            session_lock,
+             serial_tracker: SerialTracker::new(),
+             globals,
+             gpu_context,
+@@ -1126,6 +1242,8 @@ impl WaylandConnection {
+             vertical_modifier: -1.0,
+             horizontal_modifier: -1.0,
+             button_pressed: None,
++            wl_touch: None,
++            touches: Touches::default(),
+             mouse_focused_window: None,
+             keyboard_focused_window: None,
+             loop_handle: handle.clone(),
+@@ -1223,6 +1341,8 @@ impl WaylandConnection {
+             "failed to register desktop portal source",
+         )?;
+ 
++        session_lock::set_client(pointer.clone());
++
+         // Receive the outputs' descriptions now, so displays are known before
+         // the app's first windows open.
+         let mut pointer = pointer;
+@@ -1350,6 +1470,16 @@ impl WaylandConnection {
+                 .map(|(_, output)| output.clone())
+         });
+ 
++        let lock = if session_lock::is_lock_surface(&params.kind) {
++            Some(state.session_lock.lock_for(target_output.as_ref())?)
++        } else {
++            None
++        };
++        let lock_output = lock
++            .as_ref()
++            .and(target_output.as_ref())
++            .map(|output| output.id());
++
+         let appearance = state.common.borrow().appearance;
+         let compositor_gpu = state.compositor_gpu.take();
+ 
+@@ -1364,11 +1494,17 @@ impl WaylandConnection {
+             parent,
+             popup_grab,
+             target_output,
++            lock,
+         )?;
+ 
+         if window.0.toplevel().is_some() {
+             state.consume_startup_activation_token(&window.0.surface());
+         }
++        if let Some(output) = lock_output {
++            state
++                .session_lock
++                .surface_opened(output, surface_id.clone());
++        }
+         state.windows.insert(surface_id, window.0.clone());
+ 
+         Ok(Box::new(window))
+@@ -1641,8 +1777,16 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for WaylandClientStat
+                     if let Some(wl_keyboard) = state.wl_keyboard.take() {
+                         wl_keyboard.release();
+                     }
++                    if let Some(wl_touch) = state.wl_touch.take() {
++                        wl_touch.release();
++                    }
+                     state.wl_seat.release();
+                     state.wl_seat = registry.bind::<wl_seat::WlSeat, _, _>(name, version, qh, ());
++                    let cancelled = state.touches.cancel();
++                    drop(state);
++                    for (window, event) in cancelled {
++                        window.handle_input(PlatformInput::Touch(event));
++                    }
+                 }
+                 "wl_output" => {
+                     let Ok(version) = wl_output_version(version) else {
+@@ -2028,6 +2172,66 @@ impl Dispatch<wl_seat::WlSeat, ()> for WaylandClientStatePtr {
+ 
+                 state.wl_pointer = Some(pointer);
+             }
++            if capabilities.contains(wl_seat::Capability::Touch) {
++                if state.wl_touch.is_none() {
++                    state.wl_touch = Some(seat.get_touch(qh, ()));
++                }
++            } else if let Some(wl_touch) = state.wl_touch.take() {
++                wl_touch.release();
++                let cancelled = state.touches.cancel();
++                drop(state);
++                for (window, event) in cancelled {
++                    window.handle_input(PlatformInput::Touch(event));
++                }
++            }
++        }
++    }
++}
++
++/// Raw touches go to GPUI as they are; its portable gesture recognizer turns
++/// them into taps, pans with momentum and long presses.
++impl Dispatch<wl_touch::WlTouch, ()> for WaylandClientStatePtr {
++    fn event(
++        this: &mut Self,
++        _: &wl_touch::WlTouch,
++        event: wl_touch::Event,
++        _: &(),
++        _: &Connection,
++        _: &QueueHandle<Self>,
++    ) {
++        let client = this.get_client();
++        let mut state = client.borrow_mut();
++        let events: SmallVec<[(WaylandWindowStatePtr, TouchEvent); 2]> = match event {
++            wl_touch::Event::Down {
++                serial,
++                surface,
++                id,
++                x,
++                y,
++                ..
++            } => {
++                let Some(window) = get_window(&mut state, &surface.id()) else {
++                    return;
++                };
++                // Moving or resizing a window, opening a popup and asking for
++                // activation all want the serial of the latest press.
++                state.serial_tracker.update(SerialKind::MousePress, serial);
++                state
++                    .touches
++                    .down(id, window, point(px(x as f32), px(y as f32)))
++            }
++            wl_touch::Event::Motion { id, x, y, .. } => state
++                .touches
++                .motion(id, point(px(x as f32), px(y as f32)))
++                .into_iter()
++                .collect(),
++            wl_touch::Event::Up { id, .. } => state.touches.up(id).into_iter().collect(),
++            wl_touch::Event::Cancel => state.touches.cancel().into_iter().collect(),
++            _ => return,
++        };
++        drop(state);
++        for (window, event) in events {
++            window.handle_input(PlatformInput::Touch(event));
+         }
+     }
+ }
+@@ -3539,4 +3743,91 @@ mod tests {
+             &[(10, 20, 1, 18)]
+         );
+     }
++
++    fn touch_steps(
++        events: impl IntoIterator<Item = (&'static str, TouchEvent)>,
++    ) -> Vec<(&'static str, u64, TouchPhase, Point<Pixels>)> {
++        events
++            .into_iter()
++            .map(|(window, event)| (window, event.id.0, event.phase, event.position))
++            .collect()
++    }
++
++    #[test]
++    fn a_touch_stays_with_the_window_it_began_in() {
++        let mut touches = Touches::<&'static str>::default();
++        let start = point(px(10.), px(20.));
++        let moved = point(px(30.), px(25.));
++        assert_eq!(
++            touch_steps(touches.down(0, "window A", start)),
++            [("window A", 1, TouchPhase::Started, start)]
++        );
++        assert_eq!(
++            touch_steps(touches.motion(0, moved)),
++            [("window A", 1, TouchPhase::Moved, moved)]
++        );
++        // Up carries no position: the touch ends where it last was.
++        assert_eq!(
++            touch_steps(touches.up(0)),
++            [("window A", 1, TouchPhase::Ended, moved)]
++        );
++        assert!(touches.motion(0, start).is_none());
++        assert!(touches.up(0).is_none());
++    }
++
++    #[test]
++    fn a_reused_wayland_id_starts_a_new_touch() {
++        let mut touches = Touches::<&'static str>::default();
++        let first = point(px(1.), px(2.));
++        let second = point(px(3.), px(4.));
++        touches.down(0, "window A", first);
++        touches.up(0);
++        assert_eq!(
++            touch_steps(touches.down(0, "window B", second)),
++            [("window B", 2, TouchPhase::Started, second)]
++        );
++    }
++
++    #[test]
++    fn a_touch_whose_up_was_lost_is_cancelled_when_its_id_comes_back() {
++        let mut touches = Touches::<&'static str>::default();
++        let first = point(px(1.), px(2.));
++        let second = point(px(3.), px(4.));
++        touches.down(5, "window A", first);
++        assert_eq!(
++            touch_steps(touches.down(5, "window A", second)),
++            [
++                ("window A", 1, TouchPhase::Cancelled, first),
++                ("window A", 2, TouchPhase::Started, second),
++            ]
++        );
++    }
++
++    #[test]
++    fn cancel_ends_every_touch_in_every_window() {
++        let mut touches = Touches::<&'static str>::default();
++        let a = point(px(1.), px(2.));
++        let b = point(px(3.), px(4.));
++        touches.down(0, "window A", a);
++        touches.down(1, "window B", b);
++        assert_eq!(
++            touch_steps(touches.cancel()),
++            [
++                ("window A", 1, TouchPhase::Cancelled, a),
++                ("window B", 2, TouchPhase::Cancelled, b),
++            ]
++        );
++        assert!(touches.up(0).is_none());
++        assert!(touches.cancel().is_empty());
++    }
++
++    #[test]
++    fn a_closed_window_keeps_no_touches() {
++        let mut touches = Touches::<&'static str>::default();
++        touches.down(0, "window A", point(px(1.), px(2.)));
++        touches.down(1, "window B", point(px(3.), px(4.)));
++        touches.forget_window(|window| *window == "window A");
++        assert!(touches.motion(0, point(px(5.), px(6.))).is_none());
++        assert_eq!(touch_steps(touches.cancel()).len(), 1);
++    }
+ }
+diff --git b/src/linux/wayland/raw_touch.rs b/src/linux/wayland/raw_touch.rs
+new file mode 100644
+index 0000000..7abd689
+--- /dev/null
++++ b/src/linux/wayland/raw_touch.rs
+@@ -0,0 +1,119 @@
++//! Every touch of a window, finger by finger, before gesture recognition.
++//!
++//! Not part of the published crate: added by Kosmos, under the same Apache-2.0 license (see
++//! `patches/README.md` in its repository).
++//!
++//! GPUI's recognizer follows one finger and clicks when it lifts, and elements never see the raw
++//! events. An on-screen keyboard needs each finger as it lands. Without a listener nothing
++//! changes. Everything here belongs to the thread that runs the GPUI application.
++
++use std::{cell::RefCell, rc::Rc};
++
++use gpui::{TouchEvent, TouchId, TouchPhase, WindowId};
++
++/// Whether GPUI also gets the touches a listener receives.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum TouchRoute {
++    /// The listener sees each event first, then GPUI recognizes gestures as usual.
++    Observe,
++    /// Only the listener gets them: no clicks, pans or long presses.
++    Take,
++}
++
++/// Names a registration, for [`unlisten`].
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub struct TouchListenerId(u64);
++
++type Callback = Rc<RefCell<dyn FnMut(&TouchEvent)>>;
++
++struct Listener {
++    id: TouchListenerId,
++    window: WindowId,
++    route: TouchRoute,
++    callback: Callback,
++}
++
++/// A finger that landed while its window had a listener. Who gets it is settled then: a gesture
++/// GPUI saw begin must also end there, and one it never saw must not.
++struct Finger {
++    touch: TouchId,
++    listener: TouchListenerId,
++    window: WindowId,
++    route: TouchRoute,
++}
++
++#[derive(Default)]
++struct RawTouch {
++    next_id: u64,
++    listeners: Vec<Listener>,
++    fingers: Vec<Finger>,
++}
++
++thread_local! {
++    static RAW_TOUCH: RefCell<RawTouch> = RefCell::default();
++}
++
++/// Sends the touches that begin in `window` from now on to `callback`, replacing its previous
++/// listener. It goes away with the window; fingers still down then get no further event.
++///
++/// `callback` runs while Wayland events are dispatched, outside any GPUI update.
++pub fn listen(
++    window: WindowId,
++    route: TouchRoute,
++    callback: impl FnMut(&TouchEvent) + 'static,
++) -> TouchListenerId {
++    RAW_TOUCH.with_borrow_mut(|raw| {
++        raw.next_id += 1;
++        let id = TouchListenerId(raw.next_id);
++        raw.listeners.retain(|listener| listener.window != window);
++        raw.listeners.push(Listener {
++            id,
++            window,
++            route,
++            callback: Rc::new(RefCell::new(callback)),
++        });
++        id
++    })
++}
++
++/// Removes a listener. Does nothing if another one already replaced it.
++pub fn unlisten(id: TouchListenerId) {
++    RAW_TOUCH.with_borrow_mut(|raw| raw.listeners.retain(|listener| listener.id != id));
++}
++
++/// Hands `event` to the window's listener, if any, and returns whether GPUI gets it too.
++pub(super) fn dispatch(window: WindowId, event: &TouchEvent) -> bool {
++    let (callback, route) = RAW_TOUCH
++        .with_borrow_mut(|raw| {
++            if event.phase == TouchPhase::Started {
++                let listener = raw.listeners.iter().find(|on| on.window == window)?;
++                raw.fingers.push(Finger {
++                    touch: event.id,
++                    listener: listener.id,
++                    window,
++                    route: listener.route,
++                });
++                return Some((Some(listener.callback.clone()), listener.route));
++            }
++            let index = raw.fingers.iter().position(|on| on.touch == event.id)?;
++            let (listener, route) = (raw.fingers[index].listener, raw.fingers[index].route);
++            if matches!(event.phase, TouchPhase::Ended | TouchPhase::Cancelled) {
++                raw.fingers.remove(index);
++            }
++            let listener = raw.listeners.iter().find(|on| on.id == listener);
++            Some((listener.map(|on| on.callback.clone()), route))
++        })
++        .unwrap_or((None, TouchRoute::Observe));
++    // No borrow of the registry is held: the callback may listen or unlisten.
++    if let Some(callback) = callback {
++        (callback.borrow_mut())(event);
++    }
++    route == TouchRoute::Observe
++}
++
++pub(super) fn window_closed(window: WindowId) {
++    RAW_TOUCH.with_borrow_mut(|raw| {
++        raw.listeners.retain(|listener| listener.window != window);
++        raw.fingers.retain(|finger| finger.window != window);
++    });
++}
+diff --git b/src/linux/wayland/session_lock.rs b/src/linux/wayland/session_lock.rs
+new file mode 100644
+index 0000000..6118640
+--- /dev/null
++++ b/src/linux/wayland/session_lock.rs
+@@ -0,0 +1,277 @@
++//! Screen lock through `ext-session-lock-v1`.
++//!
++//! Not part of the published crate: added by Kosmos, under the same Apache-2.0 license (see
++//! `patches/README.md` in its repository).
++//!
++//! GPUI has no window kind for a lock surface, so a [`gpui::WindowKind::LayerShell`] window whose
++//! namespace is [`LOCK_SURFACE_NAMESPACE`] becomes one, on the output its `display_id` names. Its
++//! other layer-shell options are ignored: the compositor decides size and stacking.
++//!
++//! Everything here belongs to the thread that runs the GPUI application.
++
++use std::{cell::RefCell, rc::Rc};
++
++use wayland_backend::client::ObjectId;
++use wayland_client::{
++    Connection, Dispatch, Proxy, QueueHandle, delegate_noop,
++    globals::GlobalList,
++    protocol::{wl_output, wl_surface},
++};
++use wayland_protocols::ext::session_lock::v1::client::{
++    ext_session_lock_manager_v1::ExtSessionLockManagerV1,
++    ext_session_lock_surface_v1::{self, ExtSessionLockSurfaceV1},
++    ext_session_lock_v1::{self, ExtSessionLockV1},
++};
++use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
++
++use super::client::{WaylandClientStatePtr, get_window};
++
++/// The layer-shell namespace that asks for a lock surface instead of a layer surface.
++pub const LOCK_SURFACE_NAMESPACE: &str = "gpui/ext-session-lock-v1";
++
++/// What the compositor said about the lock.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum SessionLockEvent {
++    /// The session is locked, and nothing of it is visible on any output.
++    Locked,
++    /// The compositor refused the lock or ended it. The lock is over: close its windows.
++    Finished,
++}
++
++/// Why a lock request was not made.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum SessionLockError {
++    /// The application isn't connected to a Wayland compositor from this thread.
++    NotWayland,
++    /// The compositor doesn't offer `ext_session_lock_manager_v1`.
++    NotSupported,
++    /// This application already asked for a lock.
++    AlreadyActive,
++    /// No `Locked` event has arrived, and unlocking before it is a protocol error.
++    NotLocked,
++}
++
++impl std::fmt::Display for SessionLockError {
++    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
++        f.write_str(match self {
++            Self::NotWayland => "not connected to a Wayland compositor",
++            Self::NotSupported => "the compositor doesn't support ext_session_lock_manager_v1",
++            Self::AlreadyActive => "a session lock is already active",
++            Self::NotLocked => "the compositor hasn't locked the session",
++        })
++    }
++}
++
++impl std::error::Error for SessionLockError {}
++
++type EventHandler = Rc<RefCell<dyn FnMut(SessionLockEvent)>>;
++
++/// The lock of one connection, kept in its client state. Dropping it sends nothing: a client that
++/// goes away while the session is locked must leave it locked.
++pub(super) struct SessionLock {
++    manager: Option<ExtSessionLockManagerV1>,
++    qh: QueueHandle<WaylandClientStatePtr>,
++    active: Option<ActiveLock>,
++}
++
++struct ActiveLock {
++    lock: ExtSessionLockV1,
++    locked: bool,
++    on_event: EventHandler,
++    /// Each output's lock surface: a second one for the same output is a fatal protocol error.
++    surfaces: Vec<(ObjectId, ObjectId)>,
++}
++
++impl SessionLock {
++    pub(super) fn bind(globals: &GlobalList, qh: &QueueHandle<WaylandClientStatePtr>) -> Self {
++        Self {
++            manager: globals.bind(qh, 1..=1, ()).ok(),
++            qh: qh.clone(),
++            active: None,
++        }
++    }
++
++    /// The lock a new surface on `output` would belong to, or why there can't be one.
++    pub(super) fn lock_for(
++        &self,
++        output: Option<&wl_output::WlOutput>,
++    ) -> anyhow::Result<ExtSessionLockV1> {
++        let active = self
++            .active
++            .as_ref()
++            .ok_or_else(|| anyhow::anyhow!("a lock surface needs an active session lock"))?;
++        let output = output
++            .ok_or_else(|| anyhow::anyhow!("a lock surface needs the display it covers"))?
++            .id();
++        anyhow::ensure!(
++            active.surfaces.iter().all(|(taken, _)| *taken != output),
++            "this display already has a lock surface"
++        );
++        Ok(active.lock.clone())
++    }
++
++    pub(super) fn surface_opened(&mut self, output: ObjectId, surface: ObjectId) {
++        if let Some(active) = &mut self.active {
++            active.surfaces.push((output, surface));
++        }
++    }
++
++    pub(super) fn surface_closed(&mut self, surface: &ObjectId) {
++        if let Some(active) = &mut self.active {
++            active.surfaces.retain(|(_, open)| open != surface);
++        }
++    }
++}
++
++thread_local! {
++    static CLIENT: RefCell<Option<WaylandClientStatePtr>> = const { RefCell::new(None) };
++}
++
++/// Makes `client` the connection [`lock`] and [`unlock`] act on.
++pub(super) fn set_client(client: WaylandClientStatePtr) {
++    CLIENT.set(Some(client));
++}
++
++fn with_session_lock<R>(
++    f: impl FnOnce(&mut SessionLock) -> Result<R, SessionLockError>,
++) -> Result<R, SessionLockError> {
++    let client = CLIENT
++        .with_borrow(|client| client.as_ref().and_then(|client| client.try_get_client()))
++        .ok_or(SessionLockError::NotWayland)?;
++    let mut state = client.borrow_mut();
++    f(&mut state.session_lock)
++}
++
++/// Asks the compositor to lock the session. Open one lock surface per display right after it:
++/// the compositor may wait for them before it reports [`SessionLockEvent::Locked`].
++///
++/// `on_event` runs while Wayland events are dispatched, outside any GPUI update.
++pub fn lock(on_event: impl FnMut(SessionLockEvent) + 'static) -> Result<(), SessionLockError> {
++    with_session_lock(|session| {
++        if session.active.is_some() {
++            return Err(SessionLockError::AlreadyActive);
++        }
++        let manager = session
++            .manager
++            .as_ref()
++            .ok_or(SessionLockError::NotSupported)?;
++        session.active = Some(ActiveLock {
++            lock: manager.lock(&session.qh, ()),
++            locked: false,
++            on_event: Rc::new(RefCell::new(on_event)),
++            surfaces: Vec::new(),
++        });
++        Ok(())
++    })
++}
++
++/// Unlocks the session. Close the lock surfaces after it.
++///
++/// Returns once the compositor has processed the request, so the process may exit right away.
++/// This is the only thing that unlocks: closing windows, quitting or crashing doesn't.
++pub fn unlock() -> Result<(), SessionLockError> {
++    let lock = with_session_lock(|session| {
++        if !session.active.as_ref().is_some_and(|active| active.locked) {
++            return Err(SessionLockError::NotLocked);
++        }
++        let active = session.active.take().ok_or(SessionLockError::NotLocked)?;
++        Ok(active.lock)
++    })?;
++    lock.unlock_and_destroy();
++    // Events read meanwhile are only queued, so no GPUI callback runs inside the roundtrip.
++    if let Some(backend) = lock.backend().upgrade()
++        && let Err(error) = Connection::from_backend(backend).roundtrip()
++    {
++        log::error!("the compositor may not have processed the unlock: {error}");
++    }
++    Ok(())
++}
++
++delegate_noop!(WaylandClientStatePtr: ignore ExtSessionLockManagerV1);
++
++impl Dispatch<ExtSessionLockV1, ()> for WaylandClientStatePtr {
++    fn event(
++        this: &mut Self,
++        lock: &ExtSessionLockV1,
++        event: ext_session_lock_v1::Event,
++        _: &(),
++        _: &Connection,
++        _: &QueueHandle<Self>,
++    ) {
++        let client = this.get_client();
++        let mut state = client.borrow_mut();
++        let session = &mut state.session_lock;
++        let Some(active) = session
++            .active
++            .as_mut()
++            .filter(|active| active.lock == *lock)
++        else {
++            return;
++        };
++        let on_event = active.on_event.clone();
++        let event = match event {
++            ext_session_lock_v1::Event::Locked => {
++                active.locked = true;
++                SessionLockEvent::Locked
++            }
++            ext_session_lock_v1::Event::Finished => {
++                // The compositor ended the lock itself; the protocol asks for the destructor that
++                // matches whether `locked` was ever sent.
++                if active.locked {
++                    lock.unlock_and_destroy();
++                } else {
++                    lock.destroy();
++                }
++                session.active = None;
++                SessionLockEvent::Finished
++            }
++            _ => return,
++        };
++        drop(state);
++        (on_event.borrow_mut())(event);
++    }
++}
++
++impl Dispatch<ExtSessionLockSurfaceV1, ObjectId> for WaylandClientStatePtr {
++    fn event(
++        this: &mut Self,
++        _: &ExtSessionLockSurfaceV1,
++        event: ext_session_lock_surface_v1::Event,
++        surface_id: &ObjectId,
++        _: &Connection,
++        _: &QueueHandle<Self>,
++    ) {
++        let client = this.get_client();
++        let Some(window) = get_window(&mut client.borrow_mut(), surface_id) else {
++            return;
++        };
++        if let ext_session_lock_surface_v1::Event::Configure {
++            serial,
++            width,
++            height,
++        } = event
++        {
++            // Both protocols configure with a serial and an exact size.
++            window.handle_layersurface_event(zwlr_layer_surface_v1::Event::Configure {
++                serial,
++                width,
++                height,
++            });
++        }
++    }
++}
++
++/// Gives `surface` the lock role on `output`. It must not be committed before its first configure.
++pub(super) fn lock_surface(
++    lock: &ExtSessionLockV1,
++    surface: &wl_surface::WlSurface,
++    output: &wl_output::WlOutput,
++    qh: &QueueHandle<WaylandClientStatePtr>,
++) -> ExtSessionLockSurfaceV1 {
++    lock.get_lock_surface(surface, output, qh, surface.id())
++}
++
++/// Whether `kind` asks for a lock surface.
++pub(super) fn is_lock_surface(kind: &gpui::WindowKind) -> bool {
++    matches!(kind, gpui::WindowKind::LayerShell(options) if options.namespace == LOCK_SURFACE_NAMESPACE)
++}
+diff --git a/src/linux/wayland/window.rs b/src/linux/wayland/window.rs
+index d3df641..65b35fa 100644
+--- a/src/linux/wayland/window.rs
++++ b/src/linux/wayland/window.rs
+@@ -20,6 +20,9 @@ use wayland_client::{
+     protocol::{wl_callback, wl_output, wl_seat, wl_surface},
+ };
+ use wayland_protocols::ext::background_effect::v1::client::ext_background_effect_surface_v1;
++use wayland_protocols::ext::session_lock::v1::client::{
++    ext_session_lock_surface_v1, ext_session_lock_v1,
++};
+ use wayland_protocols::wp::viewporter::client::wp_viewport;
+ use wayland_protocols::xdg::decoration::zv1::client::zxdg_toplevel_decoration_v1;
+ use wayland_protocols::xdg::shell::client::xdg_popup;
+@@ -39,9 +42,9 @@ use gpui::{
+     AnyWindowHandle, Bounds, Capslock, Corners, Decorations, DevicePixels, ExternalDragPayload,
+     FrameRequestSource, GpuSpecs, Modifiers, Pixels, PlatformAtlas, PlatformDisplay,
+     PlatformFrameSignal, PlatformInput, PlatformInputHandler, PlatformWindow, Point, PromptButton,
+-    PromptLevel, RequestFrameOptions, ResizeEdge, Scene, Size, Tiling, WindowAppearance,
+-    WindowBackgroundAppearance, WindowBounds, WindowControlArea, WindowControls, WindowDecorations,
+-    WindowKind, WindowParams, WindowVisibility,
++    PromptLevel, RequestFrameOptions, ResizeEdge, Scene, Size, Tiling, TouchPhase,
++    WindowAppearance, WindowBackgroundAppearance, WindowBounds, WindowControlArea, WindowControls,
++    WindowDecorations, WindowKind, WindowParams, WindowVisibility,
+     layer_shell::{Anchor, LayerShellNotSupportedError},
+     popup::PopupOptions,
+     px, size,
+@@ -154,6 +157,9 @@ pub enum WaylandSurfaceState {
+     Xdg(WaylandXdgSurfaceState),
+     LayerShell(WaylandLayerSurfaceState),
+     Popup(WaylandPopupSurfaceState),
++    /// A lock surface. The compositor sets its size, and committing it before the first configure
++    /// is a protocol error.
++    Lock(ext_session_lock_surface_v1::ExtSessionLockSurfaceV1),
+ }
+ 
+ impl WaylandSurfaceState {
+@@ -164,7 +170,14 @@ impl WaylandSurfaceState {
+         parent: Option<WaylandWindowStatePtr>,
+         popup_grab: Option<(u32, wl_seat::WlSeat)>,
+         target_output: Option<wl_output::WlOutput>,
++        session_lock: Option<ext_session_lock_v1::ExtSessionLockV1>,
+     ) -> anyhow::Result<Self> {
++        if let (Some(lock), Some(output)) = (&session_lock, &target_output) {
++            return Ok(WaylandSurfaceState::Lock(
++                super::session_lock::lock_surface(lock, surface, output, &globals.qh),
++            ));
++        }
++
+         // For layer_shell windows, create a layer surface instead of an xdg surface
+         if let WindowKind::LayerShell(options) = &params.kind {
+             let Some(layer_shell) = globals.layer_shell.as_ref() else {
+@@ -215,6 +228,10 @@ impl WaylandSurfaceState {
+             let Some(parent) = parent.as_ref() else {
+                 return Err(anyhow::anyhow!("popup parent window not found"));
+             };
++            anyhow::ensure!(
++                !parent.is_lock_surface(),
++                "a lock surface can't be the parent of a popup"
++            );
+ 
+             let positioner = build_popup_positioner(
+                 globals,
+@@ -391,6 +408,7 @@ impl WaylandSurfaceState {
+             WaylandSurfaceState::Popup(WaylandPopupSurfaceState { xdg_surface, .. }) => {
+                 xdg_surface.ack_configure(serial);
+             }
++            WaylandSurfaceState::Lock(lock_surface) => lock_surface.ack_configure(serial),
+         }
+     }
+ 
+@@ -418,7 +436,7 @@ impl WaylandSurfaceState {
+             WaylandSurfaceState::Popup(WaylandPopupSurfaceState { xdg_surface, .. }) => {
+                 Some(xdg_surface)
+             }
+-            WaylandSurfaceState::LayerShell(_) => None,
++            WaylandSurfaceState::LayerShell(_) | WaylandSurfaceState::Lock(_) => None,
+         }
+     }
+ 
+@@ -438,7 +456,7 @@ impl WaylandSurfaceState {
+                 xdg_surface.set_window_geometry(x, y, width, height);
+             }
+             // The layer-shell requested size is independent of the configured drawable size.
+-            WaylandSurfaceState::LayerShell(_) => {}
++            WaylandSurfaceState::LayerShell(_) | WaylandSurfaceState::Lock(_) => {}
+             WaylandSurfaceState::Popup(WaylandPopupSurfaceState { xdg_surface, .. }) => {
+                 xdg_surface.set_window_geometry(x, y, width, height);
+             }
+@@ -543,6 +561,7 @@ impl WaylandSurfaceState {
+                 xdg_popup.destroy();
+                 xdg_surface.destroy();
+             }
++            WaylandSurfaceState::Lock(lock_surface) => lock_surface.destroy(),
+         }
+     }
+ }
+@@ -570,7 +589,10 @@ impl WaylandWindowState {
+         parent: Option<WaylandWindowStatePtr>,
+     ) -> anyhow::Result<Self> {
+         let mut bounds = options.bounds;
+-        if matches!(&surface_state, WaylandSurfaceState::LayerShell(_)) {
++        if matches!(
++            &surface_state,
++            WaylandSurfaceState::LayerShell(_) | WaylandSurfaceState::Lock(_)
++        ) {
+             // Zero is a protocol request for layer-shell, but not a valid drawable dimension.
+             bounds.size = bounds
+                 .size
+@@ -786,6 +808,7 @@ impl Drop for WaylandWindow {
+ 
+         let mut state = self.0.state.borrow_mut();
+         let surface_id = state.surface.id();
++        super::raw_touch::window_closed(state.handle.window_id());
+ 
+         if let Some(parent) = state.parent.as_ref() {
+             parent.state.borrow_mut().children.remove(&surface_id);
+@@ -857,6 +880,7 @@ impl WaylandWindow {
+         parent: Option<WaylandWindowStatePtr>,
+         popup_grab: Option<(u32, wl_seat::WlSeat)>,
+         target_output: Option<wl_output::WlOutput>,
++        session_lock: Option<ext_session_lock_v1::ExtSessionLockV1>,
+     ) -> anyhow::Result<(Self, ObjectId)> {
+         let surface = globals.compositor.create_surface(&globals.qh, ());
+         let surface_state = WaylandSurfaceState::new(
+@@ -866,7 +890,9 @@ impl WaylandWindow {
+             parent.clone(),
+             popup_grab,
+             target_output,
++            session_lock,
+         )?;
++        let is_lock_surface = matches!(surface_state, WaylandSurfaceState::Lock(_));
+ 
+         if let Some(fractional_scale_manager) = globals.fractional_scale_manager.as_ref() {
+             fractional_scale_manager.get_fractional_scale(&surface, &globals.qh, surface.id());
+@@ -897,8 +923,10 @@ impl WaylandWindow {
+             frame_ping,
+         });
+ 
+-        // Kick things off
+-        surface.commit();
++        // Kick things off. A lock surface is configured without a commit, which would be an error.
++        if !is_lock_surface {
++            surface.commit();
++        }
+ 
+         Ok((this, surface.id()))
+     }
+@@ -927,6 +955,13 @@ impl WaylandWindowStatePtr {
+         self.state.borrow().surface_state.layer_surface().cloned()
+     }
+ 
++    pub fn is_lock_surface(&self) -> bool {
++        matches!(
++            self.state.borrow().surface_state,
++            WaylandSurfaceState::Lock(_)
++        )
++    }
++
+     /// This window's xdg window geometry in surface-local coordinates. Child popup anchor
+     /// rectangles are relative to it, while gpui coordinates are surface-local.
+     pub fn window_geometry(&self) -> Bounds<Pixels> {
+@@ -1617,7 +1652,22 @@ impl WaylandWindowStatePtr {
+     }
+ 
+     pub fn handle_input(&self, input: PlatformInput) {
+-        if self.is_blocked() {
++        let input = match input {
++            // A touch that began before a dialog blocked this window still has to end, or the
++            // gesture recognizer would wait for it forever. Cancelling keeps it from clicking.
++            PlatformInput::Touch(mut touch)
++                if matches!(touch.phase, TouchPhase::Ended | TouchPhase::Cancelled)
++                    && self.is_blocked() =>
++            {
++                touch.phase = TouchPhase::Cancelled;
++                PlatformInput::Touch(touch)
++            }
++            _ if self.is_blocked() => return,
++            input => input,
++        };
++        if let PlatformInput::Touch(touch) = &input
++            && !super::raw_touch::dispatch(self.handle().window_id(), touch)
++        {
+             return;
+         }
+         let callback = self.callbacks.borrow_mut().input.take();
+@@ -1794,6 +1844,10 @@ impl PlatformWindow for WaylandWindow {
+     fn resize(&mut self, size: Size<Pixels>) {
+         let state = self.borrow();
+ 
++        if matches!(state.surface_state, WaylandSurfaceState::Lock(_)) {
++            return;
++        }
++
+         if let Some(layer_surface) = state.surface_state.layer_surface() {
+             let size = layer_shell_protocol_size(size);
+             layer_surface.set_size(size.width, size.height);
+@@ -2190,6 +2244,10 @@ impl PlatformWindow for WaylandWindow {
+ 
+     fn set_input_region(&self, region: Option<&[Bounds<Pixels>]>) {
+         let state = self.borrow();
++        // A lock surface takes all the input, and may not be committed before it is configured.
++        if matches!(state.surface_state, WaylandSurfaceState::Lock(_)) {
++            return;
++        }
+         match region {
+             // No region means the whole surface receives input.
+             None => state.surface.set_input_region(None),
+diff --git a/src/linux/wayland.rs b/src/linux/wayland.rs
+index cbc962b..40af00f 100644
+--- a/src/linux/wayland.rs
++++ b/src/linux/wayland.rs
+@@ -3,7 +3,11 @@ mod clipboard;
+ mod cursor;
+ mod display;
+ mod popup;
++/// Every touch of a window, before gesture recognition (added by Kosmos).
++pub mod raw_touch;
+ mod serial;
++/// Screen lock through `ext-session-lock-v1` (added by Kosmos).
++pub mod session_lock;
+ mod window;
+ 
+ /// Contains Types for configuring layer_shell surfaces.
+diff --git a/src/linux.rs b/src/linux.rs
+index 7d434d8..2808860 100644
+--- a/src/linux.rs
++++ b/src/linux.rs
+@@ -24,6 +24,8 @@ pub(crate) use platform::*;
+ #[cfg(any(feature = "wayland", feature = "x11"))]
+ pub(crate) use text_system::*;
+ #[cfg(feature = "wayland")]
++pub use wayland::{raw_touch, session_lock};
++#[cfg(feature = "wayland")]
+ pub(crate) use wayland::*;
+ #[cfg(feature = "x11")]
+ pub(crate) use x11::*;

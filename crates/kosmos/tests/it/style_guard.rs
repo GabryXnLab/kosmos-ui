@@ -70,7 +70,7 @@ fn card_shadow_follows_the_token() {
 mod ratchet;
 
 /// Cartelle dei componenti: qui una spaziatura viene dalla scala del tema. `plot/` e `math_edit/` sono geometria di disegno.
-const SPACING_DIRS: [&str; 6] = ["components", "modules", "panels", "overlays", "data", "instruments"];
+const SPACING_DIRS: [&str; 7] = ["components", "modules", "panels", "overlays", "data", "instruments", "touch"];
 #[test]
 fn spacing_counter_recognises_the_forms() {
     assert_eq!(spacing_counts("d.gap_2().px_1p5().gap_x_3().p_0()"), (4, 0, 0));
@@ -126,14 +126,13 @@ fn spacing_ratchet() {
 /// lega l'ammissione al tipo di uso (ombra `BoxShadow`, anello `focus_ring_w`, gradiente `linear_color_stop`…): una
 /// riga diversa nello stesso file non è coperta. Uno stato (hover, pressione, disabilitato, tinta tenue) si ottiene con
 /// `Palette::hover_of/press_of/soft_of/disabled_of` (CONTRATTI §C2), non con un'alfa. Le animazioni `opacity(t)` non sono letterali.
-const OPACITY_ALLOW: [(&str, &str, &str); 23] = [
+const OPACITY_ALLOW: [(&str, &str, &str); 22] = [
     ("components/card.rs", "linear_color_stop", "stop trasparente del gradiente"),
     ("components/chat_message.rs", "sin()", "animazione d'ingresso"),
     ("components/check_list.rs", ".opacity(0.)", "rivela al passaggio"),
     ("components/object_list/row.rs", "BoxShadow", "anello"),
     ("components/object_list/row.rs", "group_hover", "rivela al passaggio"),
     ("components/states.rs", "cos()", "animazione"),
-    ("math_edit/paint.rs", "BoxShadow", "bagliore"),
     ("math_edit/paint.rs", "quad(", "selezione sopra il testo"),
     ("modules/tool_grid/cards.rs", "BoxShadow", "alone"),
     ("plot/chart/bars.rs", "linear_color_stop", "gradiente di dati"),
