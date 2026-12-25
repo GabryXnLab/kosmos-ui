@@ -319,7 +319,7 @@ impl DataTable {
             div().flex_1().min_h_0().child(body)
         };
         let tpl = crate::Labels::get(cx).chart.table.clone();
-        div().size_full().probe(|| Probe::new(Role::Table).text(crate::labels::fill(&tpl, "n", n))).flex().flex_col().px(c.table_outer_pad_x).child(header).child(list)
+        div().size_full().probe(|| Probe::new(Role::Table).text(crate::labels::fill(&tpl, "n", n))).flex().flex_col().px(c.table_outer_pad_x).child(header).child(crate::inspect::scroll_area(list, "kosmos-rows", crate::inspect::ScrollAxis::Y, crate::inspect::Extent::Height(s.row_h * n as f32)))
     }
 }
 

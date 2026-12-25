@@ -96,7 +96,7 @@ impl Breadcrumb {
 }
 
 fn fill<E: Styled + ParentElement>(d: E, gap: Pixels, pad: Pixels, radius: Pixels, tile: Option<IconTile>, label: SharedString) -> E {
-    d.flex().items_center().gap(gap).min_w_0().px(pad).rounded(radius).children(tile).child(div().truncate().child(label))
+    d.flex().items_center().gap(gap).min_w_0().px(pad).rounded(radius).children(tile).child(div().truncate().child(crate::inspect::text(label)))
 }
 
 impl RenderOnce for Breadcrumb {

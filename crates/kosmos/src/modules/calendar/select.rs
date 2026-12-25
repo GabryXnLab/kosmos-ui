@@ -54,7 +54,7 @@ impl Calendar {
                 .border_color(p.line_strong)
                 .rounded(s.r_md)
                 .shadow(p.shadow(crate::Elevation::Float, s.card_shadow))
-                .child(div().min_w_0().truncate().type_style(ty.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).child(e.title.clone()))
+                .child(div().min_w_0().truncate().type_style(ty.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).child(crate::inspect::text(e.title.clone())))
                 .children(when.map(|w| div().flex_none().type_style(ty.small, None).font_family(k.theme.fonts.mono).tabular().text_color(p.fg3).child(w)))
                 .child(div().flex_1())
                 .children(actions)

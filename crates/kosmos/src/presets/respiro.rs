@@ -1,0 +1,143 @@
+//! Respiro, il preset di Pneuma: superfici a strati caldi, raggi ampi e concentrici, bersagli da dita. I valori sono
+//! quelli dei suoi mockup; dove testo, stati o accento stanno sotto 4,5:1 li sposta la derivazione (`corrected`).
+
+use std::time::Duration;
+
+use gpui_kit::{FontWeight, px};
+
+use super::athena;
+use crate::theme::{Theme, corrected};
+use crate::tokens::{RenderProfile, Controls, Fonts, Motion, Palette, Shape, Space, StateScale, TypeScale, TypeStyle, hex, hexa};
+
+/// Scala con pavimento a 12 px: si legge a braccio teso.
+fn type_scale() -> TypeScale {
+    let s = |size: f32, lh: f32, w: f32, tracking: f32| TypeStyle { size: px(size), line_height: px(lh), weight: FontWeight(w), tracking };
+    TypeScale {
+        nano: s(12., 16., 400., 0.),
+        micro: s(12., 16., 400., 0.),
+        eyebrow: s(12., 16., 600., 0.06),
+        caption: s(12., 17., 400., 0.),
+        small: s(13., 18., 400., 0.),
+        body_compact: s(14., 20., 400., 0.),
+        body: s(15., 22., 400., -0.005),
+        lead: s(17., 26., 400., -0.01),
+        title: s(20., 26., 600., -0.015),
+        heading: s(24., 30., 600., -0.02),
+        display: s(32., 38., 600., -0.025),
+        hero: s(44., 50., 700., -0.03),
+    }
+}
+
+pub fn respiro() -> Theme {
+    let base = athena();
+    Theme {
+        name: "respiro",
+        dark: corrected(Palette {
+            dark: true,
+            desk: hex(0x0A0C10),
+            bg: hex(0x111318),
+            surface: hex(0x191D26),
+            raised: hex(0x222733),
+            float: hex(0x2A303E),
+            hover: hex(0x303747),
+            press: hex(0x384052),
+            line: hexa(0xF4F1EA17),
+            line_strong: hexa(0xF4F1EA2B),
+            fg: hex(0xF4F1EA),
+            fg2: hex(0xB6B9C4),
+            fg3: hex(0x8F94A3),
+            primary: hex(0xF29A63),
+            on_primary: hex(0x1F1108),
+            accent: hex(0xF29A63),
+            on_accent: hex(0x1F1108),
+            highlight: hex(0x6CD4B5),
+            ok: hex(0x67D5A3),
+            warn: hex(0xF0BE64),
+            err: hex(0xF58484),
+            info: hex(0x89B8F8),
+            scrim: hexa(0x0A0C10B8),
+            series: [hex(0xF29A63), hex(0x6CD4B5), hex(0x89B8F8), hex(0xE6C36A), hex(0xE393B8), hex(0xA79BF2), hex(0x98D478), hex(0xE88774)],
+            gradient_top: hex(0x212633),
+            gradient_bottom: hex(0x181C25),
+            top_highlight: hexa(0xFFF8EE1A),
+            glow: 0.28,
+            aura: 0.,
+            state: StateScale { hover: 0.14, press: 0.20, soft: 0.14, disabled: 0.55 },
+            profile: RenderProfile::Full,
+        }),
+        light: corrected(Palette {
+            dark: false,
+            desk: hex(0xDDD6CC),
+            bg: hex(0xF3EFE7),
+            surface: hex(0xFFFFFF),
+            raised: hex(0xEBE5DA),
+            float: hex(0xFFFFFF),
+            hover: hex(0xE3DCD0),
+            press: hex(0xD9D1C3),
+            line: hexa(0x1B191717),
+            line_strong: hexa(0x1B19172E),
+            fg: hex(0x1B1917),
+            fg2: hex(0x4E4943),
+            fg3: hex(0x6B645C),
+            primary: hex(0xB54714),
+            on_primary: hex(0xFFFFFF),
+            accent: hex(0xB54714),
+            on_accent: hex(0xFFFFFF),
+            highlight: hex(0x167A62),
+            ok: hex(0x197A4E),
+            warn: hex(0x9E620A),
+            err: hex(0xC13535),
+            info: hex(0x295EC2),
+            scrim: hexa(0x1B19176B),
+            series: [hex(0xB54714), hex(0x167A62), hex(0x295EC2), hex(0x9E6E10), hex(0xA63C6D), hex(0x5E4CC4), hex(0x3B7A24), hex(0xBE4534)],
+            gradient_top: hex(0xFFFFFF),
+            gradient_bottom: hex(0xFAF7F2),
+            top_highlight: hexa(0xFFFFFFEB),
+            glow: 0.24,
+            aura: 0.,
+            state: StateScale { hover: 0.10, press: 0.11, soft: 0.11, disabled: 0.55 },
+            profile: RenderProfile::Full,
+        }),
+        space: Space::comfortable(),
+        shape: Shape {
+            r_xs: px(10.),
+            r_sm: px(14.),
+            r_md: px(18.),
+            r_lg: px(22.),
+            r_xl: px(28.),
+            r_win: px(32.),
+            pill_controls: true,
+            card_shadow: true,
+            control_h: px(48.),
+            control_h_sm: px(38.),
+            control_h_xs: px(32.),
+            control_h_lg: px(54.),
+            row_h: px(56.),
+            rail_w: px(236.),
+            rail_w_compact: px(72.),
+            dock_below: px(600.),
+            compact_below: px(600.),
+            content_max_w: px(1440.),
+            inspector_w: px(340.),
+            card_min_w: px(230.),
+            page_pad: px(20.),
+            gutter: px(14.),
+            bp_sm: px(400.),
+            bp_md: px(560.),
+            bp_lg: px(760.),
+            bp_xl: px(960.),
+            icon: px(20.),
+            icon_xs: px(12.),
+            icon_sm: px(16.),
+            hairline: px(1.),
+            stroke: px(2.),
+            bar: px(3.),
+            tile_radius: [px(10.), px(14.), px(16.), px(18.)],
+        },
+        motion: Motion { slow: Duration::from_millis(400), ..base.motion },
+        type_scale: type_scale(),
+        fonts: Fonts { ui: "Geist", mono: "Geist Mono" },
+        controls: Controls { switch_h: px(28.), min_target: px(48.), card_pad: px(16.), ..base.controls },
+    }
+    .touch()
+}

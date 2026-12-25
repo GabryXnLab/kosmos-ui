@@ -8,19 +8,31 @@
 //!
 //! Limiti: solo i componenti strumentati (non i `div` delle app, non `select` né i controlli di gpui-component usati
 //! direttamente); nessuna gerarchia (i nodi sono in ordine di disegno, il contenimento si ricava dai rettangoli);
-//! `visible` dice se il nodo interseca la maschera di ritaglio, non se è coperto da un overlay.
+//! `visible` dice se il nodo interseca la maschera di ritaglio, non se è coperto da un overlay. Un testo troncato o
+//! ritagliato ([`texts`]) va al nodo più piccolo della stessa area di scorrimento che ne contiene l'inizio; `null` = non
+//! misurato: nel nodo non c'è testo passato da [`text`] (campi di gpui-component, contenuto dell'app, componenti non
+//! ancora portati), o è un contenitore (scheda, elenco, tabella, campo, gruppo) senza nessun testo tagliato.
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
-use gpui_kit::{AbsoluteLength, App, Bounds, ElementId, ParentElement, Pixels, Rems, SharedString, Styled, Window, canvas};
+use gpui_kit::{AbsoluteLength, App, Bounds, ElementId, ParentElement, Pixels, Rems, SharedString, Styled, Window, canvas, point};
+
+mod scroll;
+mod text;
+
+pub(crate) use scroll::{close as close_area, open as open_area};
+pub use scroll::{Extent, ScrollAxis, ScrollInfo, scroll_area, tracked};
+pub(crate) use text::record as record_layout;
+pub use text::{styled, text};
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 
 thread_local! {
     static NODES: RefCell<Vec<Node>> = const { RefCell::new(Vec::new()) };
+    static TEXTS: RefCell<Vec<(TextInfo, Option<usize>)>> = const { RefCell::new(Vec::new()) };
 }
 
 /// Ruolo di un nodo, sul modello di ARIA.
@@ -188,6 +200,28 @@ pub struct Node {
     pub probe: Probe,
     pub bounds: Bounds<Pixels>,
     pub visible: bool,
+    /// Un testo del nodo ha puntini o righe perse; `None` = nessun testo misurato.
+    pub truncated: Option<bool>,
+    /// Un testo del nodo esce dal contenitore che lo ritaglia; `None` = nessun testo misurato.
+    pub clipped: Option<bool>,
+    /// L'area di scorrimento più vicina che lo contiene.
+    pub scroll: Option<ScrollInfo>,
+    area: Option<usize>,
+}
+
+/// Un testo misurato nell'ultimo fotogramma.
+#[derive(Clone, Debug)]
+pub struct TextInfo {
+    /// L'originale, non quello accorciato.
+    pub text: SharedString,
+    pub bounds: Bounds<Pixels>,
+    pub truncated: bool,
+    pub clipped: bool,
+    pub scroll: Option<ScrollInfo>,
+}
+
+fn record_text(text: SharedString, bounds: Bounds<Pixels>, truncated: bool, clipped: bool) {
+    TEXTS.with_borrow_mut(|t| t.push((TextInfo { text, bounds, truncated, clipped, scroll: None }, scroll::current())));
 }
 
 /// Aggiunge a un elemento il suo nodo dell'albero; `f` gira solo se l'ispettore è attivo. Va chiamato dopo i bordi:
@@ -209,7 +243,8 @@ pub trait Inspect: ParentElement + Styled + Sized {
             canvas(
                 move |bounds, window, _| {
                     let visible = window.content_mask().bounds.intersects(&bounds);
-                    NODES.with_borrow_mut(|n| n.push(Node { probe, bounds, visible }));
+                    let area = scroll::current();
+                    NODES.with_borrow_mut(|n| n.push(Node { probe, bounds, visible, truncated: None, clipped: None, scroll: None, area }));
                 },
                 |_, _, _, _| {},
             )
@@ -235,6 +270,13 @@ pub fn is_active() -> bool {
 /// Svuota il registro: i nodi successivi sono quelli del prossimo fotogramma.
 pub fn clear() {
     NODES.with_borrow_mut(Vec::clear);
+    TEXTS.with_borrow_mut(Vec::clear);
+    scroll::clear();
+}
+
+/// I testi misurati nell'ultimo fotogramma, anche quelli fuori da ogni nodo.
+pub fn texts() -> Vec<TextInfo> {
+    TEXTS.with_borrow(|t| t.iter().map(|(info, area)| TextInfo { scroll: scroll::get(*area), ..info.clone() }).collect())
 }
 
 /// I nodi dell'ultimo fotogramma, con i controlli a valore ([`Role::has_value`]) collegati al `Role::Field` più piccolo che li contiene: senza nome
@@ -242,7 +284,25 @@ pub fn clear() {
 pub fn nodes() -> Vec<Node> {
     let mut nodes = NODES.with_borrow(Clone::clone);
     link_fields(&mut nodes);
+    for n in &mut nodes {
+        n.scroll = scroll::get(n.area);
+    }
+    TEXTS.with_borrow(|t| link_texts(&mut nodes, t));
     nodes
+}
+
+fn link_texts(nodes: &mut [Node], texts: &[(TextInfo, Option<usize>)]) {
+    for (t, area) in texts {
+        let half = |v: Pixels| v.min(Pixels::from(2.0f32)) * 0.5;
+        let start = Bounds::new(point(t.bounds.origin.x + half(t.bounds.size.width), t.bounds.origin.y + half(t.bounds.size.height)), Default::default());
+        let size = |n: &&mut Node| f32::from(n.bounds.size.width) * f32::from(n.bounds.size.height);
+        let Some(n) = nodes.iter_mut().filter(|n| n.area == *area && contains(&n.bounds, &start)).min_by(|a, b| size(a).total_cmp(&size(b))) else { continue };
+        // Un contenitore ha anche testo che non passa di qui: può dire di sì, mai di no.
+        let whole = !matches!(n.probe.role, Role::Card | Role::List | Role::Table | Role::Field | Role::RadioGroup | Role::DropZone);
+        let mark = |old: Option<bool>, new: bool| (new || whole).then(|| old.unwrap_or(false) | new).or(old);
+        n.truncated = mark(n.truncated, t.truncated);
+        n.clipped = mark(n.clipped, t.clipped);
+    }
 }
 
 fn link_fields(nodes: &mut [Node]) {
@@ -269,7 +329,9 @@ fn contains(outer: &Bounds<Pixels>, inner: &Bounds<Pixels>) -> bool {
 }
 
 /// Il registro in JSON: `{"viewport":{w,h},"min_target":px,"nodes":[{id,role,text,label,level,bounds:{x,y,w,h},visible,
-/// interactive,focusable,disabled,selected,busy,checked,focused,invalid}]}`; `min_target` = `Controls::min_target` del tema.
+/// interactive,focusable,disabled,selected,busy,checked,focused,invalid,truncated,clipped,scroll:{id,axis,visible:{w,h},
+/// total:{w,h}}}],"texts":[{text,bounds,truncated,clipped,scroll}]}`; `texts` elenca solo i testi troncati o ritagliati,
+/// `min_target` = `Controls::min_target` del tema.
 pub fn to_json(viewport: gpui_kit::Size<Pixels>, min_target: Pixels) -> String {
     let mut s = format!(
         "{{\n\"viewport\": {{\"w\": {}, \"h\": {}}},\n\"min_target\": {},\n\"nodes\": [",
@@ -282,7 +344,7 @@ pub fn to_json(viewport: gpui_kit::Size<Pixels>, min_target: Pixels) -> String {
         let b = n.bounds;
         let _ = write!(
             s,
-            "{}\n  {{\"id\": {}, \"role\": \"{}\", \"text\": {}, \"label\": {}, \"level\": {}, \"bounds\": {{\"x\": {:.1}, \"y\": {:.1}, \"w\": {:.1}, \"h\": {:.1}}}, \"visible\": {}, \"interactive\": {}, \"focusable\": {}, \"disabled\": {}, \"selected\": {}, \"busy\": {}, \"checked\": {}, \"focused\": {}, \"invalid\": {}}}",
+            "{}\n  {{\"id\": {}, \"role\": \"{}\", \"text\": {}, \"label\": {}, \"level\": {}, \"bounds\": {{\"x\": {:.1}, \"y\": {:.1}, \"w\": {:.1}, \"h\": {:.1}}}, \"visible\": {}, \"interactive\": {}, \"focusable\": {}, \"disabled\": {}, \"selected\": {}, \"busy\": {}, \"checked\": {}, \"focused\": {}, \"invalid\": {}, \"truncated\": {}, \"clipped\": {}, \"scroll\": {}}}",
             if i == 0 { "" } else { "," },
             json_str(p.id.as_deref()),
             p.role.as_str(),
@@ -302,10 +364,46 @@ pub fn to_json(viewport: gpui_kit::Size<Pixels>, min_target: Pixels) -> String {
             p.checked.map_or("null", |c| if c { "true" } else { "false" }),
             p.focused,
             p.invalid,
+            json_flag(n.truncated),
+            json_flag(n.clipped),
+            json_scroll(n.scroll.as_ref()),
+        );
+    }
+    s.push_str("\n],\n\"texts\": [");
+    for (i, t) in texts().iter().filter(|t| t.truncated || t.clipped).enumerate() {
+        let _ = write!(
+            s,
+            "{}\n  {{\"text\": {}, \"bounds\": {}, \"truncated\": {}, \"clipped\": {}, \"scroll\": {}}}",
+            if i == 0 { "" } else { "," },
+            json_str(Some(&t.text)),
+            json_bounds(t.bounds),
+            t.truncated,
+            t.clipped,
+            json_scroll(t.scroll.as_ref()),
         );
     }
     s.push_str("\n]\n}\n");
     s
+}
+
+fn json_flag(v: Option<bool>) -> &'static str {
+    v.map_or("null", |v| if v { "true" } else { "false" })
+}
+
+fn json_bounds(b: Bounds<Pixels>) -> String {
+    format!("{{\"x\": {:.1}, \"y\": {:.1}, \"w\": {:.1}, \"h\": {:.1}}}", f32::from(b.origin.x), f32::from(b.origin.y), f32::from(b.size.width), f32::from(b.size.height))
+}
+
+fn json_scroll(v: Option<&ScrollInfo>) -> String {
+    let Some(v) = v else { return "null".into() };
+    let size = |s: gpui_kit::Size<Pixels>| format!("{{\"w\": {:.1}, \"h\": {:.1}}}", f32::from(s.width), f32::from(s.height));
+    format!(
+        "{{\"id\": {}, \"axis\": \"{}\", \"visible\": {}, \"total\": {}}}",
+        json_str(Some(&v.id)),
+        v.axis.as_str(),
+        size(v.visible),
+        v.total.map_or_else(|| "null".to_string(), size),
+    )
 }
 
 fn json_str(v: Option<&str>) -> String {

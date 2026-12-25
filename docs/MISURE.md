@@ -820,3 +820,12 @@ una per una, non 0 pixel) oppure far coincidere `Space` con il rem di Athena (M-
 `riscrivi.py`, **M-2** `Frame::fill_h`, **M-3** taglia su `Text`, **M-4** `Space` in rem: in
 `handoff/f3-agenti/MANCA-ATHENA.md`. Le ondate KS4-01…KS4-24 sono in `athena:handoff/kosmos-2/voci.json` (una per
 cartella, KS3-24 riaperta prima).
+
+## B-04 — fotogrammi release dopo gpui-kit 1.1 (2026-12-25): non validi come confronto
+
+Vetrina release su Xvfb + lavapipe, `KOSMOS_MOTION_LOOP=1`, 8 s, due giri, con **load 18 su 4 core** (altre build in corso). Media e p95 in ms:
+Movimento 6,62 / 14,52 e 5,01 / 15,03; Grafici 9,13 / 21,33 e 5,44 / 15,14; Dati 10,00 / 24,44 e 12,21 / 26,79. I valori di prima (Movimento
+1,95 ms, 166 fotogrammi) erano a macchina più libera: da qui non si deduce né una regressione né la sua assenza. **Da rifare a macchina scarica.**
+
+Da capire: senza `KOSMOS_MOTION_LOOP` si contano 25-33 fotogrammi in 8 s, e non è misurato se cadono tutti nell'ingresso della pagina; col
+profilo Lite (`KOSMOS_PROFILE=lite`) 2 in tutto, troppo pochi per una statistica. «Nessun fotogramma a schermo fermo» resta non provato in `Full`.

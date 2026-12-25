@@ -78,7 +78,7 @@ impl Calendar {
                             .type_style(ty.small, None)
                             .text_color(l.fg)
                             .when(sel, |d| d.border_color(p.accent))
-                            .child(div().truncate().flex_1().child(e.title.clone()))
+                            .child(div().truncate().flex_1().child(crate::inspect::text(e.title.clone())))
                             .children(time.map(|t| div().flex_none().text_color(l.fg2).child(t)))
                     }).into_any_element()
                 }).collect();

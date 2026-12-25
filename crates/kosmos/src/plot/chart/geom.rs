@@ -53,10 +53,11 @@ pub fn nice_domain(lo: f64, hi: f64, max_ticks: usize) -> (Range, f64) {
     let step = tick_step(&nice_ticks(lo, hi, max_ticks));
     if step <= 0. || !step.is_finite() {
         let pad = if hi == lo { lo.abs().max(1.) * 0.5 } else { (hi - lo) * 0.5 };
-        return ((lo - pad, hi + pad), 0.);
+        return (((lo - pad).max(f64::MIN), (hi + pad).min(f64::MAX)), 0.);
     }
     let tol = step * 1e-9;
-    ((((lo + tol) / step).floor() * step, ((hi - tol) / step).ceil() * step), step)
+    let (a, b) = (((lo + tol) / step).floor() * step, ((hi - tol) / step).ceil() * step);
+    ((a.max(f64::MIN), b.min(f64::MAX)), step)
 }
 
 const MAX_TICKS: f64 = 1000.;
@@ -70,7 +71,8 @@ pub fn ticks_every((lo, hi): Range, step: f64) -> Vec<f64> {
     let step = step * ((hi - lo) / step / MAX_TICKS).ceil().max(1.);
     let tol = step * 1e-9;
     let scale = 10f64.powi(step_decimals(step));
-    let (first, last) = (((lo - tol) / step).ceil() as i64, ((hi + tol) / step).floor() as i64);
+    // A ridosso di ±`f64::MAX` la tolleranza darebbe un infinito, cioè miliardi di miliardi di tacche.
+    let (first, last) = (((lo - tol).max(f64::MIN) / step).ceil() as i64, ((hi + tol).min(f64::MAX) / step).floor() as i64);
     (first..=last).map(|k| (k as f64 * step * scale).round() / scale + 0.).collect()
 }
 
@@ -231,6 +233,17 @@ mod tests {
         assert_eq!(nice_domain(f64::NAN, 1., 5), ((0., 1.), 0.));
         let ((lo, hi), step) = nice_domain(38., 118., 5);
         assert_eq!(ticks_every((lo, hi), step).len(), ((hi - lo) / step) as usize + 1);
+    }
+
+    #[test]
+    fn nice_domain_stays_finite_near_the_limits_of_f64() {
+        let m = f64::MAX;
+        for (lo, hi) in [(-m, m), (0., m), (-m, 0.), (m, m), (-m, -m), (m * 0.9, m)] {
+            let ((a, b), step) = nice_domain(lo, hi, 5);
+            assert!(a.is_finite() && b.is_finite() && a <= lo && b >= hi, "{lo} {hi} → {a} {b} {step}");
+            let t = ticks_every((a, b), step);
+            assert!(t.len() < 20 && t.iter().all(|v| (a..=b).contains(v)), "{lo} {hi} → {t:?}");
+        }
     }
 
     #[test]

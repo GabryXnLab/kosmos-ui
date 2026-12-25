@@ -32,13 +32,9 @@ fn fit_margin(size: [f32; 2]) -> [f32; 2] {
     [(size[0] * 0.22).clamp(48., 84.), 48.]
 }
 
-pub(super) enum Drag {
-    None,
-    Pan { last: [f32; 2] },
-    Node { i: usize, down: [f32; 2], moved: bool, open: bool },
-    /// Trascinamento dentro la minimappa: il centro della vista segue il mouse.
-    Mini,
-}
+#[path = "drag.rs"]
+mod drag;
+use drag::Drag;
 
 pub struct NetState {
     /// Dati dell'app (anche i nodi dei gruppi chiusi); `nodes` è ciò che si mostra.
@@ -154,7 +150,12 @@ impl NetState {
     pub fn replace(&mut self, nodes: Vec<NetNode>, edges: &[NetEdge]) {
         self.src_nodes = nodes;
         self.src_edges = edges.to_vec();
+        let hovered = self.scene.hovered().is_some();
         self.rebuild();
+        // La scena nuova non ha un nodo sotto il mouse: un fumetto dell'app non deve restare.
+        if hovered {
+            self.events.push(NetEvent::Hover(None));
+        }
     }
 
     pub fn mode(&self) -> &NetMode {
@@ -200,6 +201,7 @@ impl NetState {
 
     /// Ricostruisce il grafo mostrato da dati, gruppi chiusi e modo, tenendo le posizioni dei nodi che restano.
     fn rebuild(&mut self) {
+        let held = self.held_node();
         let selected: Vec<SharedString> = self.nodes.iter().zip(&self.selected).filter(|(_, s)| **s).map(|(n, _)| n.id.clone()).collect();
         let known: HashMap<SharedString, [f32; 2]> = self.nodes.iter().zip(self.layout.positions()).map(|(n, p)| (n.id.clone(), *p)).collect();
         let shown: HashMap<SharedString, [f32; 2]> = if matches!(self.mode, NetMode::Stable) { HashMap::new() } else { self.nodes.iter().zip(&self.pos).map(|(n, p)| (n.id.clone(), *p)).collect() };
@@ -252,7 +254,7 @@ impl NetState {
         self.agg = agg;
         self.flows = flows;
         self.index = index;
-        self.drag = Drag::None;
+        self.regrab(held);
         self.anim = None;
         self.set_selected(&selected);
         self.refresh_marks();

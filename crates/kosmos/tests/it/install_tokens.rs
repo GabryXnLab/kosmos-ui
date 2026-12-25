@@ -5,8 +5,9 @@ use kosmos::{Kosmos, install, install_tokens, presets, set_dark};
 
 #[gpui_kit::test]
 fn install_tokens_leaves_component_theme_alone(cx: &mut TestAppContext) {
+    // Aggiornamento a parte: gpui-kit dà un nome al proprio font di sistema alla fine di quello che ha eseguito `init`.
+    cx.update(gpui_kit::init);
     let (before, family) = cx.update(|cx| {
-        gpui_kit::init(cx);
         let t = KitTheme::global(cx);
         let before = (t.colors.background, t.radius);
         install_tokens(presets::riftgate_mono(), true, cx);

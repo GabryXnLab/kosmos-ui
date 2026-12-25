@@ -1,6 +1,6 @@
 # Kosmos · theme
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 7 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 11 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `install`
 
@@ -34,9 +34,20 @@ pub struct Kosmos {
     pub dark: bool,
     pub high_contrast: bool,
     pub text_scale: f32,
+    pub profile: RenderProfile,
 }  // campi non pub omessi
     pub fn get(cx: &App) -> &Kosmos {
     pub fn palette(&self) -> &Palette {
+```
+
+### `replace_theme`
+
+`kosmos::replace_theme` · `crates/kosmos/src/theme.rs`
+
+Sostituisce il tema dell'app a caldo e ridisegna tutte le finestre una volta: aspetto chiaro/scuro, segui-sistema, accento seguito, alto contrasto, scala del testo e profilo restano quelli in uso. I colori cambiano di colpo, salvo [`set_theme_fade`].
+
+```rust
+pub fn replace_theme(theme: Theme, cx: &mut App) {
 ```
 
 ### `set_accessibility`
@@ -57,6 +68,26 @@ Cambia aspetto a caldo e ridisegna la finestra.
 
 ```rust
 pub fn set_dark(dark: bool, window: &mut Window, cx: &mut App) {
+```
+
+### `set_render_profile`
+
+`kosmos::set_render_profile` · `crates/kosmos/src/theme.rs`
+
+Profilo di resa a caldo (l'app lo sceglie all'avvio): aspetto, accento, contrasto e scala restano.
+
+```rust
+pub fn set_render_profile(profile: RenderProfile, cx: &mut App) {
+```
+
+### `set_theme_fade`
+
+`kosmos::set_theme_fade` · `crates/kosmos/src/theme.rs`
+
+Facoltativo, spento di default: i cambi del tema effettivo (tema, accento, contrasto) sfumano i colori in `Motion::slow` invece di scattare; mai in [`RenderProfile::Lite`] né con il movimento ridotto. Il passaggio chiaro/scuro ([`set_dark`]) non ricava un tema nuovo e resta secco. Due limiti: i passi vengono da un timer, non dal vsync, e a metà transizione il contrasto non è garantito.
+
+```rust
+pub fn set_theme_fade(on: bool, cx: &mut App) {
 ```
 
 ### `Theme`
@@ -80,6 +111,24 @@ pub struct Theme {
     // Il tema di Athena: `kosmos::presets::athena()`.
     pub fn athena() -> Self {
     pub fn palette(&self, dark: bool) -> &Palette {
+```
+
+### `ThemeRecipe`
+
+`kosmos::ThemeRecipe` · `crates/kosmos/src/theme/derive.rs`
+
+Un tema senza decine di colori scritti a mano: neutri da tinta e croma, accento, e la forma di un tema esistente.
+
+```rust
+pub struct ThemeRecipe {
+    pub name: &'static str,
+    pub neutral_hue: f32,
+    pub neutral_chroma: f32,
+    pub accent: Hsla,
+    pub form: Theme,
+}  // campi non pub omessi
+    // Il tema completo, chiaro e scuro, con testi e stati ≥ 4,5:1 sui livelli.
+    pub fn theme(&self) -> Theme {
 ```
 
 ### `window_size`

@@ -145,7 +145,7 @@ impl RenderOnce for CheckList {
             .px(sp.s2)
             .type_style(k.theme.type_scale.small, None)
             .text_color(p.fg2)
-            .child(div().flex_1().min_w_0().truncate().children(self.count))
+            .child(div().flex_1().min_w_0().truncate().children(self.count.map(crate::inspect::text)))
             .child(self.select_all)
             .child(all);
         let on_toggle = self.on_toggle;
@@ -185,7 +185,7 @@ impl RenderOnce for CheckList {
                                     .flex_1()
                                     .min_w_0()
                                     .gap(sp.s0_5)
-                                    .child(div().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(if r.dimmed { p.fg2 } else { p.fg }).text_ellipsis().line_clamp(2).child(r.title))
+                                    .child(div().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(if r.dimmed { p.fg2 } else { p.fg }).text_ellipsis().line_clamp(2).child(crate::inspect::text(r.title)))
                                     .children(r.subtitle.map(|e| div().type_style(k.theme.type_scale.small, None).text_color(p.fg3).truncate().child(e))),
                             )
                             .children(r.menu.map(|b| {

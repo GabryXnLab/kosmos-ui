@@ -129,8 +129,12 @@ impl Tour {
 
     /// Parte dal primo passo, prende il fuoco (lo restituisce a `stop`/fine) ed emette `StepChanged(0)`.
     pub fn start(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Riavviato mentre è aperto, il fuoco da restituire resta quello di prima: ora ce l'ha il tour.
+        let restarted = self.flow.is_active();
         if let Some(ev) = self.flow.start() {
-            self.restore_focus = window.focused(cx).map(|h| h.downgrade());
+            if !restarted {
+                self.restore_focus = window.focused(cx).map(|h| h.downgrade());
+            }
             window.focus(&self.focus, cx);
             cx.emit(ev);
             cx.notify();

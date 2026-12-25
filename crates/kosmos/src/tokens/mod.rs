@@ -3,15 +3,23 @@
 
 mod controls;
 mod motion;
+mod oklch;
 mod palette;
+mod profile;
 mod shape;
 mod space;
 mod type_scale;
+mod width;
 
 pub use controls::{ConsequencesStyle, Controls, DangerStyle, DotHalo, ErrorStyle, HoverStyle, ListRowStyle, MetricStyle, PageHeaderStyle, ProgressFill, SegmentedStyle, SortCycle, ToastStyle};
 pub use motion::{Easing, Fonts, Motion, STAGGER_MAX};
+pub(crate) use motion::FADE_STEP;
+pub use oklch::Oklch;
+pub(crate) use oklch::ensure;
 pub use palette::{BorderTone, Elevation, Level, Palette, StateScale};
-pub use shape::{RadiusStep, Shape};
+pub use profile::RenderProfile;
+pub use width::WidthClass;
+pub use shape::{MIN_TARGET, RadiusStep, Shape};
 pub use space::{Space, Spacing};
 pub use type_scale::{TypeRole, TypeScale, TypeStyle};
 

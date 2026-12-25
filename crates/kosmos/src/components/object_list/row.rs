@@ -420,7 +420,7 @@ fn read_only(mut r: ObjectRow, p: &Palette, s: &crate::Shape, ty: &crate::TypeSc
     let kids = [
         Some(div().size(sp.s2_5).flex_none().rounded_full().bg(color).into_any_element()),
         r.slot.take(),
-        r.note.take().map(|n| div().min_w_0().overflow_hidden().text_ellipsis().type_style(ty.small, None).text_color(p.fg3).child(n).into_any_element()),
+        r.note.take().map(|n| div().min_w_0().overflow_hidden().text_ellipsis().type_style(ty.small, None).text_color(p.fg3).child(crate::inspect::text(n)).into_any_element()),
         r.value.take().map(|v| div().font_family(mono).type_style(ty.small, Some(ty.eyebrow.size)).text_color(p.fg2).child(v).into_any_element()),
         r.action.take().map(|a| isolated(a).ml_auto().into_any_element()),
     ]

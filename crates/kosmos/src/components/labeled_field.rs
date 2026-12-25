@@ -85,14 +85,14 @@ impl RenderOnce for LabeledField {
         let (p, c) = (*k.palette(), k.theme.controls);
         let note = self.disabled.or(self.hint).filter(|n| visible_note(!self.errors.is_empty(), Some(n)).is_some());
         let line = move |tone: Tone, fg: Hsla, text: SharedString| {
-            div().flex().items_start().gap(sp.s1_5).type_style(k.theme.type_scale.small, None).text_color(fg).child(div().pt(sp.s1_5).child(Dot::new(tone))).child(div().min_w_0().child(text))
+            div().flex().items_start().gap(sp.s1_5).type_style(k.theme.type_scale.small, None).text_color(fg).child(div().pt(sp.s1_5).child(Dot::new(tone))).child(div().min_w_0().child(crate::inspect::text(text)))
         };
         let error_line = |text: SharedString| {
-            div().flex().items_start().gap(sp.s1_5).type_style(k.theme.type_scale.small, None).text_color(p.err).child(div().pt(sp.s0_5).child(icon(c.error_icon).size(k.theme.shape.icon_sm).color(p.err))).child(div().min_w_0().child(text))
+            div().flex().items_start().gap(sp.s1_5).type_style(k.theme.type_scale.small, None).text_color(p.err).child(div().pt(sp.s0_5).child(icon(c.error_icon).size(k.theme.shape.icon_sm).color(p.err))).child(div().min_w_0().child(crate::inspect::text(text)))
         };
-        let label = div().flex().items_center().gap(sp.s1_5).type_style(k.theme.type_scale.small, None).font_weight(FontWeight::MEDIUM).text_color(p.fg2).child(self.label.clone());
+        let label = div().flex().items_center().gap(sp.s1_5).type_style(k.theme.type_scale.small, None).font_weight(FontWeight::MEDIUM).text_color(p.fg2).child(crate::inspect::text(self.label.clone()));
         let label = if self.optional {
-            label.child(div().flex_none().px(sp.s2).h(k.theme.shape.control_h_xs).flex().items_center().rounded_full().bg(p.raised).border_1().border_color(p.line).type_style(k.theme.type_scale.small, None).text_color(p.fg2).child(Labels::get(cx).field.optional.clone()))
+            label.child(div().flex_none().px(sp.s2).h(k.theme.shape.control_h_xs).flex().items_center().rounded_full().bg(p.raised).border_1().border_color(p.line).type_style(k.theme.type_scale.small, None).text_color(p.fg2).child(crate::inspect::text(Labels::get(cx).field.optional.clone())))
         } else {
             label
         };
@@ -110,7 +110,7 @@ impl RenderOnce for LabeledField {
             .children(self.errors.into_iter().map(error_line))
             .children(self.warnings.into_iter().map(|w| line(Tone::Warn, p.fg2, w)))
             .children(note.map(|n| {
-                div().type_style(k.theme.type_scale.small, None).when_some(c.note_ink.color(&p), |d, c| d.text_color(c)).child(n)
+                div().type_style(k.theme.type_scale.small, None).when_some(c.note_ink.color(&p), |d, c| d.text_color(c)).child(crate::inspect::text(n))
             }))
     }
 }

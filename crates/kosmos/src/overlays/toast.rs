@@ -7,7 +7,7 @@ use crate::TypeStyled;
 use super::host::{OverlayRoot, with_host};
 use super::presence;
 use crate::inspect::{Inspect, Probe, Role};
-use crate::{Button, ButtonSize, Dot, Elevation, IconButton, IconName, Kosmos, Labels, Tone, ToastStyle, icon};
+use crate::{Button, ButtonSize, Dot, Elevation, IconButton, IconName, Kosmos, Labels, Tone, ToastStyle, icon, safe_insets};
 
 const MAX_VISIBLE: usize = 4;
 
@@ -192,6 +192,8 @@ impl OverlayRoot {
             .absolute()
             .right_4()
             .bottom_4()
+            .mr(safe_insets(window, cx).right)
+            .mb(safe_insets(window, cx).bottom)
             .flex()
             .flex_col()
             .items_end()

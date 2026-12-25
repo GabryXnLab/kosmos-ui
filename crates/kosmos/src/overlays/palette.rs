@@ -127,7 +127,7 @@ pub struct CommandPalette {
     /// La selezione è cambiata da tastiera o dalla ricerca: il prossimo disegno la porta in vista (la rotella resta libera).
     follow: bool,
     focus: FocusHandle,
-    /// Un comando è già partito: durante l'uscita la palette si vede ancora e un secondo clic lo rieseguirebbe.
+    /// Un comando è già partito o la palette è stata chiusa: durante l'uscita si vede ancora e un clic eseguirebbe.
     done: bool,
 }
 
@@ -170,14 +170,18 @@ impl CommandPalette {
         cx.notify();
     }
 
+    fn dismiss(&mut self, cx: &mut Context<Self>) {
+        self.done = true;
+        cx.emit(DismissEvent);
+    }
+
     fn run_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(&ix) = self.shown.get(self.selected) else { return };
         if self.done || self.commands[ix].disabled {
             return;
         }
-        self.done = true;
         let id = self.commands[ix].id.clone();
-        cx.emit(DismissEvent);
+        self.dismiss(cx);
         // Dopo la chiusura, che rende il fuoco a chi lo aveva: ciò che il comando apre lo tiene.
         let run = self.on_run.clone();
         window.defer(cx, move |w, cx| run(&id, w, cx));
@@ -279,8 +283,8 @@ impl Render for CommandPalette {
                 t.step(-1, cx);
                 cx.stop_propagation();
             }))
-            .capture_action(cx.listener(|_, _: &Escape, _, cx| {
-                cx.emit(DismissEvent);
+            .capture_action(cx.listener(|t, _: &Escape, _, cx| {
+                t.dismiss(cx);
                 cx.stop_propagation();
             }))
             .on_key_down(cx.listener(|t, ev: &KeyDownEvent, w, cx| match ev.keystroke.key.as_str() {
@@ -288,12 +292,12 @@ impl Render for CommandPalette {
                 "up" => t.step(-1, cx),
                 // Col fuoco nel campo Invio arriva già da `PressEnter`.
                 "enter" if !t.input.read(cx).focus_handle(cx).is_focused(w) => t.run_selected(w, cx),
-                "escape" => cx.emit(DismissEvent),
+                "escape" => t.dismiss(cx),
                 _ => {}
             }))
             .child(div().p(sp.s3).child(Field::new(&self.input).label(Labels::get(cx).palette.placeholder.clone()).icon(IconName::Search)))
             .child(div().h_px().bg(p.line))
-            .child(
+            .child(crate::inspect::scroll_area(
                 div()
                     .id("palette-list")
                     .flex_1()
@@ -304,7 +308,10 @@ impl Render for CommandPalette {
                     .flex()
                     .flex_col()
                     .children(rows),
-            )
+                "palette-list",
+                crate::inspect::ScrollAxis::Y,
+                crate::inspect::Extent::Handle(self.scroll.clone()),
+            ))
             .child(
                 div()
                     .flex()
@@ -331,7 +338,7 @@ impl Render for CommandPalette {
             .justify_center()
             .items_start()
             .pt(k.theme.space.s12 * 2.)
-            .on_mouse_down(MouseButton::Left, cx.listener(|_, _, _, cx| cx.emit(DismissEvent)))
+            .on_mouse_down(MouseButton::Left, cx.listener(|t, _, _, cx| t.dismiss(cx)))
             .child(panel.focus_trap("kosmos-palette-trap", &self.focus))
     }
 }

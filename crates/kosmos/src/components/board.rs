@@ -320,6 +320,7 @@ impl RenderOnce for Board {
             });
             let zone = DropZone { state: state.clone(), board: self.id.clone(), scroll: scroll.clone(), col: ci, n, pitch: pf, on_move: self.on_move.clone(), accepts: self.accepts.clone() };
             let open = drag.as_ref().is_some_and(|d| allowed(self.accepts.as_ref(), &d.card, d.from, ci));
+            let scroll_seen = scroll.clone();
             let base = div()
                 .id(ElementId::NamedChild(self.id.clone().into(), format!("body-{}", col.key).into()))
                 .flex_1()
@@ -377,12 +378,14 @@ impl RenderOnce for Board {
                             .child(Text::body_strong(col.title))
                             .child(Text::caption(n.to_string()).ink(Ink::Fg3)),
                     )
-                    .child(body)
+                    .child(crate::inspect::scroll_area(body, ("kosmos-board-body", ci), crate::inspect::ScrollAxis::Y, crate::inspect::Extent::Handle(scroll_seen)))
                     .into_any_element(),
             );
         }
         let veil = self.level.color(k.palette(), false);
+        let scroll_id = self.id.clone();
         let scroller = div().id(self.id).size_full().flex().gap(sp.s3).overflow_x_scroll().track_scroll(&hs).children(cols).horizontal_scrollbar(&hs);
+        let scroller = crate::inspect::scroll_area(scroller, scroll_id, crate::inspect::ScrollAxis::X, crate::inspect::Extent::Handle(hs.clone()));
         // Le colonne oltre il bordo non si vedono: velo verso `desk` (su cui poggiano le colonne) dove c'è altro contenuto, come `ScrollArea` in verticale.
         div().relative().size_full().child(scroller).child(veil_x(hs.clone(), veil, sp.s6, true)).child(veil_x(hs, veil, sp.s6, false))
     }

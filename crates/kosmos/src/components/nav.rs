@@ -101,7 +101,7 @@ impl RenderOnce for NavItem {
             .when(!on, |d| d.bg(mix(transparent_black(), p.hover, level)).text_color(off(mix(p.fg2, p.fg, level))))
             .when(compact || truncated, |d| d.tooltip_show_delay(k.theme.motion.hover_open).tooltip(tooltip(tip, None)))
             .child(div().flex_none().child(icon(name).size(s.icon).color(off(if on { p.accent } else { p.fg3 }))))
-            .when(!compact, |d| d.child(div().flex_1().min_w_0().truncate().child(label)))
+            .when(!compact, |d| d.child(div().flex_1().min_w_0().truncate().child(crate::inspect::text(label))))
             .when(compact && badge.is_some(), |d| {
                 d.child(div().absolute().top(sp.s1).right(sp.s1_5).size(sp.s2).rounded_full().bg(p.warn))
             })
@@ -249,7 +249,7 @@ impl RenderOnce for Dock {
                     .when(on, |d| d.bg(p.soft(p.accent)).text_color(p.accent))
                     .when(!on, |d| d.bg(mix(transparent_black(), p.hover, lv.hover)).text_color(mix(p.fg3, p.fg, lv.hover)))
                     .child(icon(icon_name).size(s.icon).color(if on { p.accent } else { p.fg3 }))
-                    .child(label)
+                    .child(crate::inspect::text(label))
                 })
             }).collect());
         group

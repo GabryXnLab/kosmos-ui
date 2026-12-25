@@ -1,6 +1,6 @@
 # Kosmos · tokens
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 34 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 38 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `BorderTone`
 
@@ -259,6 +259,16 @@ pub enum MetricStyle {
 }
 ```
 
+### `MIN_TARGET`
+
+`kosmos::touch::MIN_TARGET` · `crates/kosmos/src/tokens/shape.rs`
+
+Lato minimo di un bersaglio per il dito, in pixel logici.
+
+```rust
+pub const MIN_TARGET: Pixels = px(48.);
+```
+
 ### `mix`
 
 `kosmos::mix` · `crates/kosmos/src/tokens/mod.rs`
@@ -293,6 +303,24 @@ pub struct Motion {
     pub fn animation(&self, d: Duration, e: Easing) -> Animation {
     // Ingresso standard di un elemento che compare.
     pub fn appear(&self) -> Animation {
+```
+
+### `Oklch`
+
+`kosmos::Oklch` · `crates/kosmos/src/tokens/oklch.rs`
+
+Colore in OKLCH: luminosità percepita 0-1, croma (0 = grigio, sRGB arriva a ~0,32) e tinta in gradi.
+
+```rust
+pub struct Oklch {
+    pub l: f32,
+    pub c: f32,
+    pub h: f32,
+}  // campi non pub omessi
+    // La tinta di un colore (l'alfa si ignora).
+    pub fn of(color: Hsla) -> Self {
+    // Il colore sRGB opaco: fuori gamut si riduce la croma, tenendo luminosità e tinta.
+    pub fn color(self) -> Hsla {
 ```
 
 ### `PageHeaderStyle`
@@ -349,6 +377,7 @@ pub struct Palette {
     pub glow: f32,
     pub aura: f32,
     pub state: StateScale,
+    pub profile: RenderProfile,
 }  // campi non pub omessi
     // Fondo tenue di un colore pieno (chip, badge, area sotto una serie).
     pub fn soft(&self, c: Hsla) -> Hsla {
@@ -417,6 +446,22 @@ pub enum RadiusStep {
     Lg,
 }
     pub fn px(self, s: &Shape) -> Pixels {
+```
+
+### `RenderProfile`
+
+`kosmos::RenderProfile` · `crates/kosmos/src/tokens/profile.rs`
+
+Quanto può costare il disegno.
+
+```rust
+pub enum RenderProfile {
+    /// La resa del tema, invariata.
+    #[default]
+    Full,
+    /// Per GPU e CPU piccole: niente ombre grandi, aloni, aura, sfocature o grana; a schermo fermo niente fotogrammi decorativi.
+    Lite,
+}
 ```
 
 ### `SegmentedStyle`
@@ -675,4 +720,22 @@ pub struct TypeStyle {
 }  // campi non pub omessi
     // Interlinea come rapporto sulla dimensione: resta corretta se un contenitore ingrandisce il testo dei figli.
     pub fn line_ratio(&self) -> f32 {
+```
+
+### `WidthClass`
+
+`kosmos::WidthClass` · `crates/kosmos/src/tokens/width.rs`
+
+```rust
+pub enum WidthClass {
+    /// Sotto 600 px.
+    Narrow,
+    /// Da 600 a 900 px compresi.
+    Medium,
+    /// Oltre 900 px.
+    Wide,
+}
+    pub fn of(width: Pixels) -> Self {
+    // La classe della finestra (non del contenitore: per quello si passa a [`WidthClass::of`] la misura sua).
+    pub fn of_window(window: &Window) -> Self {
 ```

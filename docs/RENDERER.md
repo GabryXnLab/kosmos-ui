@@ -6,7 +6,8 @@ strada C per tutta la libreria: l'autopilota prosegue senza chiedere (`docs/PIAN
 
 **Aggiornamento del 2026-12-23** (letto, non provato; fonti in `docs/analisi-2026-12-23/gpui.md` e `rune-web.md`). La decisione regge, ma
 quattro fatti sotto sono superati e li riscrive la voce R-08 con le misure:
-- `gpui-kit` 1.x usa la GPUI ufficiale, `gpui-pre` non esce più: ogni riferimento a file e righe di 0.3.14 va riletto dopo il salto (B-04);
+- dal 2026-12-24 (B-04) Kosmos usa `gpui-kit =1.1.0` con la GPUI ufficiale `gpui 0.3.0`: file e righe citati sotto sono riletti lì; misure, ricambio
+  dei file e patch degli spike restano quelli di `gpui-pre` 0.3.7-0.3.14, e una patch va riscritta per `gpui`;
 - la sfocatura di sfondo per elemento è riaperta a monte (gpui#374, favorevole un membro, nessuna PR);
 - GPUI Fast ha una texture condivisa senza copia su Linux, ma non opacità di gruppo né sfocatura: la premessa di R-08 cambia;
 - di «Perché non C» sono caduti tre motivi (patch da copiare, IME tramite winit, accessibilità non provata): Rune regge un'app vera dal
@@ -14,8 +15,8 @@ quattro fatti sotto sono superati e li riscrive la voce R-08 con le misure:
 
 Criteri: quelli di `docs/PIANO.md` §Strategia, non riaperti. Evidenze in `docs/f0/`: `SPIKE-A.md` (S-10),
 `SPIKE-B.md` (S-11, fork sul ramo `wt/s11`: copia intatta 36aff0b, patch 7aabcea), `SPIKE-C.md` (S-12), `S-02.md`
-(`gpui-kit =0.11.0`, `gpui-pre 0.3.14`), `docs/analisi-2026-11-23/stack.md` §1, §2, §5. Dove questa pagina dice
-«letto, non provato» il fatto viene dal sorgente di `gpui-pre 0.3.14` nel registro di cargo, senza una build.
+(allora `gpui-kit =0.11.0`, `gpui-pre 0.3.14`), `docs/analisi-2026-11-23/stack.md` §1, §2, §5. Dove questa pagina dice
+«letto, non provato» il fatto viene dal sorgente di `gpui 0.3.0` nel registro di cargo, senza una build.
 
 ## Decisione per limite
 
@@ -25,15 +26,15 @@ Criteri: quelli di `docs/PIANO.md` §Strategia, non riaperti. Evidenze in `docs/
 | Gradienti animati (anello che ruota, alone che pulsa) | **A** | L'alone si stira (un'immagine scala gratis). La rotazione usa pochi fotogrammi piccoli pre-generati: ~0,4 ms l'uno per un anello 48×48 a 2x (calcolo da 4,4 ms per 96k pixel, non misurato) | R-05 |
 | Rumore, texture, maschere sfumate su decorazioni | **A** | Rumore 3,8 ms, radiale con maschera 2,7 ms per carta a 1x; dithering di ±½ livello che un gradiente GPU a 8 bit non ha | R-04, R-05 |
 | Bordi sfumati e luce sul bordo | **nativo + A** | Gradiente lineare e ombra interna ci sono già; il bordo radiale o conico è un anello SDF di `fx` (stessi costi delle maschere) | R-05 |
-| Ombre interne | **nativo** | `BoxShadow::inset` (`gpui-pre/src/style.rs:358`), `paint_inset_shadows` (`window.rs:5019`): nessuna strada da aprire, si espongono dai token | R-05 |
+| Ombre interne | **nativo** | `BoxShadow::inset` (`gpui/src/style.rs:359`), `paint_inset_shadows` (`window.rs:5400`): nessuna strada da aprire, si espongono dai token | R-05 |
 | Sfocatura di sfondo, **sfondo noto** (vetro su sfondo di scena e decorazioni) | **A** | Box×3 a σ=18: 3,6 ms per carta (2x: 18,9), indistinguibile dalla gaussiana vera che costa 28,7 e 215 ms: quella è esclusa. `Window::paint_image(bounds, image_bounds, corner_radii, …)` ritaglia un'immagine più grande con angoli arrotondati (letto, non provato): una sola copia sfocata dello sfondo, le carte ne mostrano il ritaglio, niente rigenerazione quando scorrono | R-06 |
-| Sfocatura di sfondo, **contenuto vivo** (overlay su liste, barre su contenuto che scorre) | **B, non come fork di `gpui-pre`**: prova sugli strati di GPUI Fast | Fork: 550-650 righe ×3 backend in `wgpu_renderer.rs` (35% cambiato in 7 settimane) e `scene.rs` (66%); PR zed #63780 chiusa: il criterio di manutenzione di B non è soddisfatto. A non può: `render_to_image` esiste solo con `test-support` e su Linux non è implementato (`platform.rs:1541`). Rune lo fa (5 sfocature = 0,35 ms di CPU, tetto di 4 per fotogramma) ma non convive con GPUI. Finché la prova non passa: velo `float` con grana e luce di bordo | R-08; ripiego in R-06 |
+| Sfocatura di sfondo, **contenuto vivo** (overlay su liste, barre su contenuto che scorre) | **B, non come fork di `gpui-pre`**: prova sugli strati di GPUI Fast | Fork: 550-650 righe ×3 backend in `wgpu_renderer.rs` (35% cambiato in 7 settimane) e `scene.rs` (66%); PR zed #63780 chiusa: il criterio di manutenzione di B non è soddisfatto. A non può: `render_to_image` esiste solo con `test-support` e su Linux non è implementato (`platform.rs:1552`). Rune lo fa (5 sfocature = 0,35 ms di CPU, tetto di 4 per fotogramma) ma non convive con GPUI. Finché la prova non passa: velo `float` con grana e luce di bordo | R-08; ripiego in R-06 |
 | Opacità di gruppo | **B su GPUI Fast** (stessa prova); intanto calcolata in Kosmos | Fork: 400-500 righe ×3 negli stessi file instabili. Sugli strati di GPUI Fast ~150 righe (ipotesi di SPIKE-B). Gli stati fissi (disabilitato, attenuato) non hanno bisogno del renderer: colori derivati di P-03. Le dissolvenze restano per primitiva, con l'errore misurato | R-08, R-09 |
 | Maschera sfumata su contenuto vivo (bordi di scorrimento) | **nativo** (emulazione) | Velo a gradiente lineare del colore del livello sotto: è già in P-09. La maschera alfa vera è la stessa primitiva dell'opacità di gruppo | P-09 (F1), R-08 |
-| Spaziatura fra lettere (tracking) | **A, variante geometrica**: i glifi li posa Kosmos; ripiego B | `Window::paint_glyph` (`window.rs:5291`) e `ShapedGlyph::position` sono pubblici (letto, non provato): nessun fork. B costa 60-90 righe ma in `line_layout.rs` (50% cambiato) e `line_wrapper.rs` (43%) e obbliga ogni app al `[patch.crates-io]` | R-07, R-13 |
+| Spaziatura fra lettere (tracking) | **A, variante geometrica**: i glifi li posa Kosmos; ripiego B | `Window::paint_glyph` (`window.rs:5672`) e `ShapedGlyph::position` sono pubblici (letto, non provato): nessun fork. B costa 60-90 righe ma in `line_layout.rs` (50% cambiato) e `line_wrapper.rs` (43%) e obbliga ogni app al `[patch.crates-io]` | R-07, R-13 |
 | A capo bilanciato | **calcolato in Kosmos** | Nessun limite del renderer: è un algoritmo sopra `shape_line` | P-11 (F1) |
 | Intestazioni fisse (sticky) | **emulato in Kosmos** | Nessun limite del renderer | P-09 (F1) |
-| Animazioni che non rieseguono le viste | **misura prima**, poi ciò che il renderer dà già | Oggi 1,27 ms di CPU per fotogramma, 0 oltre 8 ms (`docs/MISURE.md` K-05, release); Rune con il suo albero di render separato sta a 1,36 ms: parità, non guadagno. `gpui-pre 0.3.14` anima gli SVG senza rieseguire la vista (`paint_animated_svg`) | R-10 |
+| Animazioni che non rieseguono le viste | **misura prima**, poi ciò che il renderer dà già | Oggi 1,27 ms di CPU per fotogramma, 0 oltre 8 ms (`docs/MISURE.md` K-05, release); Rune con il suo albero di render separato sta a 1,36 ms: parità, non guadagno. GPUI anima gli SVG senza rieseguire la vista (`paint_animated_svg`, interna: `pub(crate)` in 0.3.0) | R-10 |
 | Renderer intero | **C no** | Vedi sotto | F4 |
 
 Sfocatura della **finestra** (il desktop dietro): c'è già su Wayland (`ext-background-effect`), non è un limite per
@@ -70,20 +71,30 @@ punti d'uso nei componenti non cambiano, `Kosmos::get(cx)` continua a dare loro 
 tema risolto una volta all'installazione, lo sceglie la voce). Un altro renderer, se mai servirà, è un crate accanto
 (`kosmos-<renderer>`) sopra lo stesso `kosmos-core`.
 
-## Fork di `gpui-pre`: non adottato, e a quali regole lo sarebbe
+## Patch nostre a GPUI: il criterio, e il fork del renderer non adottato
 
-In F2 non c'è fork: nessuna app deve portarsi un `[patch.crates-io]`. Il prototipo dei gradienti resta sul ramo `wt/s11`
+**Criterio** (proprietario, 2026-12-24; sostituisce il vecchio tetto di righe, che è tolto perché limitante). Una patch nostra si tiene, di
+qualunque dimensione, se:
+- **serve**: una funzione che ci occorre e che upstream non dà ancora;
+- **è provata**: compila e le sue prove sono verdi, comprese quelle contro un sistema vero;
+- **è isolata**: facoltativa, in un crate o dietro una feature; chi non la sceglie usa la GPUI pubblicata;
+- **dice** a quale versione di GPUI si applica, come si riadatta a una nuova e quando si ritira.
+
+La decisione è nata dalla patch di `gpui_platform_linux` per il tocco su Wayland e il blocco della sessione. Ciò che segue riguarda
+il renderer.
+
+In F2 non c'è fork del renderer: nessuna app deve portarsi un `[patch.crates-io]`. Il prototipo dei gradienti resta sul ramo `wt/s11`
 come materiale per upstream: **il ramo non si cancella prima di R-13**.
 
 Se una voce dovesse aprirlo (per ora solo il ripiego di R-07), valgono queste regole.
 
-- **Cosa può entrare**: primitive sotto ~100 righe, in file a basso ricambio misurato (`color.rs` 0 righe cambiate su
+- **Cosa può entrare**: primitive che rispettano il criterio qui sopra, in file a basso ricambio misurato (`color.rs` 0 righe cambiate su
   1070 fra 0.3.7 e 0.3.14, `style.rs` 4 su 1529) o in una sezione isolata dello shader, con la proposta upstream già
   scritta. **Mai** modifiche di struttura a `wgpu_renderer.rs` (35%), `scene.rs` (66%), `window.rs` (24%),
   `shaders.wgsl` (51%), `shaders.metal` (75%), `shaders.hlsl` (61%).
 - **Forma**: una serie di patch in un repo dedicato, applicate dallo script di riallineamento sulla copia del registro
   (`copia → git apply → build → scripts/regressione.sh`). Il fork porta lo **stesso numero di versione** del pin di
-  `gpui-kit` (`gpui-pre 0.3.14` oggi), altrimenti cargo non lo sostituisce.
+  `gpui-kit` (`gpui 0.3.0` oggi), altrimenti cargo non lo sostituisce.
 - **Ritmo**: Kosmos non segue ogni snapshot settimanale. Sale di `gpui-kit` una volta per fase (S-02 ha fatto quattro
   minori in una voce) e il riallineamento sta nella stessa voce. Misura di SPIKE-B: 30-60 minuti ogni 3-4 settimane per
   una patch piccola. Una primitiva che chiede più di due ore esce dal fork e torna al ripiego.

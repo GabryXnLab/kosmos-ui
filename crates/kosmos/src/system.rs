@@ -1,14 +1,14 @@
 //! Preferenze del sistema che Kosmos segue (P-10): chiaro/scuro (`observe_window_appearance` di GPUI), movimento ridotto,
-//! alto contrasto e scala del testo. Su Linux GPUI legge dal portale solo il chiaro/scuro: le altre tre si leggono qui da
-//! `org.freedesktop.portal.Settings` con `gdbus` (nessuna dipendenza in più; se manca `gdbus` o il portale, valori neutri).
-//! Su Windows il portale non c'è: `gdbus` non si lancia e le tre preferenze restano neutre (`docs/WINDOWS.md`).
+//! alto contrasto, scala del testo e, se l'app lo chiede, colore d'accento. Su Linux e FreeBSD le ultime quattro si leggono
+//! da `org.freedesktop.portal.Settings` una volta e poi a ogni cambiamento (`system/portal.rs`): a schermo fermo nessun
+//! risveglio. Altrove il portale non c'è e restano neutre (`docs/WINDOWS.md`).
 
-use std::process::Command;
-use std::time::Duration;
+use gpui_kit::{App, Hsla, Window, WindowAppearance};
 
-use gpui_kit::{App, Window, WindowAppearance};
+use crate::theme::{Theme, follows_system, mark_following_system, set_accent, set_accessibility, set_dark_all};
 
-use crate::theme::{Theme, follows_system, mark_following_system, set_accessibility, set_dark_all};
+#[cfg(any(target_os = "linux", target_os = "freebsd"))]
+mod portal;
 
 /// Quanto seguire il sistema. `None` = segue; `Some(v)` = l'app forza il valore e il sistema non conta.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -17,6 +17,8 @@ pub struct SystemOptions {
     pub reduce_motion: Option<bool>,
     pub high_contrast: Option<bool>,
     pub text_scale: Option<f32>,
+    /// `true` se il tema dell'app prende l'accento scelto nel sistema ([`Theme::with_accent`]); spento di default.
+    pub follow_accent: bool,
 }
 
 /// Preferenze lette dal sistema in un istante.
@@ -25,11 +27,13 @@ pub struct SystemPrefs {
     pub reduce_motion: bool,
     pub high_contrast: bool,
     pub text_scale: f32,
+    /// Accento scelto nel sistema; `None` se non ce n'è uno.
+    pub accent: Option<Hsla>,
 }
 
 impl Default for SystemPrefs {
     fn default() -> Self {
-        Self { reduce_motion: false, high_contrast: false, text_scale: 1. }
+        Self { reduce_motion: false, high_contrast: false, text_scale: 1., accent: None }
     }
 }
 
@@ -37,42 +41,13 @@ pub fn is_dark(a: WindowAppearance) -> bool {
     matches!(a, WindowAppearance::Dark | WindowAppearance::VibrantDark)
 }
 
-/// Estrae l'ultimo numero da un'uscita di `gdbus call` tipo `(<<uint32 1>>,)` o `(<<1.25>>,)` (il tipo `uint32` ha
-/// cifre anche lui, il valore viene dopo).
-fn parse_number(out: &str) -> Option<f32> {
-    out.split(|c: char| !(c.is_ascii_digit() || c == '.')).filter_map(|t| t.parse().ok()).next_back()
-}
-
-/// `reduced-motion`: 1 = ridotto. `contrast`: 1 = più contrasto.
-fn portal_flag(out: &str) -> bool {
-    parse_number(out).is_some_and(|v| v >= 1.)
-}
-
-fn read(ns: &str, key: &str) -> Option<String> {
-    if cfg!(windows) {
-        return None;
-    }
-    let out = Command::new("gdbus")
-        .args(["call", "--session", "--timeout", "2", "--dest", "org.freedesktop.portal.Desktop", "--object-path", "/org/freedesktop/portal/desktop", "--method", "org.freedesktop.portal.Settings.Read", ns, key])
-        .output()
-        .ok()?;
-    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
-}
-
-/// Legge le preferenze dal portale; ciò che non risponde resta neutro.
-pub fn read_prefs() -> SystemPrefs {
-    let flag = |key| read("org.freedesktop.appearance", key).is_some_and(|o| portal_flag(&o));
-    SystemPrefs {
-        reduce_motion: flag("reduced-motion"),
-        high_contrast: flag("contrast"),
-        text_scale: read("org.gnome.desktop.interface", "text-scaling-factor").and_then(|o| parse_number(&o)).filter(|k| (0.5..=3.).contains(k)).unwrap_or(1.),
-    }
-}
-
-/// Applica le preferenze a un'installazione già fatta (movimento a GPUI, contrasto e scala al tema).
+/// Applica le preferenze a un'installazione già fatta (movimento a GPUI, contrasto, scala e accento al tema).
 pub(crate) fn apply(o: SystemOptions, prefs: SystemPrefs, cx: &mut App) {
     cx.set_reduce_motion(o.reduce_motion.unwrap_or(prefs.reduce_motion));
     set_accessibility(o.high_contrast.unwrap_or(prefs.high_contrast), o.text_scale.unwrap_or(prefs.text_scale), cx);
+    if o.follow_accent {
+        set_accent(prefs.accent, cx);
+    }
 }
 
 /// Da chiamare una volta per finestra, dopo `open_window`: ne segue i cambi di chiaro/scuro del sistema. GPUI ha un solo
@@ -87,40 +62,45 @@ pub fn follow_window_appearance(window: &mut Window, cx: &mut App) {
 }
 
 /// Una sola chiamata d'installazione: tema, aspetto iniziale del sistema (i cambi a caldo: [`follow_window_appearance`]), movimento
-/// ridotto, alto contrasto e scala del testo. Ciò che `options` forza non viene più riletto dal sistema.
+/// ridotto, alto contrasto, scala del testo e accento. Ciò che `options` forza non viene più riletto dal sistema.
 pub fn install_system(base: Theme, options: SystemOptions, cx: &mut App) {
     crate::theme::install(base, options.dark.unwrap_or_else(|| is_dark(cx.window_appearance())), cx);
     if options.dark.is_none() {
         mark_following_system(cx);
     }
-    if options.reduce_motion.is_none() || options.high_contrast.is_none() || options.text_scale.is_none() {
-        cx.spawn(async move |cx| {
-            let mut last = None;
-            loop {
-                let prefs = cx.background_executor().spawn(async { read_prefs() }).await;
-                if last != Some(prefs) {
-                    last = Some(prefs);
-                    cx.update(|cx| apply(options, prefs, cx));
-                }
-                cx.background_executor().timer(Duration::from_secs(3)).await;
-            }
-        })
-        .detach();
-    } else {
-        apply(options, SystemPrefs::default(), cx);
+    apply(options, SystemPrefs::default(), cx);
+    #[cfg(any(target_os = "linux", target_os = "freebsd"))]
+    if options.reduce_motion.is_none() || options.high_contrast.is_none() || options.text_scale.is_none() || options.follow_accent {
+        portal::follow(options, cx);
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use gpui_kit::{Rgba, TestAppContext};
 
-    #[test]
-    fn parses_portal_output() {
-        assert_eq!(parse_number("(<<uint32 1>>,)\n"), Some(1.));
-        assert_eq!(parse_number("(<<1.25>>,)"), Some(1.25));
-        assert!(portal_flag("(<<uint32 1>>,)"));
-        assert!(!portal_flag("(<<uint32 0>>,)"));
-        assert!(!portal_flag("Error"));
+    use super::*;
+    use crate::theme::Kosmos;
+
+    #[gpui_kit::test]
+    fn accent_derives_from_the_app_theme_only_when_asked(cx: &mut TestAppContext) {
+        cx.update(|cx| {
+            gpui_kit::init(cx);
+            let forced = SystemOptions { dark: Some(true), reduce_motion: Some(false), high_contrast: Some(false), text_scale: Some(1.), follow_accent: false };
+            let base = crate::presets::athena();
+            let red: Hsla = Rgba { r: 0.8, g: 0.1, b: 0.1, a: 1. }.into();
+            let blue: Hsla = Rgba { r: 0.1, g: 0.2, b: 0.8, a: 1. }.into();
+            let prefs = |accent| SystemPrefs { accent, ..Default::default() };
+            install_system(base, forced, cx);
+            apply(forced, prefs(Some(red)), cx);
+            assert_eq!(Kosmos::get(cx).theme, base);
+
+            let follow = SystemOptions { follow_accent: true, ..forced };
+            apply(follow, prefs(Some(red)), cx);
+            apply(follow, prefs(Some(blue)), cx);
+            assert_eq!(Kosmos::get(cx).theme, base.with_accent(blue));
+            apply(follow, prefs(None), cx);
+            assert_eq!(Kosmos::get(cx).theme, base);
+        });
     }
 }

@@ -10,8 +10,11 @@ use super::field::MathFieldState;
 
 impl MathFieldState {
     pub(super) fn drop_marked(&mut self) {
-        for _ in 0..std::mem::take(&mut self.marked) {
-            self.doc.backspace();
+        // Contare dei Backspace non basta: un testo composto può aver aperto o chiuso sagome.
+        if std::mem::take(&mut self.marked) > 0
+            && let Some(before) = self.before_marked.take()
+        {
+            self.doc.rewind(before);
         }
     }
 }

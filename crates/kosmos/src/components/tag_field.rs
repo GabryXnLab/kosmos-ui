@@ -52,7 +52,10 @@ impl TagField {
 
     /// Tutti i tag che l'app conosce, per il completamento.
     pub fn set_known(&mut self, known: impl IntoIterator<Item = impl Into<SharedString>>, cx: &mut Context<Self>) {
+        // La voce scelta con le frecce resta evidenziata anche se l'elenco cambia; se non c'è più, si torna alla prima.
+        let held = (self.sel > 0).then(|| self.items(cx).get(self.sel).map(|i| i.tag().clone())).flatten();
         self.known = known.into_iter().map(Into::into).collect();
+        self.sel = held.and_then(|t| self.items(cx).iter().position(|i| *i.tag() == t)).unwrap_or(0);
         cx.notify();
     }
 

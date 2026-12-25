@@ -146,7 +146,7 @@ impl RenderOnce for Accordion {
                                 .text_color(p.fg3)
                                 .with_transformation(Transformation::rotate(percentage(0.25 * level))),
                         )
-                        .child(div().flex_1().min_w_0().truncate().child(title))
+                        .child(div().flex_1().min_w_0().truncate().child(crate::inspect::text(title)))
                 });
             let body = it.content.map(|c| div().px(sp.s3).pb(sp.s3).pl(sp.s3 + s.icon + sp.s2).text_color(p.fg2).type_style(ty.body, None).child(c));
             let mut region = Collapsible::new(rid, open).child(header);

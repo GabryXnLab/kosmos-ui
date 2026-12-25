@@ -7,6 +7,9 @@ use gpui_kit::*;
 use kosmos::math_edit::{ShapeKind, Wrap};
 use kosmos::*;
 
+#[path = "tocco_notifiche.rs"]
+mod tocco_notifiche;
+
 fn txt(s: &str) -> Key {
     Key::text(s, s)
 }
@@ -69,6 +72,7 @@ pub struct TastieraPage {
     tab: usize,
     engine_tab: usize,
     open: bool,
+    touch: Entity<tocco_notifiche::ToccoNotifiche>,
 }
 
 impl TastieraPage {
@@ -80,7 +84,8 @@ impl TastieraPage {
         let plain = cx.new(|cx| InputState::new(window, cx).default_value("Nome del grafico"));
         // il primo campo a fuoco all'apertura: la tastiera ha subito un bersaglio
         a.update(cx, |s, cx| s.focus(window, cx));
-        Self { a, b, plain, tab, engine_tab: 3, open }
+        let touch = cx.new(tocco_notifiche::ToccoNotifiche::new);
+        Self { a, b, plain, tab, engine_tab: 3, open, touch }
     }
 }
 
@@ -136,5 +141,6 @@ impl Render for TastieraPage {
                 ),
             )
             .child(Card::new().fill().child(SectionHeader::new("Profilo «motore»: relazioni quasi tutte spente")).child(div().pt_3().child(engine)))
+            .child(self.touch.clone())
     }
 }

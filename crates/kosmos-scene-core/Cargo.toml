@@ -1,0 +1,32 @@
+[package]
+name = "kosmos-scene-core"
+description = "Scena 3D di Kosmos senza GPU né GPUI: dati, camera, geometria."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+autoexamples = false
+
+[lib]
+doctest = false
+
+[features]
+# Reads glTF binary files (`load_glb`): meshes, materials, skins, morph targets and clips.
+gltf = ["dep:gltf", "dep:image"]
+# Examples compile only when asked for.
+examples = []
+
+[dependencies]
+glam = { version = "0.34", default-features = false, features = ["std", "f64"] }
+gltf = { version = "=1.4.1", default-features = false, features = ["names", "extras", "KHR_materials_specular", "KHR_materials_ior"], optional = true }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"], optional = true }
+thiserror = "2"
+
+[dev-dependencies]
+# Turns on `gltf` for the tests without `--features` (apps, which do not have this dev-dependency, stay without it).
+kosmos-scene-core = { path = ".", features = ["gltf"] }
+serde_json = "1"
+
+[[example]]
+name = "misura_pick"
+required-features = ["examples"]

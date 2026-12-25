@@ -2,6 +2,7 @@
 
 Dai tag git (messaggio del tag, o i commit feat, fix e merge dal tag precedente); rotture di firma della v2 in `docs/MIGRAZIONE-2.md`. Si riscrive al rilascio con `python3 scripts/catalogo.py --changelog`.
 
+- **v2.0.0-alpha.20** (2026-12-24) lotto d'integrazione: correzioni delle cacce (calendario, MasterDetail, ThreePane, grafici, NetGraph, palette, tour, MathField), kosmos-scene-core (scena, camera, selezione, glTF, animazione), Heatmap, StateTimeline, istogramma in BarChart, preset iris e tokens-web.py
 - **v2.0.0-alpha.19** (2026-12-24) panici su dati non finiti e composizione, perdita di dati in CellGrid, lotto cloud con correzioni di grafici, combobox e fuoco, Rail::footer e NavItem troncato, Frame::fill_h e Text::role_size, Windows «compila»
 - **v2.0.0-alpha.18** (2026-12-18) Text::inherit e Ink::Inherit (K-RG-01), MasterDetail rifinito, Chart e Sparkline con buchi, Timeline::hour_lanes (K-RG-03a), PipelineFlow, LinkDiagram, LinkRate (K-RG-03b), Stages (K-RG-03c)
 - **v2.0.0-alpha.17** (2026-12-13) MasterDetail a colonne (RQ-18), Card::radius ed Elevation::Flat, ruoli micro e nano (RQ-19), scheletro pagina-dashboard e alias Eyebrow (A-09b)

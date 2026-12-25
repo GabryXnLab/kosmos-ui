@@ -118,8 +118,7 @@ fn main() {
         .detach();
         let bounds = Bounds::centered(None, window_size(size(px(1180.), px(780.))), cx);
         let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
-        let mut demo = None;
-        if open_window(options, cx, |window, cx| {
+        let opened = open_window(options, cx, move |window, cx| {
             let d = cx.new(|cx| {
                 let tour = cx.new(|cx| {
                     let steps = vec![
@@ -142,21 +141,20 @@ fn main() {
                 }
                 Demo { history, tour }
             });
-            demo = Some(d.clone());
-            overlays::root(d, window, cx)
-        })
-        .is_err()
-        {
-            cx.quit();
-            return;
-        }
-        if let Some(d) = demo {
+            let (back, fwd) = (d.clone(), d.clone());
             on_navigate(
                 cx,
-                { let d = d.clone(); move |_, cx| d.update(cx, |d, cx| { d.history.back(); cx.notify(); }) },
-                move |_, cx| d.update(cx, |d, cx| { d.history.forward(); cx.notify(); }),
+                move |_, cx| back.update(cx, |d, cx| { d.history.back(); cx.notify(); }),
+                move |_, cx| fwd.update(cx, |d, cx| { d.history.forward(); cx.notify(); }),
             );
-        }
+            overlays::root(d, window, cx)
+        });
+        cx.spawn(async move |cx| {
+            if opened.await.is_err() {
+                cx.update(|cx| cx.quit());
+            }
+        })
+        .detach();
         if let Some(n) = smoke {
             cx.spawn(async move |cx| {
                 cx.background_executor().timer(Duration::from_secs(n)).await;

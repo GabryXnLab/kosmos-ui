@@ -469,4 +469,17 @@ mod tests {
         let f = frame_with(&layout(6, &[(0, 1), (1, 2), (2, 3), (3, 5), (0, 4), (4, 5)]), 700., NODE_W_CAP, 29);
         assert!(f.nodes.iter().all(|n| n.y >= 0. && n.y + n.h <= f.height + 0.01));
     }
+
+    #[test]
+    fn a_single_node_and_unusable_widths_stay_finite() {
+        let l = layout(1, &[]);
+        for width in [0., -10., f32::NAN, f32::INFINITY] {
+            let f = frame(&l, width);
+            let r = f.nodes[0];
+            assert!(r.w > 0. && r.h > 0. && f.height > 0., "{width}: {r:?}");
+            if width.is_finite() {
+                assert!(r.x.is_finite() && r.y.is_finite(), "{width}: {r:?}");
+            }
+        }
+    }
 }

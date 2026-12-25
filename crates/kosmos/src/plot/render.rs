@@ -46,7 +46,8 @@ pub(super) struct Ink<'a> {
 
 pub(super) fn text(w: &mut Window, cx: &mut App, ink: &Ink, s: &str, at: Point<Pixels>, color: Hsla, align: Align) {
     let run = TextRun { len: s.len(), font: ink.font.clone(), color, background_color: None, underline: None, strikethrough: None };
-    let line = w.text_system().shape_line(SharedString::from(s.to_string()), ink.size, &[run], None);
+    // `new`: un testo breve sta nella stringa, nessuna allocazione per etichetta a ogni fotogramma.
+    let line = w.text_system().shape_line(SharedString::new(s), ink.size, &[run], None);
     let x = match align {
         Align::Left => at.x,
         Align::Center => at.x - line.width * 0.5,
@@ -58,7 +59,7 @@ pub(super) fn text(w: &mut Window, cx: &mut App, ink: &Ink, s: &str, at: Point<P
 /// Larghezza di `s` su una riga, al corpo e al carattere di `ink`.
 pub(super) fn text_width(w: &mut Window, ink: &Ink, s: &str) -> Pixels {
     let run = TextRun { len: s.len(), font: ink.font.clone(), color: ink.p.fg, background_color: None, underline: None, strikethrough: None };
-    w.text_system().shape_line(SharedString::from(s.to_string()), ink.size, &[run], None).width
+    w.text_system().shape_line(SharedString::new(s), ink.size, &[run], None).width
 }
 
 /// `s` accorciata con «…» finché sta in `max` px (misura al corpo e al carattere di `ink`); intera se ci sta già.
@@ -235,9 +236,9 @@ fn paint(st: &mut PlotState, b: Bounds<Pixels>, ink: &Ink, w: &mut Window, cx: &
         }
         let off = st.hidden()[i];
         let (sw, tx) = (Bounds::new(point(area.origin.x + px(10.), y + px(7.)), size(px(12.), px(3.))), area.origin.x + px(30.));
-        let label = s.name.to_string();
+        let label = &s.name;
         w.paint_quad(fill(sw, if off { p.fg3 } else { p.series(i) }));
-        text(w, cx, ink, &label, point(tx, y), if off { p.fg3 } else { p.fg2 }, Align::Left);
+        text(w, cx, ink, label, point(tx, y), if off { p.fg3 } else { p.fg2 }, Align::Left);
         let width = px(48.) + px(label.chars().count() as f32 * f32::from(ink.size) * 0.62);
         hits.push(Bounds::new(point(area.origin.x + px(6.), y - px(1.)), size(width, px(LEGEND_ROW))));
         y += px(LEGEND_ROW);
@@ -305,6 +306,19 @@ fn dash_segments(poly: &[Point<Pixels>], clip: Bounds<Pixels>) -> Vec<[Point<Pix
     out
 }
 
+/// Tutti i trattini in un path solo: uno per trattino costava una dozzina di allocazioni ciascuno, a ogni fotogramma.
+fn dash_path(segments: &[[Point<Pixels>; 2]], width: Pixels) -> Option<Path> {
+    if segments.is_empty() {
+        return None;
+    }
+    let mut pb = PathBuilder::stroke(width);
+    for &[a, b] in segments {
+        pb.move_to(a);
+        pb.line_to(b);
+    }
+    pb.build().ok()
+}
+
 fn stroke_path(w: &mut Window, poly: &[Point<Pixels>], width: Pixels, color: Hsla) {
     let Some(first) = poly.first() else { return };
     let mut pb = PathBuilder::stroke(width);
@@ -322,8 +336,8 @@ fn paint_line(w: &mut Window, clip: Bounds<Pixels>, pts: &[(f64, f64)], line: St
     let flush = |w: &mut Window, run: &mut Vec<Point<Pixels>>| {
         if line.dashed {
             // Lo spessore sporge dal trattino: quelli appena fuori dal bordo si vedono.
-            for [a, b] in dash_segments(run, clip.dilate(line.width)) {
-                stroke_path(w, &[a, b], line.width, color);
+            if let Some(path) = dash_path(&dash_segments(run, clip.dilate(line.width)), line.width) {
+                w.paint_path(path, color);
             }
         } else {
             stroke_path(w, run, line.width, color);
@@ -377,7 +391,7 @@ fn paint_cursor(st: &PlotState, h: super::decimate::Nearest, area: Bounds<Pixels
 mod tests {
     use gpui_kit::{Bounds, Pixels, Point, point, px, size};
 
-    use super::dash_segments;
+    use super::{dash_path, dash_segments};
 
     fn clip() -> Bounds<Pixels> {
         Bounds::new(point(px(0.), px(0.)), size(px(100.), px(100.)))
@@ -391,6 +405,13 @@ mod tests {
         assert!((f32::from(segs[1][0].x) - 10.).abs() < 1e-3);
     }
 
+    #[test]
+    fn all_dashes_go_in_one_path_and_none_without_dashes() {
+        let segs = dash_segments(&[point(px(0.), px(0.)), point(px(25.), px(0.))], clip());
+        assert!(dash_path(&segs, px(1.5)).is_some());
+        assert!(dash_path(&[], px(1.5)).is_none());
+    }
+
     /// Una serie tratteggiata molto ingrandita: i trattini fuori dall'area non si costruiscono e la fase non cambia.
     #[test]
     fn dashes_outside_the_clip_are_skipped_in_phase() {
@@ -401,5 +422,15 @@ mod tests {
         assert!(dash_segments(&[point(px(-1_000_000.), px(-9.)), point(px(1_000_000.), px(-9.))], clip()).is_empty());
         let bent = dash_segments(&[point(px(-100_004.), px(50.)), point(px(0.), px(50.)), point(px(50.), px(50.))], clip());
         assert!((f32::from(bent.iter().find(|s| f32::from(s[0].x) > 1.).expect("trattino")[0].x) - 6.).abs() < 1e-2, "{bent:?}");
+    }
+
+    #[test]
+    fn dashes_of_nothing_a_point_or_unusable_coordinates() {
+        let a = point(px(1.), px(1.));
+        assert!(dash_segments(&[], clip()).is_empty());
+        assert!(dash_segments(&[a], clip()).is_empty());
+        for bad in [f32::NAN, f32::INFINITY] {
+            assert!(dash_segments(&[a, point(px(bad), px(1.))], clip()).is_empty(), "{bad}");
+        }
     }
 }

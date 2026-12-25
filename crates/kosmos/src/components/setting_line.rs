@@ -85,10 +85,10 @@ impl RenderOnce for SettingLine {
                     .type_style(k.theme.type_scale.body, None)
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(p.fg)
-                    .child(self.label)
+                    .child(crate::inspect::text(self.label))
                     .children(self.label_extra),
             )
-            .children(self.description.map(|d| div().type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(d)));
+            .children(self.description.map(|d| div().type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(crate::inspect::text(d))));
         div()
             .w_full()
             .flex()
@@ -157,8 +157,8 @@ impl RenderOnce for SettingGroup {
             .when(self.subtitle_end, |d| d.justify_between())
             .gap_x(sp.s3)
             .pb(sp.s1)
-            .child(div().type_style(k.theme.type_scale.title, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).child(self.title))
-            .children(self.subtitle.map(|s| div().type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(s)));
+            .child(div().type_style(k.theme.type_scale.title, None).font_weight(FontWeight::SEMIBOLD).text_color(p.fg).child(crate::inspect::text(self.title)))
+            .children(self.subtitle.map(|s| div().type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(crate::inspect::text(s))));
         let lines = self.lines.into_iter().enumerate().map(|(i, l)| l.divider(i > 0));
         let card = Card::new().w_full().child(header).children(lines);
         match self.id {

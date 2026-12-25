@@ -282,7 +282,7 @@ impl DataView {
 
     fn detail_panel(&self, content: AnyElement, cx: &mut Context<Self>) -> impl IntoElement {
         let sp = Kosmos::get(cx).theme.space;
-        div()
+        let panel = div()
             .id(SharedString::from(format!("{}-detail", self.id)))
             .size_full()
             .overflow_y_scroll()
@@ -297,7 +297,8 @@ impl DataView {
                     cx.notify();
                 },
             ))))
-            .child(content)
+            .child(content);
+        crate::inspect::tracked(panel, self.id.clone(), crate::inspect::ScrollAxis::Y)
     }
 }
 

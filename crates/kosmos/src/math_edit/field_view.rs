@@ -9,6 +9,7 @@ use super::field::MathFieldState;
 use super::paint::{Scene, paint_formula};
 use super::scroll::scroll_to_caret;
 use super::text_measure::TextMeasure;
+use super::tree::cluster_start;
 use crate::components::interact::focus_ring;
 use crate::components::field_chips::{example_chip, unit_chip};
 use crate::components::set_keyboard_target_math;
@@ -99,7 +100,13 @@ impl MathFieldState {
     fn pointer(&mut self, pos: Point<Pixels>, phase: Pointer, extend: bool, cx: &mut Context<Self>) {
         let Some(cached) = self.current() else { return };
         let o = self.origin.get();
-        let hit = cached.layout.hit(f32::from(pos.x - o.x), f32::from(pos.y - o.y));
+        let mut hit = cached.layout.hit(f32::from(pos.x - o.x), f32::from(pos.y - o.y));
+        // Il layout può essere quello di prima dell'ultima modifica: la posizione va riportata dentro il documento.
+        let Some(row) = self.doc.root.at(&hit.path) else {
+            self.drag_from = None;
+            return;
+        };
+        hit.index = cluster_start(&row.0, hit.index.min(row.0.len()));
         match phase {
             Pointer::Down => {
                 self.marked = 0;

@@ -4,7 +4,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use crate::Kosmos;
-use crate::panels::{DragGhost, clamp_pixels};
+use crate::panels::{DragGhost, clamp_room};
 
 /// Larghezza minima del centro: i laterali non lo schiacciano sotto questa misura.
 pub const CENTER_MIN: f32 = 320.;
@@ -23,12 +23,14 @@ pub struct SideSize {
 pub fn fit_sides(total: f32, handles: f32, center_min: f32, left: Result<SideSize, f32>, right: Result<SideSize, f32>) -> (f32, f32) {
     let least = |s: &Result<SideSize, f32>| s.as_ref().map_or_else(|f| *f, |s| s.min);
     let avail = total - handles;
+    // Con `total` misurato lo spazio residuo vale anche a zero o sotto; senza misura valgono solo i limiti.
+    let room = |left_over: f32| if total > 0. { left_over } else { f32::INFINITY };
     let l = match left {
-        Ok(s) => clamp_pixels(s.width, avail, s.min, s.max, center_min + least(&right)),
+        Ok(s) => clamp_room(s.width, room(avail - center_min - least(&right)), s.min, s.max),
         Err(f) => f,
     };
     let r = match right {
-        Ok(s) => clamp_pixels(s.width, avail - l, s.min, s.max, center_min),
+        Ok(s) => clamp_room(s.width, room(avail - l - center_min), s.min, s.max),
         Err(f) => f,
     };
     (l, r)
@@ -171,6 +173,21 @@ mod tests {
         let (l, r) = fit_sides(800., 16., 320., Ok(L), Ok(R));
         assert_eq!((l, r), (224., 240.));
         assert!(784. - l - r >= 320.);
+    }
+
+    #[test]
+    fn no_room_left_is_not_an_unknown_width() {
+        // Il sinistro compresso occupa più di quanto c'è: al destro non resta nulla (residuo -8, 0 e 6).
+        for total in [296., 304., 310.] {
+            assert_eq!(fit_sides(total, 16., 320., Err(288.), Ok(R)), (288., 0.), "{total}");
+        }
+        // Maniglie larghe quanto il contenitore: residuo zero anche per il sinistro.
+        assert_eq!(fit_sides(16., 16., 320., Ok(L), Err(0.)), (0., 0.));
+    }
+
+    #[test]
+    fn unmeasured_total_keeps_requested_widths() {
+        assert_eq!(fit_sides(0., 16., 320., Ok(L), Ok(R)), (288., 312.));
     }
 
     #[test]

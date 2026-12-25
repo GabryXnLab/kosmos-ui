@@ -6,6 +6,8 @@
 //! preset (`presets/`): il file non è un formato di produzione. I campi assenti restano quelli del preset.
 //! Coperti: colori dei due aspetti (`[light]`, `[dark]`, `series`), `[shape]` (raggi, misure,
 //! booleani), `[space]` (passi della scala di spaziatura), `[motion]` in millisecondi. Famiglie dei font e `Controls` no.
+//! Il dump scrive anche `[fonts]` e `[type.<ruolo>]` in sola lettura (`apply` li ignora): li usa
+//! `scripts/tokens-web.py`, che ne ricava i token CSS e JSON per le dashboard web delle app.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -88,6 +90,15 @@ pub fn dump(theme: &Theme) -> String {
     out.push_str("\n[motion] # millisecondi\n");
     for (k, d) in time_slots(&mut t.motion) {
         let _ = writeln!(out, "{k} = {}", d.as_millis());
+    }
+    let _ = write!(out, "\n[fonts] # sola lettura\nui = {:?}\nmono = {:?}\n", t.fonts.ui, t.fonts.mono);
+    let ts = t.type_scale;
+    for (k, s) in [("eyebrow", ts.eyebrow), ("small", ts.small), ("body", ts.body), ("lead", ts.lead), ("title", ts.title), ("heading", ts.heading), ("display", ts.display), ("hero", ts.hero)] {
+        let _ = write!(
+            out,
+            "\n[type.{k}] # sola lettura\nsize = {:?}\nline_height = {:?}\nweight = {:?}\ntracking = {:?}\n",
+            f32::from(s.size), f32::from(s.line_height), s.weight.0, s.tracking
+        );
     }
     out
 }
@@ -222,6 +233,17 @@ mod tests {
         assert_eq!(t.motion, base.motion);
         assert_eq!(to_hex(t.dark.primary), to_hex(base.dark.primary));
         assert_eq!(to_hex(t.light.scrim), to_hex(base.light.scrim));
+    }
+
+    #[test]
+    fn dump_exports_fonts_and_type_scale_as_toml() {
+        let base = presets::athena();
+        let doc: toml::Table = dump(&base).parse().expect("TOML valido");
+        assert_eq!(doc["fonts"]["ui"].as_str(), Some(base.fonts.ui));
+        let body = &doc["type"]["body"];
+        assert_eq!(body["size"].as_float(), Some(f64::from(f32::from(base.type_scale.body.size))));
+        assert_eq!(body["weight"].as_float(), Some(f64::from(base.type_scale.body.weight.0)));
+        assert_eq!(doc["type"].as_table().map(|t| t.len()), Some(8));
     }
 
     #[test]

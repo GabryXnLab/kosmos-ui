@@ -19,25 +19,26 @@ impl Render for DetachedRoot {
 
 /// Apre `view` in una finestra di sistema propria. `on_close` parte quando l'utente la chiude: lì il chiamante
 /// rimette il contenuto dove stava (un'entità non si disegna in due finestre insieme, quindi il posto d'origine
-/// resta vuoto finché la finestra esiste).
+/// resta vuoto finché la finestra esiste). La finestra si apre in modo asincrono: l'esito arriva dal `Task`, che va
+/// atteso o staccato con `detach()`: lasciarlo cadere annulla l'apertura.
 pub fn detach_to_window(
     view: AnyView,
     title: impl Into<SharedString>,
     size: Size<Pixels>,
     on_close: impl Fn(&mut App) + 'static,
     cx: &mut App,
-) -> gpui_kit::Result<AnyWindowHandle> {
+) -> Task<gpui_kit::Result<AnyWindowHandle>> {
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size, cx))),
         titlebar: Some(TitlebarOptions { title: Some(title.into()), ..Default::default() }),
         ..Default::default()
     };
-    let (handle, _) = open_window(options, cx, |window, cx| {
+    let opened = open_window(options, cx, |window, cx| {
         window.on_window_should_close(cx, move |_, cx| {
             on_close(cx);
             true
         });
         cx.new(|_| DetachedRoot { view })
-    })?;
-    Ok(handle)
+    });
+    cx.spawn(async move |_| opened.await.map(|(handle, _)| handle))
 }

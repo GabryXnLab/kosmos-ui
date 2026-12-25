@@ -44,8 +44,9 @@ pub fn nice_ticks(min: f64, max: f64, max_count: usize) -> Vec<f64> {
     }
     loop {
         let tol = step * 1e-9;
-        let first = ((lo - tol) / step).ceil() as i64;
-        let last = ((hi + tol) / step).floor() as i64;
+        // La tolleranza non esce da `f64`: a ridosso di ±`f64::MAX` il conteggio traboccherebbe.
+        let first = ((lo - tol).max(f64::MIN) / step).ceil() as i64;
+        let last = ((hi + tol).min(f64::MAX) / step).floor() as i64;
         if (last - first + 1).max(0) as usize <= max_count {
             // Arrotondato ai decimali del passo: 3·0.1 non deve diventare 0.30000000000000004.
             let scale = 10f64.powi(step_decimals(step));

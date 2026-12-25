@@ -144,7 +144,7 @@ fn tile(id: &ElementId, di: usize, i: usize, item: &TimelineItem, p: &Palette, t
                             .gap(sp.s1)
                             .text_color(ink2)
                             .children(item.icon.clone().map(|ic| icon(ic).size(k.theme.shape.icon_sm).color(ink2)))
-                            .children(item.label.clone().map(|l| div().min_w_0().truncate().type_style(ty.eyebrow, None).child(l.to_uppercase()))),
+                            .children(item.label.clone().map(|l| div().min_w_0().truncate().type_style(ty.eyebrow, None).child(crate::inspect::text(l.to_uppercase())))),
                     ),
             )
         })

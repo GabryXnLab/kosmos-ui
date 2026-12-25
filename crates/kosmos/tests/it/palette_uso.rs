@@ -116,3 +116,41 @@ fn un_doppio_clic_esegue_il_comando_una_volta(cx: &mut TestAppContext) {
     draw(&mut vcx);
     assert_eq!(runs.get(), 1);
 }
+
+/// Apre la palette, la chiude con `close` e subito dopo clicca la riga che durante l'uscita si vede ancora.
+fn clic_durante_l_uscita(cx: &mut TestAppContext, close: impl Fn(&mut VisualTestContext)) -> usize {
+    use gpui_kit::{Modifiers, px, size};
+    use kosmos::inspect::{self, Role};
+    let _serial = crate::serial();
+    let mut vcx = setup(cx);
+    vcx.simulate_resize(size(px(900.), px(700.)));
+    let runs = Rc::new(Cell::new(0));
+    let r = runs.clone();
+    vcx.update(|w, cx| open_palette(w, cx, vec![Command::new("a", "Voce", "Gruppo")], move |_, _, _| r.set(r.get() + 1)));
+    inspect::set_active(true);
+    for _ in 0..2 {
+        inspect::clear();
+        draw(&mut vcx);
+        vcx.executor().advance_clock(std::time::Duration::from_secs(1));
+    }
+    let at = inspect::nodes().iter().find(|n| n.probe.role == Role::ListItem).expect("voce").bounds.center();
+    close(&mut vcx);
+    inspect::clear();
+    draw(&mut vcx);
+    assert!(inspect::nodes().iter().any(|n| n.probe.role == Role::ListItem), "la palette è ancora in uscita");
+    inspect::set_active(false);
+    vcx.simulate_click(at, Modifiers::default());
+    draw(&mut vcx);
+    runs.get()
+}
+
+#[gpui_kit::test]
+fn dopo_esc_un_clic_su_una_riga_in_uscita_non_esegue(cx: &mut TestAppContext) {
+    assert_eq!(clic_durante_l_uscita(cx, |vcx| vcx.simulate_keystrokes("escape")), 0);
+}
+
+#[gpui_kit::test]
+fn dopo_un_clic_fuori_un_clic_su_una_riga_in_uscita_non_esegue(cx: &mut TestAppContext) {
+    let fuori = |vcx: &mut VisualTestContext| vcx.simulate_click(gpui_kit::point(gpui_kit::px(10.), gpui_kit::px(690.)), Default::default());
+    assert_eq!(clic_durante_l_uscita(cx, fuori), 0);
+}

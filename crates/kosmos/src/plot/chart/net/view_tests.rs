@@ -353,3 +353,48 @@ mod rotella {
         assert!(h.offset().y < px(-10.));
     }
 }
+
+#[test]
+fn new_data_during_a_pan_does_not_stop_it() {
+    let mut st = settled(100);
+    let before = st.cam.pan;
+    st.press([2., 2.], 1);
+    st.moved([12., 2.], true);
+    let (nodes, edges) = graph(100, 2);
+    st.replace(nodes, &edges);
+    st.moved([22., 2.], true);
+    assert!((st.cam.pan[0] - before[0] - 20.).abs() < 1e-3, "{:?} {:?}", before, st.cam.pan);
+}
+
+#[test]
+fn new_data_during_a_node_drag_keeps_the_same_node_in_hand() {
+    let mut st = settled(100);
+    let s = screen_of(&st, 5);
+    st.press(s, 1);
+    st.moved([s[0] + 20., s[1]], true);
+    // Dati dal vivo: un nodo in più in testa rinumera tutti gli altri.
+    let (mut nodes, edges) = graph(100, 2);
+    nodes.insert(0, NetNode::new("nuovo", "Nuovo"));
+    st.replace(nodes, &edges);
+    st.events.clear();
+    let to = [s[0] + 90., s[1] - 40.];
+    st.moved(to, true);
+    let want = st.cam.to_world(st.size, to);
+    st.release();
+    assert_eq!(st.positions()[6], want);
+    assert!(st.events.contains(&NetEvent::Moved(vec![("n5".into(), want, true)])), "{:?}", st.events);
+}
+
+#[test]
+fn a_dragged_node_removed_by_new_data_ends_the_drag() {
+    let mut st = settled(100);
+    let s = screen_of(&st, 99);
+    st.press(s, 1);
+    st.moved([s[0] + 20., s[1]], true);
+    let (nodes, edges) = graph(50, 2);
+    st.replace(nodes, &edges);
+    st.events.clear();
+    st.moved([s[0] + 40., s[1]], true);
+    st.release();
+    assert!(st.events.iter().all(|e| !matches!(e, NetEvent::Moved(_) | NetEvent::Select(_))), "{:?}", st.events);
+}

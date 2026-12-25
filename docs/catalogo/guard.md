@@ -1,6 +1,6 @@
 # Kosmos · guard
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 8 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 10 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `count`
 
@@ -69,7 +69,7 @@ pub struct Rule {
 `kosmos::guard::RULES` · `crates/kosmos/src/guard/rules.rs`
 
 ```rust
-pub const RULES: [Rule; 6] = [
+pub const RULES: [Rule; 7] = [
     Rule {
         id: "colore",
         count: |l| tokens(l, &COLOR),
@@ -129,4 +129,27 @@ Contrasto AA degli stati sul tema `theme`, nei due modi chiaro e scuro; una riga
 
 ```rust
 pub fn theme_contrast(theme: &Theme) -> Result<(), Vec<String>> {
+```
+
+### `TOUCH_COMPONENTS`
+
+`kosmos::guard::TOUCH_COMPONENTS` · `crates/kosmos/src/guard/touch.rs`
+
+I componenti Kosmos con un `on_*` di tocco: il nodo dell'ispettore lo dichiarano loro (un test li tiene allineati).
+
+```rust
+pub const TOUCH_COMPONENTS: [&str; 20] = [
+    "ActionTile", "Breadcrumb", "Button", "Card", "Checkbox", "DialogAction", "DockItem", "IconButton", "LegendChip", "Link",
+    "ListRow", "MenuItemSpec", "MessageAction", "NavItem", "Notification", "OutputRow", "Pill", "SwipeAction", "Switch", "ThemeToggle",
+];
+```
+
+### `touch_lines`
+
+`kosmos::guard::touch_lines` · `crates/kosmos/src/guard/touch.rs`
+
+Le righe (da 1) con un tocco a mano non esente, una voce per chiamata; il modulo di test in coda non conta.
+
+```rust
+pub fn touch_lines(text: &str) -> Vec<usize> {
 ```

@@ -7,6 +7,8 @@
 
 pub const RATCHET: &[(&str, u32)] = &[
     ("components/symbol_keyboard/view.rs", 6), // eccezione §C3: tasti, schede e «Chiudi» agiscono alla pressione con prevent_default per non togliere il focus al campo che sta scrivendo; non sono tab stop (decine di tasti); + tasti alla pressione
+    ("touch/keyboard/view.rs", 2), // il tasto passa da `Control`; pressione lunga e prevent_default col mouse (il dito passa da view/finger_input.rs)
+    ("touch/keyboard/view/popup.rs", 1), // prevent_default sulle varianti: non ruba il focus al campo
     ("components/cell_grid.rs", 2), // eccezione §C3: la griglia è una sola fermata di Tab; clic sulle celle e tasti (frecce, Invio, F2, Esc) li gestisce il contenitore, le celle non sono controlli separati
     ("components/tag_field.rs", 2), // eccezione §C3: voci del menu dei suggerimenti, guidate dalla tastiera del contenitore (frecce, Invio dal campo) senza prendere il focus al campo; + voci del menu dei suggerimenti con mouse_down senza prendere il focus al campo
     ("components/tree/render.rs", 6), // eccezione §C3: riga e chevron dell'albero (tastiera di contenitore con un solo tab stop, trascinamento, clic con modificatori); + tastiera di contenitore e clic con modificatori

@@ -117,6 +117,12 @@ pub struct MasterDetail {
     /// Larghezza fissata dall'app per lo slot delle azioni (`None` = la più larga fra le righe).
     pub(super) actions_fixed: Option<crate::Extent>,
     ratio: f32,
+    /// Scorrimento del dettaglio e voce a cui appartiene: sopravvive al passaggio fra una e due colonne.
+    pub(super) detail_scroll: ScrollHandle,
+    detail_for: Option<SharedString>,
+    /// Elenco a schermo nel fotogramma scorso e riga che aveva il focus quando il dettaglio l'ha sostituito.
+    pub(super) list_was_shown: bool,
+    pub(super) lost_focus: Option<FocusHandle>,
     min: (f32, f32),
     on_ratio: Option<RatioFn>,
     _sub: Option<Subscription>,
@@ -179,6 +185,10 @@ impl MasterDetail {
             actions_w: Default::default(),
             actions_fixed: None,
             ratio: 0.34,
+            detail_scroll: ScrollHandle::new(),
+            detail_for: None,
+            list_was_shown: false,
+            lost_focus: None,
             min: (220., 320.),
             on_ratio: None,
             _sub: sub,
@@ -295,6 +305,7 @@ impl MasterDetail {
         let ids = self.selected_ids();
         let active = self.selected().map(|it| it.id.clone());
         let cursor = self.cursor.map(|c| self.items[c].id.clone());
+        let anchor = self.sel.anchor().and_then(|a| self.items.get(a)).map(|it| it.id.clone());
         // Il bersaglio del trascinamento indica le voci per indice: resta solo se albero e righe sono quelli di prima
         // (dati ricaricati a puntatore fermo), altrimenti lo rimette il prossimo movimento.
         let shape = |it: &ListItem| (it.id.clone(), it.parent.clone(), it.folder, it.group);
@@ -305,7 +316,8 @@ impl MasterDetail {
         self.cursor = cursor.and_then(|id| self.items.iter().position(|it| it.id == id));
         let pos = |id: &SharedString| self.items.iter().position(|it| it.id == *id && !it.group && !it.folder);
         let keys: Vec<usize> = ids.iter().filter_map(pos).collect();
-        self.sel = Selection::of(keys, active.as_ref().and_then(pos));
+        self.sel = Selection::of(keys, active.as_ref().and_then(pos)).anchored_at(anchor.as_ref().and_then(pos));
+        self.close_empty_detail();
         let q = self.search.as_ref().map(|s| s.read(cx).value()).unwrap_or_default();
         self.refilter(&q);
         if !same || rows != self.rows {
@@ -331,6 +343,9 @@ impl MasterDetail {
             Some(i) => Selection::only(i),
             None => Selection::default(),
         };
+        // La scelta dell'app porta con sé il cursore: le frecce ripartono da lì, non da una cartella di prima.
+        self.cursor = None;
+        self.close_empty_detail();
         cx.notify();
     }
 
@@ -339,6 +354,11 @@ impl MasterDetail {
     pub fn open_detail(&mut self, cx: &mut Context<Self>) {
         self.detail_open = self.selected().is_some();
         cx.notify();
+    }
+
+    /// Senza voce attiva non resta un dettaglio «aperto» che il prossimo `select` farebbe ricomparire.
+    fn close_empty_detail(&mut self) {
+        self.detail_open &= self.sel.primary().is_some();
     }
 
     /// Indici mostrati e selezionabili (senza gruppi), nell'ordine a schermo.
@@ -357,6 +377,7 @@ impl MasterDetail {
         if !ctrl && !shift {
             self.detail_open = true;
         }
+        self.close_empty_detail();
         if let Some(it) = self.selected() {
             cx.emit(MasterDetailEvent::Selected(it.id.clone()));
         }
@@ -387,7 +408,13 @@ impl MasterDetail {
         }
     }
 
-    fn detail_view(&self, back: bool, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn detail_view(&mut self, back: bool, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // In una colonna, una voce diversa da quella lasciata riparte dall'inizio.
+        let shown = self.selected().map(|it| it.id.clone());
+        if back && self.detail_for != shown {
+            self.detail_scroll.set_offset(Point::default());
+        }
+        self.detail_for = shown;
         let k = *Kosmos::get(cx);
         let sp = k.theme.space;
         // «Elenco» allineato al margine del contenuto: il suo riempimento orizzontale è del pulsante, non del testo.
@@ -397,6 +424,7 @@ impl MasterDetail {
             None => EmptyState::new(Labels::get(cx).master_detail.select.clone()).icon(IconName::Inbox).into_any_element(),
         };
         ScrollArea::new(SharedString::from(format!("{}-detail", self.id)))
+            .handle(&self.detail_scroll)
             .over(self.veil)
             .p(sp.s4)
             .gap(sp.s3)
@@ -421,15 +449,22 @@ fn is_compact(container: Pixels, below: Pixels) -> bool {
 
 impl MasterDetail {
     /// Disposizione scelta dalla larghezza del contenitore, nota dal layout (container query): nessun fotogramma di ritardo.
-    fn arranged(&self, container: Pixels, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
-        if !is_compact(container, Kosmos::get(cx).theme.shape.compact_below) {
+    fn arranged(&mut self, container: Pixels, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+        let compact = is_compact(container, Kosmos::get(cx).theme.shape.compact_below);
+        self.keep_focus(!(compact && self.detail_open && self.selected().is_some()), window, cx);
+        if !compact {
             if self.detail_hidden {
                 return self.list(window, cx).into_any_element();
             }
             let mut split = Split::horizontal((self.id, 5000usize)).ratio(self.ratio).min(self.min.0, self.min.1);
-            if let Some(f) = self.on_ratio.clone() {
-                split = split.on_ratio_end(move |r, w, cx| f(r, w, cx));
-            }
+            // Il rapporto trascinato resta qui: in una colonna lo `Split` non c'è e il suo stato si perde.
+            let (this, f) = (cx.entity().downgrade(), self.on_ratio.clone());
+            split = split.on_ratio_end(move |r, w, cx| {
+                this.update(cx, |t, _| t.ratio = r).ok();
+                if let Some(f) = &f {
+                    f(r, w, cx);
+                }
+            });
             return split.first(self.list(window, cx)).second(self.detail_view(false, window, cx)).into_any_element();
         }
         if self.detail_open && self.selected().is_some() {

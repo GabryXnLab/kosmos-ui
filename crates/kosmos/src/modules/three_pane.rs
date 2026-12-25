@@ -228,7 +228,7 @@ fn render_side(pane: SidePane, width: Pixels, cx: &mut App) -> impl IntoElement 
         b
     };
     let content = if collapsed {
-        div()
+        let strip = div()
             .flex()
             .flex_col()
             .items_center()
@@ -240,8 +240,8 @@ fn render_side(pane: SidePane, width: Pixels, cx: &mut App) -> impl IntoElement 
             .py(sp.s2_5)
             .child(toggle)
             .child(MiniSeparator)
-            .children(mini)
-            .into_any_element()
+            .children(mini);
+        crate::inspect::tracked(strip, id.clone(), crate::inspect::ScrollAxis::Y)
     } else {
         div()
             .flex()
@@ -287,10 +287,13 @@ impl RenderOnce for ThreePane {
         let fallback = window.viewport_size().width;
         let (width, sonda) = container_width(&ElementId::NamedChild(key.clone().into(), "width".into()), window, cx, fallback);
         let state = drawer::state(&key, window, cx);
+        // Il lato dell'ultimo cassetto aperto: se l'app toglie quel pannello il cassetto si chiude, non riappare con lui.
+        let first = self.drawer_initially;
+        let side = window.use_keyed_state(ElementId::NamedChild(key.clone().into(), "drawer-side".into()), cx, |_, _| first);
         let inner = if width < below {
-            self.compact(&state, width, window, cx)
+            self.compact(&state, &side, width, window, cx)
         } else {
-            drawer::reset(&state, cx);
+            drawer::reset(&state, window, cx);
             self.wide(window, cx)
         };
         div().relative().size_full().min_h_0().child(sonda).child(inner)
@@ -299,13 +302,24 @@ impl RenderOnce for ThreePane {
 
 impl ThreePane {
     /// Sotto la soglia: centro a tutta larghezza fra due strisce; i laterali stanno nei cassetti.
-    fn compact(self, state: &drawer::Drawer, container: Pixels, window: &mut Window, cx: &mut App) -> AnyElement {
+    fn compact(self, state: &drawer::Drawer, side: &Entity<Option<PaneEdge>>, container: Pixels, window: &mut Window, cx: &mut App) -> AnyElement {
         drawer::seed(state, self.drawer_initially, cx);
+        let gone = match *side.read(cx) {
+            Some(PaneEdge::Left) => self.left.is_none(),
+            Some(PaneEdge::Right) => self.right.is_none(),
+            None => false,
+        };
+        if gone {
+            drawer::reset(state, window, cx);
+        }
         let mut layers = Vec::new();
         let mut strip = |pane: Option<SidePane>, cx: &mut App| -> Option<AnyElement> {
             let SidePane { id, edge, title, width, toggle_tip, header, body, mini, .. } = pane?;
-            let st = state.clone();
-            let opener: OnToggle = Box::new(move |w, cx| drawer::open(&st, edge, w, cx));
+            let (st, side) = (state.clone(), side.clone());
+            let opener: OnToggle = Box::new(move |w, cx| {
+                side.update(cx, |s, _| *s = Some(edge));
+                drawer::open(&st, edge, w, cx)
+            });
             layers.push(drawer::Content { edge, title: title.clone(), header, body, width });
             let strip = SidePane { id, edge, title, collapsed: true, width, toggle_tip, header: Vec::new(), body: div().into_any_element(), mini, on_toggle: Some(opener), resize: None };
             Some(render_side(strip, px(COLLAPSED_W), cx).into_any_element())

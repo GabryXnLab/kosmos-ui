@@ -1,6 +1,7 @@
 //! Cursore e movimento: funzioni pure su (radice, cursore), nell'ordine di lettura delle caselle.
 
 use super::model::{Node, Row, Shape, ShapeKind};
+use super::tree::{cluster_end, cluster_start};
 
 /// Posizione: percorso di (indice del nodo, indice della casella) dalla radice, poi indice nella riga di arrivo.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -61,7 +62,7 @@ fn left(root: &Row, c: &Cursor, row: &Row) -> Cursor {
             let last = sh.slots.len() - 1;
             return with(c, (c.index - 1, last), sh.slots[last].0.len());
         }
-        return Cursor { path: c.path.clone(), index: c.index - 1 };
+        return Cursor { path: c.path.clone(), index: cluster_start(&row.0, c.index - 1) };
     }
     let Some((&(n, s), parent)) = c.path.split_last() else { return c.clone() };
     if s > 0 {
@@ -81,7 +82,7 @@ fn right(root: &Row, c: &Cursor, row: &Row) -> Cursor {
         {
             return with(c, (c.index, 0), 0);
         }
-        return Cursor { path: c.path.clone(), index: c.index + 1 };
+        return Cursor { path: c.path.clone(), index: cluster_end(&row.0, c.index + 1) };
     }
     let Some((&(n, s), parent)) = c.path.split_last() else { return c.clone() };
     let slots = shape_in(root, parent, n).map_or(0, |sh| sh.slots.len());
@@ -114,7 +115,7 @@ fn vert_target(kind: &ShapeKind, s: usize, slots: usize, up: bool) -> Vert {
         ShapeKind::Grid { cols } => {
             let cols = (*cols).max(1);
             let rows = slots.div_ceil(cols);
-            if up { slot_if(s >= cols, s.wrapping_sub(cols)) } else { slot_if(s / cols + 1 < rows, s + cols) }
+            if up { slot_if(s >= cols, s.wrapping_sub(cols)) } else { slot_if(s / cols + 1 < rows && s + cols < slots, s + cols) }
         }
         ShapeKind::Root { .. } | ShapeKind::Fence { .. } => Vert::None,
     }
@@ -128,7 +129,7 @@ fn vertical(root: &Row, c: &Cursor, up: bool) -> Cursor {
         match vert_target(&sh.kind, s, sh.slots.len(), up) {
             Vert::Slot(t) => {
                 path.push((n, t));
-                let index = index.min(len_at(root, &path));
+                let index = root.at(&path).map_or(0, |r| cluster_start(&r.0, index.min(r.0.len())));
                 return Cursor { path, index };
             }
             Vert::Exit => return Cursor { path, index: n + 1 },
@@ -179,9 +180,13 @@ pub(super) fn normalize(anchor: &Cursor, head: &Cursor) -> (Cursor, Cursor) {
         Some(&(n, _)) => (n, n + 1),
         None => (c.index, c.index),
     };
-    let slot = |c: &Cursor| c.path.get(k).map_or(0, |p| p.1);
     let ((a_lo, a_hi), (h_lo, h_hi)) = (span(anchor), span(head));
-    let anchor_first = a_lo < h_lo || (a_lo == h_lo && slot(anchor) <= slot(head));
+    let anchor_first = match (anchor.path.get(k), head.path.get(k)) {
+        // Chi sta nella riga comune viene dopo solo se ha superato la sagoma in cui sta l'altro.
+        (Some(&(n, _)), None) => head.index > n,
+        (None, Some(&(n, _))) => anchor.index <= n,
+        (a, h) => a <= h,
+    };
     let (a, h) = if anchor_first { (a_lo, h_hi) } else { (a_hi, h_lo) };
     let path = anchor.path[..k].to_vec();
     (Cursor { path: path.clone(), index: a }, Cursor { path, index: h })

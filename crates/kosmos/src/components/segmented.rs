@@ -90,7 +90,7 @@ impl RenderOnce for Segmented {
                             })
                             .when(!on && c.hover == HoverStyle::Fill, |d| d.text_color(txt(p.fg2, seg_bg)).bg(mix(seg_bg, p.hover, lv.hover)))
                             .when(!on && c.hover == HoverStyle::Lift, |d| d.text_color(txt(mix(p.fg2, p.fg, lv.hover), seg_bg)))
-                            .child(label)
+                            .child(crate::inspect::text(label))
                     })
             }).collect());
         group

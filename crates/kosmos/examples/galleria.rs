@@ -47,7 +47,25 @@ impl Render for Galleria {
     }
 }
 
+/// `KOSMOS_LOG=1`: log di GPUI su stderr (scheda e backend scelti), li legge `scripts/gles30.sh`.
+struct Stderr;
+
+impl log::Log for Stderr {
+    fn enabled(&self, m: &log::Metadata) -> bool {
+        m.level() <= log::Level::Info
+    }
+    fn log(&self, r: &log::Record) {
+        if self.enabled(r.metadata()) {
+            eprintln!("[{}] {}", r.level(), r.args());
+        }
+    }
+    fn flush(&self) {}
+}
+
 fn main() {
+    if std::env::var_os("KOSMOS_LOG").is_some() && log::set_logger(&Stderr).is_ok() {
+        log::set_max_level(log::LevelFilter::Info);
+    }
     let smoke = std::env::var("KOSMOS_SMOKE_SECS").ok().and_then(|v| v.parse::<u64>().ok());
     let mut theme = if std::env::var("KOSMOS_THEME").is_ok_and(|v| v == "mono") { presets::riftgate_mono() } else { presets::athena() };
     match std::env::var("KOSMOS_DENSITY").as_deref() {
@@ -81,15 +99,18 @@ fn main() {
             titlebar: Some(TitlebarOptions { title: Some("Kosmos — galleria".into()), ..Default::default() }),
             ..Default::default()
         };
-        if let Err(e) = open_window(options, cx, |window, cx| {
+        let opened = open_window(options, cx, |window, cx| {
             let galleria = cx.new(|cx| Galleria::new(window, cx));
             kosmos::inspect::dump_on_env(window, cx);
             overlays::root(galleria, window, cx)
-        }) {
-            eprintln!("[galleria] finestra non aperta: {e}");
-            cx.quit();
-            return;
-        }
+        });
+        cx.spawn(async move |cx| {
+            if let Err(e) = opened.await {
+                eprintln!("[galleria] finestra non aperta: {e}");
+                cx.update(|cx| cx.quit());
+            }
+        })
+        .detach();
         if let Some(n) = smoke {
             cx.spawn(async move |cx| {
                 cx.background_executor().timer(Duration::from_secs(n)).await;

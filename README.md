@@ -42,12 +42,11 @@ Kosmos is not a general-purpose GPUI component library and does not try to compe
 What it adds is a design system with a fixed identity, plus tooling aimed at agents.
 
 Dependencies, from `Cargo.toml` and `Cargo.lock`: Kosmos does not depend on the `gpui` crate directly. It depends on **one** GPUI
-crate, `gpui-kit =0.11.0` (Longbridge, Apache-2.0; features `component`, `assets`, `x11`), pinned to an exact version so that apps
-and Kosmos resolve the same types. That version fixes the GPUI revision: `gpui-kit` brings in `gpui-component 0.11.0`,
-`gpui-pre 0.3.14` (a snapshot of Zed's `gpui` at `zed@f126950`, per its crate description) and `gpui-fast`/`gpui-base`. GPUI is not stable, so
-moving to another GPUI means moving `gpui-kit` and re-running the tests. The lockfile has no git sources and no crate of the Zed editor besides that Apache-2.0 snapshot of `gpui`; three published forks of third-party libraries (`zed-font-kit`, `zed-scap`, `zed-xim`) are MIT or MIT OR Apache-2.0 (Zed itself is mostly GPL-3.0). Licences of the 853 packages in `Cargo.lock`, read from their `Cargo.toml` on 2026-12-12: no GPL-only crate; two are
-dual-licensed with a permissive option (`r-efi`, `self_cell`) and 8 platform-specific ones were not in the local registry and were not
-read. Kosmos code imports `gpui_kit` almost everywhere and `gpui_component` in one place. Other direct dependencies: `toml` (optional,
+crate, `gpui-kit =1.1.0` (Longbridge, Apache-2.0; features `gpui-pre`, `component`, `assets`, plus `x11` through the default `x11` feature of Kosmos), pinned to an exact version so that apps
+and Kosmos resolve the same types. That version fixes the GPUI revision: `gpui-kit` brings in `gpui-component 1.1.0`,
+`gpui 0.3.0` (the official release from Zed Industries, Apache-2.0) and `gpui-base`; `gpui-fast` is in the lockfile but not compiled. GPUI is not stable, so
+moving to another GPUI means moving `gpui-kit` and re-running the tests. The lockfile has no git sources and no crate of the Zed editor besides the official `gpui` crates; the published forks of third-party libraries (`zed-font-kit`, `zed-scap`, `zed-xim*`) are MIT or MIT OR Apache-2.0 (Zed itself is mostly GPL-3.0). Licences of the 851 packages in `Cargo.lock`, read with `cargo metadata` on 2026-12-24: no GPL-only crate; two are
+dual-licensed with a permissive option (`r-efi`, `self_cell`). Kosmos code imports `gpui_kit` almost everywhere and `gpui_component` in one place. Other direct dependencies: `toml` (optional,
 hot-reload of tokens in examples) and `image` (dev only). The component colours of `gpui-component` (140 fields) are filled from
 Kosmos tokens, field by field; a test fails if one is missing.
 
@@ -55,8 +54,9 @@ Kosmos tokens, field by field; a test fails if one is missing.
 
 Requirements:
 
-- Rust **1.99.0** (`rust-toolchain.toml` pins it; `rustup` installs it on first use) and a C toolchain.
-- Linux with an X11 session. The feature set in `Cargo.toml` enables `x11` only; Wayland is not enabled.
+- Rust **1.100.1** (`rust-toolchain.toml` pins it; `rustup` installs it on first use) and a C toolchain.
+- Linux with an X11 or Wayland session (applications tested on X11 only; on Wayland, the optional `kosmos-shell` crate is tested against a minimal test compositor). `gpui-kit` always enables Wayland; X11 is the default feature `x11` of
+  Kosmos, so an app with `default-features = false` is Wayland-only.
   A Vulkan-capable driver is needed to open a window (Mesa `lavapipe` works for software rendering).
 - Tested here only on Linux (aarch64 and x86_64). Windows **compiles** (`x86_64-pc-windows-gnu`, tests run under wine) but has
   never run on real Windows: see `docs/WINDOWS.md` (in Italian). macOS is **not tested**.
@@ -80,7 +80,7 @@ was not usable; use the lavapipe setting above or a real GPU. The window itself 
 exited 0 in 7 s, and `scripts/scatta.sh vetrina -o out.png` saved a screenshot (its frame-stability check timed out on the animated
 page, the capture is still a full render). A run on a real GPU or on a fresh clone with lavapipe is **not** verified.
 
-Use it from an app: depend on Kosmos by git tag and on the same `gpui-kit = "=0.11.0"`; at start-up call
+Use it from an app: depend on Kosmos by git tag and on the same `gpui-kit = "=1.1.0"`; at start-up call
 `gpui_kit::init(cx)`, `kosmos::register_fonts(cx)` and `kosmos::install(presets::athena(), dark, cx)`; start each
 screen with `use kosmos::prelude::*;`. The full recipe is in `docs/CATALOGO.md`.
 

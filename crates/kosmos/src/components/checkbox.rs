@@ -54,7 +54,7 @@ impl RenderOnce for Checkbox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let k = *Kosmos::get(cx);
         let sp = k.theme.space;
-        let (p, s) = (*k.palette(), k.theme.shape);
+        let (p, s, c) = (*k.palette(), k.theme.shape, k.theme.controls);
         let filled = self.checked || self.mixed;
         let (checked, label) = (self.checked, self.show_label.then(|| self.label.clone()));
         let radius = s.r_xs.max(sp.s1);
@@ -78,10 +78,11 @@ impl RenderOnce for Checkbox {
                     .flex_none()
                     .items_center()
                     .gap(sp.s2_5)
+                    .when(c.for_finger(), |d| d.min_w(c.min_target).min_h(c.min_target).justify_center())
                     .type_style(k.theme.type_scale.body, None)
                     .text_color(off(p.fg))
                     .child(glyph(&k, filled, checked, fill, edge, off(p.on_primary)))
-                    .children(label)
+                    .children(label.map(crate::inspect::text))
             })
     }
 }

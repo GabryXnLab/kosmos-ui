@@ -1,0 +1,13 @@
+# Prova usa-e-getta di SC-01, fuori dal workspace di Kosmos: due GPUI e due wgpu non convivono con le sue versioni esatte.
+[workspace]
+exclude = ["gpui-fast-toppa"]
+resolver = "3"
+members = ["l1", "l2", "metro"]
+
+[profile.release]
+debug = 0
+strip = "debuginfo"
+incremental = false
+
+[patch.crates-io]
+gpui-fast = { path = "gpui-fast-toppa" }

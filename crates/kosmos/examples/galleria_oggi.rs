@@ -339,15 +339,16 @@ fn main() {
         .detach();
         let bounds = Bounds::centered(None, window_size(size(px(1440.), px(900.))), cx);
         let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), ..Default::default() };
-        if open_window(options, cx, |window, cx| {
+        let opened = open_window(options, cx, |window, cx| {
             let oggi = cx.new(Oggi::new);
             overlays::root(oggi, window, cx)
+        });
+        cx.spawn(async move |cx| {
+            if opened.await.is_err() {
+                cx.update(|cx| cx.quit());
+            }
         })
-        .is_err()
-        {
-            cx.quit();
-            return;
-        }
+        .detach();
         if let Some(n) = smoke {
             cx.spawn(async move |cx| {
                 cx.background_executor().timer(Duration::from_secs(n)).await;

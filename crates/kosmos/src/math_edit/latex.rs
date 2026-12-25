@@ -1,6 +1,14 @@
 //! Uscita LaTeX: la forma standard che il compositore di testo e il resto del mondo leggono.
 
 use super::model::{FUNCTION_NAMES, Node, Row, Shape, ShapeKind};
+use super::tree::{MAX_DEPTH, chars_of};
+
+static EMPTY: Row = Row(Vec::new());
+
+/// La casella `i`, vuota se la sagoma è storta. In prestito: una copia sarebbe ricorsiva quanto l'albero.
+fn slot(sh: &Shape, i: usize) -> &Row {
+    sh.slots.get(i).unwrap_or(&EMPTY)
+}
 
 pub fn to_latex(row: &Row) -> String {
     let mut w = Writer::default();
@@ -13,6 +21,8 @@ struct Writer {
     out: String,
     /// L'ultimo pezzo è una macro che finisce in lettera: se segue una lettera serve uno spazio.
     after_macro: bool,
+    /// Sagome aperte: oltre il tetto il contenuto esce come testo, senza altra ricorsione.
+    depth: usize,
 }
 
 impl Writer {
@@ -39,6 +49,8 @@ impl Writer {
 
     fn row(&mut self, row: &Row) {
         let funcs = row.function_runs();
+        // Gli apici (1) e pedici (2) già dati alla base corrente.
+        let mut scripts = 0u8;
         let mut i = 0;
         while i < row.0.len() {
             match &row.0[i] {
@@ -46,18 +58,38 @@ impl Writer {
                     let j = (i..row.0.len()).find(|&j| !funcs[j] || !matches!(row.0[j], Node::Char(_))).unwrap_or(row.0.len());
                     let word: String = row.0[i..j].iter().filter_map(|n| if let Node::Char(c) = n { Some(*c) } else { None }).collect();
                     self.mac(&format!("\\{word}"));
+                    scripts = 0;
                     i = j;
                     continue;
                 }
-                Node::Char(c) => self.ch(*c),
+                Node::Char(c) => {
+                    self.ch(*c);
+                    scripts = 0;
+                }
                 Node::Shape(sh) => {
-                    // `x^{a}^{b}` non è LaTeX valido: un secondo apice (o pedice) di fila e uno senza base portano `{}`.
-                    let is_script = matches!(sh.kind, ShapeKind::Sup | ShapeKind::Sub);
-                    let repeated = i > 0 && matches!(&row.0[i - 1], Node::Shape(p) if p.kind == sh.kind);
-                    if is_script && (i == 0 || repeated) {
-                        self.text("{}");
+                    // `x^{a}^{b}` non è LaTeX valido, neanche con un pedice in mezzo: il secondo apice (o pedice)
+                    // della stessa base, e uno senza base, portano `{}`.
+                    let bit = match sh.kind {
+                        ShapeKind::Sup => 1,
+                        ShapeKind::Sub => 2,
+                        _ => 0,
+                    };
+                    if bit == 0 {
+                        scripts = 0;
+                    } else {
+                        if i == 0 || scripts & bit != 0 {
+                            self.text("{}");
+                            scripts = 0;
+                        }
+                        scripts |= bit;
                     }
-                    self.shape(sh);
+                    if self.depth >= MAX_DEPTH {
+                        self.row(&chars_of(sh));
+                    } else {
+                        self.depth += 1;
+                        self.shape(sh);
+                        self.depth -= 1;
+                    }
                 }
             }
             i += 1;
@@ -80,6 +112,9 @@ impl Writer {
             '∈' => self.mac("\\in"),
             '%' | '$' | '#' | '&' | '_' | '{' | '}' => self.text(&format!("\\{c}")),
             '^' => self.text("\\^{}"),
+            // Nudi, `\` aprirebbe una macro con ciò che segue e `~` sarebbe solo uno spazio.
+            '\\' => self.mac("\\backslash"),
+            '~' => self.mac("\\sim"),
             'α'..='ω' | 'Γ' | 'Δ' | 'Θ' | 'Λ' | 'Ξ' | 'Π' | 'Φ' | 'Ψ' | 'Ω' => match greek(c) {
                 Some(name) => self.mac(&format!("\\{name}")),
                 None => self.text(&c.to_string()),
@@ -89,30 +124,35 @@ impl Writer {
     }
 
     fn shape(&mut self, sh: &Shape) {
-        let slot = |i: usize| sh.slots.get(i).cloned().unwrap_or_default();
         match &sh.kind {
             ShapeKind::Frac => {
                 self.mac("\\frac");
-                self.braced(&slot(0));
-                self.braced(&slot(1));
+                self.braced(slot(sh, 0));
+                self.braced(slot(sh, 1));
             }
             ShapeKind::Root { indexed } => {
                 self.mac("\\sqrt");
                 if *indexed {
                     self.text("[");
-                    self.row(&slot(0));
+                    let start = self.out.len();
+                    self.row(slot(sh, 0));
+                    // Un `]` nell'indice chiuderebbe l'argomento opzionale.
+                    if self.out[start..].contains(']') {
+                        self.out.insert(start, '{');
+                        self.out.push('}');
+                    }
                     self.out.push(']');
                     self.after_macro = false;
                 }
-                self.braced(&slot(usize::from(*indexed)));
+                self.braced(slot(sh, usize::from(*indexed)));
             }
             ShapeKind::Sup => {
                 self.text("^");
-                self.braced(&slot(0));
+                self.braced(slot(sh, 0));
             }
             ShapeKind::Sub => {
                 self.text("_");
-                self.braced(&slot(0));
+                self.braced(slot(sh, 0));
             }
             ShapeKind::Fence { open, close } => self.fence(sh, *open, *close),
             ShapeKind::Grid { cols } => self.grid(sh, *cols, "matrix"),
@@ -127,15 +167,15 @@ impl Writer {
                     self.mac(&format!("\\operatorname{{{label}}}"));
                 }
                 self.text("_");
-                self.braced(&slot(0));
+                self.braced(slot(sh, 0));
                 self.text(" ");
-                self.row(&slot(1));
+                self.row(slot(sh, 1));
             }
         }
     }
 
     fn fence(&mut self, sh: &Shape, open: char, close: char) {
-        let inner = sh.slots.first().cloned().unwrap_or_default();
+        let inner = slot(sh, 0);
         if let [Node::Shape(g @ Shape { kind: ShapeKind::Grid { cols }, .. })] = inner.0.as_slice() {
             let env = match open {
                 '(' => Some("pmatrix"),
@@ -149,7 +189,7 @@ impl Writer {
             }
         }
         self.mac(&format!("\\left{}", delim(open)));
-        self.row(&inner);
+        self.row(inner);
         self.mac(&format!("\\right{}", delim(close)));
     }
 
@@ -166,7 +206,6 @@ impl Writer {
     }
 
     fn big(&mut self, sh: &Shape, glyph: char, binder: bool, differential: bool) {
-        let slot = |i: usize| sh.slots.get(i).cloned().unwrap_or_default();
         let name = match glyph {
             '∫' => "\\int",
             '∬' => "\\iint",
@@ -183,29 +222,29 @@ impl Writer {
         } else {
             self.mac(name);
         }
-        let var = if binder { slot(3) } else { Row::default() };
-        let (low, high) = (slot(0), slot(1));
-        let low = if binder && !differential && !var.0.is_empty() {
-            let mut r = var.clone();
-            r.0.push(Node::Char('='));
-            r.0.extend(low.0);
-            r
-        } else {
-            low
-        };
-        if !low.0.is_empty() {
-            self.text("_");
-            self.braced(&low);
+        let var = if binder { slot(sh, 3) } else { &EMPTY };
+        let (low, high) = (slot(sh, 0), slot(sh, 1));
+        // Senza differenziale la variabile si legge nel limite inferiore: «k=1».
+        let bound = !differential && !var.0.is_empty();
+        if bound || !low.0.is_empty() {
+            self.text("_{");
+            if bound {
+                self.row(var);
+                self.text("=");
+            }
+            self.row(low);
+            self.out.push('}');
+            self.after_macro = false;
         }
         if !high.0.is_empty() {
             self.text("^");
-            self.braced(&high);
+            self.braced(high);
         }
         self.text(" ");
-        self.row(&slot(2));
+        self.row(slot(sh, 2));
         if differential {
             self.text(" \\, d");
-            self.row(&var);
+            self.row(var);
         }
     }
 }

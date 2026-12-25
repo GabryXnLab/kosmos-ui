@@ -93,7 +93,7 @@ impl RenderOnce for ChatPanel {
             .px(sp.s3)
             .child(IconTile::new(IconName::Sparkles).size(TileSize::Xs))
             .child(div().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::SEMIBOLD).child(self.title))
-            .children(self.session.map(|t| div().flex_1().min_w_0().truncate().type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(format!("· {t}"))))
+            .children(self.session.map(|t| div().flex_1().min_w_0().truncate().type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(crate::inspect::text(format!("· {t}")))))
             .child(div().flex_1())
             .children(self.actions);
         let context = (!self.context.is_empty()).then(|| {

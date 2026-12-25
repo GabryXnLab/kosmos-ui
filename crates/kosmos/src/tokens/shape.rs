@@ -2,6 +2,9 @@
 
 use gpui_kit::{Pixels, px};
 
+/// Lato minimo di un bersaglio per il dito, in pixel logici.
+pub const MIN_TARGET: Pixels = px(48.);
+
 /// Forma e misure. Gli angoli sono concentrici: un elemento annidato usa il raggio del contenitore
 /// meno il margine che li separa ([`Shape::inner`]).
 #[derive(Clone, Copy, Debug, PartialEq)]

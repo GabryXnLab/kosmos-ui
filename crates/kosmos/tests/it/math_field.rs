@@ -326,3 +326,40 @@ fn la_composizione_non_toglie_cio_che_e_arrivato_da_un_altro_ingresso(cx: &mut T
     assert_eq!(with(&|s, _, cx| { s.press(&KeyAction::Backspace, cx); }), "abx", "Backspace a schermo");
     assert_eq!(with(&|s, _, cx| { s.insert(Insert::Text("√".into()), cx); }), "ab´√x", "tasto a schermo");
 }
+
+/// La composizione che ha aperto o chiuso una sagoma si toglie per intero, senza toccare ciò che c'era prima.
+#[gpui_kit::test]
+fn la_composizione_con_sagome_si_toglie_per_intero(cx: &mut TestAppContext) {
+    use gpui_kit::EntityInputHandler;
+    let (view, vcx) = prova(true, cx);
+    let field = view.read_with(vcx, |v, _| v.field.clone());
+    for composed in ["(a)", "x/", "a^2"] {
+        let text = vcx.update(|w, cx| {
+            field.update(cx, |s, cx| {
+                s.set_text("y+", cx);
+                s.replace_and_mark_text_in_range(None, composed, None, w, cx);
+                s.replace_text_in_range(None, "z", w, cx);
+                s.text()
+            })
+        });
+        assert_eq!(text, "y+z", "{composed}");
+    }
+}
+
+/// Il clic sul layout di prima non lascia il cursore oltre la fine del testo.
+#[gpui_kit::test]
+fn un_clic_sul_layout_vecchio_resta_dentro_il_testo(cx: &mut TestAppContext) {
+    use gpui_kit::{Modifiers, MouseButton, MouseDownEvent, PlatformInput, point};
+    let (view, vcx) = prova(true, cx);
+    let field = view.read_with(vcx, |v, _| v.field.clone());
+    field.update(vcx, |f, cx| f.set_text("abcdefgh", cx));
+    vcx.update(|w, _| w.refresh());
+    vcx.run_until_parked();
+    let index = vcx.update(|w, cx| {
+        field.update(cx, |f, cx| f.set_text("a", cx));
+        let down = MouseDownEvent { button: MouseButton::Left, position: point(px(300.), px(15.)), modifiers: Modifiers::default(), click_count: 1, first_mouse: false };
+        w.dispatch_event(PlatformInput::MouseDown(down), cx);
+        field.read(cx).doc().cursor().index
+    });
+    assert!(index <= 1, "{index}");
+}

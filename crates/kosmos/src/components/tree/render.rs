@@ -123,7 +123,7 @@ impl Render for TreeView {
                         }
                     }))
                     .child(canvas(move |b, _, _| bounds.set(b), |_, _, _, _| {}).absolute().size_full())
-                    .child(list),
+                    .child(crate::inspect::scroll_area(list, self.id.clone(), crate::inspect::ScrollAxis::Y, crate::inspect::Extent::Handle(self.scroll.0.borrow().base_handle.clone()))),
             )
             .bg(p.bg)
     }
@@ -168,7 +168,7 @@ fn section_line(l: usize, id: SharedString, (label, count, tone, closed): (Strin
                 .text_color(mix(p.fg2, p.fg, lv.hover))
                 .child(icon(if closed { IconName::ChevronRight } else { IconName::ChevronDown }).size(k.theme.shape.icon_xs).color(p.fg3))
                 .child(div().size(sp.s2).flex_none().rounded_full().bg(tone))
-                .child(div().flex_1().min_w_0().truncate().child(label))
+                .child(div().flex_1().min_w_0().truncate().child(crate::inspect::text(label)))
                 .children(count.map(|c| div().type_style(ty.small, None).font_family(font).text_color(p.fg3).child(c)))
         })
         .into_any_element()
@@ -225,7 +225,7 @@ impl TreeView {
                 .flex_1()
                 .min_w_0()
                 .truncate()
-                .child(it.label.clone())
+                .child(crate::inspect::text(it.label.clone()))
                 .tooltip(tooltip(it.hint.clone().unwrap_or_else(|| it.label.clone()), None))
                 .into_any_element(),
         };

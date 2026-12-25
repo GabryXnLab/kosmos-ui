@@ -82,3 +82,6 @@ pub struct Fonts {
     pub ui: &'static str,
     pub mono: &'static str,
 }
+
+/// Passo del timer della sfumatura fra due temi (circa un fotogramma a 60 Hz, non agganciato al vsync).
+pub(crate) const FADE_STEP: Duration = Duration::from_millis(16);

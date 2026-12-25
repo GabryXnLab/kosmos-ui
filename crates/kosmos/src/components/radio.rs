@@ -98,6 +98,7 @@ impl RenderOnce for RadioGroup {
                         .flex_none()
                         .items_center()
                         .gap(sp.s2_5)
+                        .when(k.theme.controls.for_finger(), |d| d.min_w(k.theme.controls.min_target).min_h(k.theme.controls.min_target))
                         .type_style(k.theme.type_scale.body, None)
                         .text_color(tone(p.fg))
                         .child(
@@ -113,7 +114,7 @@ impl RenderOnce for RadioGroup {
                                 .bg(fill)
                                 .when(on, |d| d.child(div().size(size * 0.5).rounded_full().bg(edge))),
                         )
-                        .child(label.clone())
+                        .child(crate::inspect::text(label.clone()))
                 })
                 .into_any_element()
         }).collect::<Vec<_>>();

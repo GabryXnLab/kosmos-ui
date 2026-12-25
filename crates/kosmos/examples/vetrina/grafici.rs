@@ -107,6 +107,8 @@ impl Render for GraficiPage {
             .flex_col()
             .gap_4()
             .child(tiles)
+            .child(state_timeline())
+            .child(heatmap())
             .child(Card::new().fill().child(SectionHeader::new("AreaChart: padronanza nel tempo")).child(div().h(px(300.)).mt_3().child(self.area.clone())))
             .child(Card::new().fill().child(SectionHeader::new("AreaChart senza legenda interna: i chip stanno nell'intestazione").action(div().flex().gap_1p5().children([Pill::new("Analisi 1").dot(0), Pill::new("Fisica 1").dot(1)]))).child(div().h(px(220.)).mt_3().child(self.area_chips.clone())))
             .child(Card::new().fill().child(SectionHeader::new("LineChart: mirino e scheda al passaggio")).child(div().h(px(240.)).mt_3().child(self.line.clone())))
@@ -155,4 +157,47 @@ impl Render for GraficiPage {
                     ])),
             )
     }
+}
+
+/// Sezione «StateTimeline»: disponibilità di servizi nelle ultime 24 ore, tutti gli stati, e una riga sola senza etichetta.
+fn state_timeline() -> Card {
+    use StateKind::*;
+    let row = |label: &'static str, segs: &[(StateKind, f32)]| StateRow::new(label, segs.iter().copied());
+    let rows = [
+        row("api-gateway", &[(Ok, 62.), (Err, 1.), (Ok, 20.), (Warn, 3.), (Ok, 14.)]),
+        row("db-primario", &[(Ok, 30.), (Unknown, 4.), (Ok, 40.), (Run, 2.), (Ok, 24.)]),
+        row("worker-02", &[(Ok, 70.), (Err, 2.), (Warn, 3.), (Err, 1.), (Warn, 24.)]),
+        row("backup notturno", &[(Off, 30.), (Run, 6.), (Ok, 2.), (Off, 52.), (Info, 2.), (Off, 8.)]),
+        row("edge-francoforte-01", &[(Ok, 55.), (Unknown, 45.)]),
+        row("sonda senza dati", &[]),
+    ];
+    let ticks = [(0., "24 h fa"), (0.25, "18 h"), (0.5, "12 h"), (0.75, "6 h"), (1., "ora")];
+    Card::new()
+        .fill()
+        .child(SectionHeader::new("StateTimeline: stati dei servizi nelle ultime 24 ore").action(Pill::new("ok · warn · err · off · ignoto · info · run")))
+        .child(div().mt_3().child(StateTimeline::new(rows).ticks(ticks)))
+        .child(div().mt_4().child(StateTimeline::new([row("", &[(Ok, 45.), (Unknown, 2.), (Ok, 34.), (Err, 1.), (Ok, 18.)])]).label_width(px(0.)).ticks([(0., "7 g fa"), (1., "ora")])))
+}
+
+/// Sezione «Heatmap»: carico per giorno e ora (7 × 24, ultime ore di domenica non lette) e host × metrica
+/// (tacche al centro delle colonne).
+fn heatmap() -> Card {
+    let days = ["lun", "mar", "mer", "gio", "ven", "sab", "dom"];
+    let load = |d: usize, h: usize| {
+        let peak = (-((h as f32 - 14.).powi(2)) / 18.).exp();
+        let jitter = ((d * 31 + h * 7) % 11) as f32 / 44.;
+        if d == 6 && h > 19 { None } else { Some((0.15 + 0.5 * peak + jitter).min(1.)) }
+    };
+    let week = days.iter().enumerate().map(|(d, l)| HeatRow::new(*l, (0..24).map(move |h| load(d, h))));
+    let hosts = [
+        ("api-gateway", [Some(0.42), Some(0.61), Some(0.18), Some(0.05)]),
+        ("db-primario", [Some(0.88), Some(0.93), Some(0.71), Some(0.)]),
+        ("edge-francoforte-01", [None, None, Some(0.33), None]),
+        ("worker-02", [Some(1.), Some(0.47), Some(0.52), Some(0.12)]),
+    ];
+    Card::new()
+        .fill()
+        .child(SectionHeader::new("Heatmap: carico per giorno e ora").action(Pill::new("0 → 1 · ignoto tratteggiato")))
+        .child(div().mt_3().child(Heatmap::new(week).label_width(px(34.)).cell_height(px(14.)).ticks([(0., "00"), (0.25, "06"), (0.5, "12"), (0.75, "18"), (1., "24")])))
+        .child(div().mt_4().child(Heatmap::new(hosts.map(|(l, v)| HeatRow::new(l, v))).ticks([(0.125, "cpu"), (0.375, "memoria"), (0.625, "rete"), (0.875, "disco")])))
 }

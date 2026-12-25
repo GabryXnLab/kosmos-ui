@@ -336,3 +336,22 @@ fn a_click_before_the_redraw_acts_on_the_row_that_was_drawn(cx: &mut gpui_kit::T
     assert_eq!(click(more), ["C"], "la voce vista, non quella ora allo stesso indice");
     assert!(click(vec![TreeItem::new("A", "Alfa")]).is_empty(), "la voce non c'è più");
 }
+
+#[gpui_kit::test]
+fn reloading_the_items_keeps_the_shift_anchor(cx: &mut gpui_kit::TestAppContext) {
+    let (view, vcx, _) = events(cx);
+    vcx.update(|_, cx| {
+        view.update(cx, |t, cx| {
+            // Righe: A, a1, a2, B, C. Clic su B, poi Maiusc+clic su a1: l'àncora resta B.
+            let shift = Modifiers { shift: true, ..Default::default() };
+            t.select_row(3, Modifiers::default(), cx);
+            t.select_row(1, shift, cx);
+            let mut more = tree();
+            more.insert(0, TreeItem::new("N", "Nuova"));
+            t.set_items(more, cx);
+            // Righe: N, A, a1, a2, B, C.
+            t.select_row(5, shift, cx);
+            assert_eq!(t.selected_ids(), ids(&["B", "C"]));
+        });
+    });
+}

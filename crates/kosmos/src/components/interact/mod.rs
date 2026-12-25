@@ -8,6 +8,9 @@
 mod decor;
 mod force;
 mod group;
+mod touch_press;
+#[cfg(test)]
+mod touch_press_tests;
 
 pub(crate) use decor::focus_ring;
 
@@ -226,8 +229,9 @@ impl Control {
     /// aggiunge il nodo dell'ispettore, il velo della pressione (salvo [`Control::own_press`]) e l'anello di focus.
     pub(crate) fn build(mut self, radius: Pixels, window: &mut Window, cx: &mut App, style: impl FnOnce(Levels, Base) -> Base) -> Base {
         let (levels, handle, tab_stop, inert, on_hover, set_press) = self.live(window, cx);
-        let (down, up, up_out, key_down, key_up) = (set_press.clone(), set_press.clone(), set_press.clone(), set_press.clone(), set_press);
         let on_click = self.on_click.take().filter(|_| !inert);
+        let touch = (!inert).then(|| touch_press::layer(&self.id, set_press.clone(), window, cx));
+        let (down, up, up_out, key_down, key_up) = (set_press.clone(), set_press.clone(), set_press.clone(), set_press.clone(), set_press);
         let base = Base::new(self.id.clone())
             .track_focus(&handle)
             .when_some(tab_stop, |b, stop| b.tab_stop(stop))
@@ -254,7 +258,7 @@ impl Control {
             })
             .when_some(on_click, |d, f| d.on_click(move |e, w, cx| f(e, w, cx)));
         let el = style(levels, base);
-        self.finish(el, levels, &handle, radius, window, cx)
+        self.finish(el, levels, &handle, radius, window, cx).children(touch)
     }
 
     /// Per un controllo che ha già la sua radice d'accessibilità e la sua tastiera (lo slider di gpui-base): il nucleo
@@ -263,6 +267,7 @@ impl Control {
     pub(crate) fn wrap<E: IntoElement>(self, radius: Pixels, window: &mut Window, cx: &mut App, inner: impl FnOnce(Levels, &FocusHandle) -> E) -> Stateful<Div> {
         let (levels, handle, _, inert, on_hover, set_press) = self.live(window, cx);
         let handle = handle.tab_stop(!levels.disabled);
+        let touch = (!inert).then(|| touch_press::layer(&self.id, set_press.clone(), window, cx));
         let (down, up, up_out) = (set_press.clone(), set_press.clone(), set_press);
         let el = div()
             .id(self.id.clone())
@@ -277,7 +282,7 @@ impl Control {
                     .on_mouse_up_out(MouseButton::Left, move |_, w, cx| up_out(false, w, cx))
             })
             .child(inner(levels, &handle));
-        self.finish(el, levels, &handle, radius, window, cx)
+        self.finish(el, levels, &handle, radius, window, cx).children(touch)
     }
 }
 

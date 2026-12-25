@@ -118,6 +118,7 @@ impl TreeView {
     pub fn set_items(&mut self, items: Vec<TreeItem>, cx: &mut Context<Self>) {
         let (sel, cursor) = (self.selected_ids(), self.cursor.and_then(|c| self.items.get(c as usize)).map(|i| i.id.clone()));
         let renaming = self.rename.as_ref().map(|r| self.items[r.item as usize].id.clone());
+        let anchor = self.sel.anchor.and_then(|a| self.items.get(a as usize)).map(|i| i.id.clone());
         // Il bersaglio indica le voci per indice: resta solo se albero e righe sono quelli di prima (dati ricaricati a
         // puntatore fermo), altrimenti lo rimette il prossimo movimento.
         let shape = |t: &TreeItem| (t.id.clone(), t.parent.clone(), t.droppable);
@@ -126,6 +127,8 @@ impl TreeView {
         self.rebuild();
         self.drop = held.filter(|(_, rows)| *rows == self.rows).map(|(d, _)| d);
         self.select_ids(sel);
+        // L'àncora di Maiusc resta la voce di prima: ricaricare i dati non sposta l'intervallo.
+        self.sel.anchor = anchor.and_then(|id| self.index_of(&id)).or(self.sel.anchor);
         self.cursor = cursor.and_then(|id| self.index_of(&id));
         let at = renaming.and_then(|id| self.index_of(&id));
         match (self.rename.as_mut(), at) {

@@ -207,7 +207,7 @@ impl MasterDetail {
                             .py(sp.s1_5)
                             .children(chevron)
                             .child(icon(if row.open == Some(true) { IconName::FolderOpen } else { IconName::Folder }).color(it.folder_ink(&p, p.fg3)))
-                            .child(div().flex_1().min_w_0().truncate().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).child(it.title.clone()))
+                            .child(div().flex_1().min_w_0().truncate().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).child(crate::inspect::text(it.title.clone())))
                             .child(div().type_style(k.theme.type_scale.small, None).tabular().text_color(p.fg3).child(row.count.to_string())),
                         None => d
                             .gap(sp.s3)
@@ -221,8 +221,8 @@ impl MasterDetail {
                                     .flex_col()
                                     .flex_1()
                                     .min_w_0()
-                                    .child(div().truncate().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).child(it.title.clone()))
-                                    .children(it.subtitle.clone().map(|t| div().truncate().type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(t))),
+                                    .child(div().truncate().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).child(crate::inspect::text(it.title.clone())))
+                                    .children(it.subtitle.clone().map(|t| div().truncate().type_style(k.theme.type_scale.small, None).text_color(p.fg3).child(crate::inspect::text(t)))),
                             )
                             .children(it.trailing.clone().map(|(l, tone)| {
                                 let numeric = l.chars().any(|c| c.is_ascii_digit());

@@ -12,11 +12,18 @@ gpui-kit.workspace = true
 # Solo per gli esempi (ricarica dei token a caldo, M-02): le app non compilano toml.
 toml = { version = "0.8", optional = true }
 
+# Portale XDG (preferenze di sistema a eventi): stessa ashpd della piattaforma Linux di GPUI, stesso runtime.
+[target.'cfg(any(target_os = "linux", target_os = "freebsd"))'.dependencies]
+ashpd = { version = "0.13", default-features = false, features = ["async-io", "settings"] }
+
 # I doctest erano tutti `ignore`: nessuno da eseguire (ADOZIONE tachys §2 passo 5).
 [lib]
 doctest = false
 
 [features]
+default = ["x11"]
+# Finestre X11 su Linux. Un'app per solo Wayland usa `default-features = false`.
+x11 = ["gpui-kit/x11"]
 dev-tokens = ["dep:toml"]
 # Gli esempi si compilano solo se chiesti (`--features examples`): `cargo test` non ne linka nessuno.
 examples = ["dev-tokens"]
@@ -29,6 +36,8 @@ kosmos = { path = ".", features = ["dev-tokens"] }
 gpui-kit = { workspace = true, features = ["test-support"] }
 # Solo per l'esempio fx_spike (S-10): costruire RenderImage da pixel calcolati. Stessa 0.25 di gpui, nessuna feature in più.
 image = { version = "0.25", default-features = false }
+# Solo per la galleria: mostrare quale backend grafico sceglie GPUI (scripts/gles30.sh). Già nel grafo.
+log = "0.4"
 
 [[example]]
 name = "anteprima"

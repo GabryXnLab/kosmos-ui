@@ -11,7 +11,6 @@ use super::graph_geom::{Frame, Layout, MIN_WIDTH, NODE_W_MAX, border_width, fram
 use super::shared::{Empty, empty_view};
 use crate::components::interact::Control;
 use crate::inspect::Role;
-use crate::plot::paint::fill_polygon;
 use crate::{Kosmos, Palette, Tone, TypeStyled, mix, mono_number, tooltip};
 
 /// Opacità di un arco a riposo e attenuazione degli altri mentre un nodo è sotto il mouse.
@@ -88,7 +87,7 @@ pub enum GraphMapEvent {
 struct Built {
     line: Option<Path>,
     bold: Option<Path>,
-    head: Vec<Point<Pixels>>,
+    head: Option<Path>,
 }
 
 struct Cache {
@@ -280,7 +279,9 @@ impl GraphMap {
             if let Some(path) = if lit { &built.bold } else { &built.line } {
                 w.paint_path(path.clone(), color);
             }
-            fill_polygon(w, &built.head, color);
+            if let Some(head) = &built.head {
+                w.paint_path(head.clone(), color);
+            }
         }
     }
 
@@ -382,7 +383,10 @@ fn build(c: &super::graph_geom::Curve, o: Point<Pixels>) -> Built {
         pb.add_polygon(&pts, false);
         pb.build().ok()
     };
-    Built { line: stroke(EDGE_W), bold: stroke(EDGE_W_HL), head: c.head.iter().map(at).collect() }
+    // Anche la punta si costruisce qui: a ogni fotogramma costava un path per arco.
+    let mut head = PathBuilder::fill();
+    head.add_polygon(&c.head.each_ref().map(at), true);
+    Built { line: stroke(EDGE_W), bold: stroke(EDGE_W_HL), head: head.build().ok() }
 }
 
 impl Render for GraphMap {
@@ -400,7 +404,7 @@ impl Render for GraphMap {
         let me = cx.entity();
         let flagged = self.nodes.iter().any(|n| n.flag.is_some());
         let nodes: Vec<_> = rects.into_iter().enumerate().map(|(i, r)| self.node(i, r, lines, &p, window, cx)).collect();
-        div()
+        let scroller = div()
             .id(("kosmos-graph-scroll", cx.entity_id()))
             .w_full()
             // Spazio per le targhette sopra i nodi della prima fila (lo scorrimento ritaglia ciò che esce dal contenitore).
@@ -414,8 +418,8 @@ impl Render for GraphMap {
                     .h(px(height.max(self.min_h)))
                     .child(canvas(|_, _, _| (), move |b, _, w, cx| me.update(cx, |g, cx| g.paint(b, &p, w, cx))).absolute().size_full())
                     .children(nodes),
-            )
-            .into_any_element()
+            );
+        crate::inspect::tracked(scroller, ("kosmos-graph-scroll", cx.entity_id()), crate::inspect::ScrollAxis::X)
     }
 }
 
@@ -455,5 +459,13 @@ mod tests {
         assert_eq!(g.min_h, 300.);
         assert_eq!(g.nodes[0].flag.as_deref(), Some("DA STUDIARE"));
         assert_eq!(GraphMap::new().min_height(-5.).min_h, 0.);
+    }
+
+    #[gpui_kit::test]
+    fn arrow_heads_are_built_with_the_edges(cx: &mut gpui_kit::TestAppContext) {
+        let chart = GraphMap::new().nodes(vec![n("a"), n("b")]).edges(vec![GraphEdge::new("a", "b")]);
+        let (c, v) = super::super::env_tests::open(cx, chart);
+        let heads = c.read_with(&v, |c, _| c.cache.as_ref().map(|c| c.edges.iter().filter(|e| e.head.is_some()).count()));
+        assert_eq!(heads, Some(1));
     }
 }

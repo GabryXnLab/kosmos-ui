@@ -75,7 +75,7 @@ impl DialogCard {
             .p(sp.s5)
             .child(div().flex().flex_col().gap(sp.s1_5).child(head).children(self.detail.map(|t| div().type_style(k.theme.type_scale.body, None).text_color(p.fg2).child(t))))
             .children(self.body.map(|b| match self.scroll_max_h {
-                Some(max_h) => div().id("kosmos-dialog-body").max_h(max_h).overflow_y_scroll().child(b).into_any_element(),
+                Some(max_h) => crate::inspect::tracked(div().id("kosmos-dialog-body").max_h(max_h).overflow_y_scroll().child(b), "kosmos-dialog-body", crate::inspect::ScrollAxis::Y),
                 None => b,
             }))
             .when(!self.actions.is_empty(), |d| {

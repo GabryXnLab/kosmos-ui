@@ -115,7 +115,7 @@ pub fn nice_max(values: impl Iterator<Item = f64>) -> f64 {
         return 1.;
     }
     let p = 10f64.powf(top.log10().floor());
-    [1., 2., 2.5, 5., 10.].iter().map(|m| m * p).find(|m| *m >= top * (1. - 1e-9)).unwrap_or(10. * p)
+    [1., 2., 2.5, 5., 10.].iter().map(|m| m * p).find(|m| *m >= top * (1. - 1e-9)).unwrap_or(10. * p).min(f64::MAX)
 }
 
 #[cfg(test)]
@@ -223,5 +223,12 @@ mod tests {
     #[test]
     fn nice_max_rounds_up() {
         assert_eq!([nice_max([73.].into_iter()), nice_max([100.].into_iter()), nice_max([0.].into_iter()), nice_max([3.2, f64::NAN].into_iter()), nice_max([0.18].into_iter())], [100., 100., 1., 5., 0.2]);
+    }
+
+    #[test]
+    fn nice_max_stays_finite_on_huge_data() {
+        let top = nice_max([f64::MAX].into_iter());
+        assert!(top.is_finite());
+        assert_eq!(fraction(f64::MAX, top), 1.);
     }
 }

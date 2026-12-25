@@ -42,10 +42,12 @@ fn main() {
             let view = viste::per_nome(&want, window, cx);
             overlays::root(cx.new(|_| Vista(view)), window, cx)
         });
-        if opened.is_err() {
-            cx.quit();
-            return;
-        }
+        cx.spawn(async move |cx| {
+            if opened.await.is_err() {
+                cx.update(|cx| cx.quit());
+            }
+        })
+        .detach();
         if let Some(n) = smoke {
             cx.spawn(async move |cx| {
                 cx.background_executor().timer(Duration::from_secs(n)).await;

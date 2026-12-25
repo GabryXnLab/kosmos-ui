@@ -10,7 +10,7 @@ Generato da `scripts/catalogo.py`: non modificarlo a mano. 33 simboli; indice in
 
 `kosmos::clamp_pixels` · `crates/kosmos/src/panels/split.rs`
 
-Dimensione in px del pannello a misura fissa: dentro `[min, max]` e senza schiacciare l'altro sotto il suo minimo. Se non c'è spazio per i due minimi vince il minimo dell'altro.
+Dimensione in px del pannello a misura fissa: dentro `[min, max]` e senza schiacciare l'altro sotto il suo minimo. Se non c'è spazio per i due minimi vince il minimo dell'altro. `total` zero (o NaN) è il contenitore non ancora misurato; negativo è spazio finito.
 
 ```rust
 pub fn clamp_pixels(px: f32, total: f32, min: f32, max: f32, min_other: f32) -> f32 {
@@ -63,7 +63,7 @@ pub fn context_menu<E: InteractiveElement + ParentElement + Styled + IntoElement
 
 `kosmos::detach_to_window` · `crates/kosmos/src/panels/detached.rs`
 
-Apre `view` in una finestra di sistema propria. `on_close` parte quando l'utente la chiude: lì il chiamante rimette il contenuto dove stava (un'entità non si disegna in due finestre insieme, quindi il posto d'origine resta vuoto finché la finestra esiste).
+Apre `view` in una finestra di sistema propria. `on_close` parte quando l'utente la chiude: lì il chiamante rimette il contenuto dove stava (un'entità non si disegna in due finestre insieme, quindi il posto d'origine resta vuoto finché la finestra esiste). La finestra si apre in modo asincrono: l'esito arriva dal `Task`, che va atteso o staccato con `detach()`: lasciarlo cadere annulla l'apertura.
 
 ```rust
 pub fn detach_to_window(
@@ -72,7 +72,7 @@ pub fn detach_to_window(
     size: Size<Pixels>,
     on_close: impl Fn(&mut App) + 'static,
     cx: &mut App,
-) -> gpui_kit::Result<AnyWindowHandle> {
+) -> Task<gpui_kit::Result<AnyWindowHandle>> {
 ```
 
 ### `DetachedRoot`

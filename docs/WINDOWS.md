@@ -1,6 +1,6 @@
 # Kosmos su Windows
 
-Stato al 2026-12-23: **compila**. Non è «provato su Windows»: nessuna esecuzione su Windows vero.
+Stato al 2026-12-23: **compila e i test di logica passano su Windows 10 vero** (`-p kosmos`, sezione in fondo). Finestre e resa grafica: non provate.
 
 ## Cosa è stato provato (da Linux x86_64, target `x86_64-pc-windows-gnu`)
 
@@ -32,3 +32,7 @@ di `Cargo.toml` non disturba. Il target `-msvc` non è stato provato.
 1. Test su Windows vero (`windows-latest` o una VM): servono prima di scrivere «funziona».
 2. Aprire la vetrina su Windows: font, finestra, rendering, tema di sistema, scorciatoie.
 3. Preferenze di accessibilità di Windows (sopra).
+
+## Prova su Windows vero (2026-12-23)
+
+Commit origin/main del 2026-12-23 mattina: 1030 test verdi su un PC con Windows 10. Ciò che non è elencato in [`tests/windows-2026-12-23.md`](tests/windows-2026-12-23.md) come verde resta non provato; dove dice diversamente il resto di questa pagina, vale il rapporto.

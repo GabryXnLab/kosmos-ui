@@ -2,6 +2,8 @@
 
 use gpui_kit::{BoxShadow, Hsla, black, point, px};
 
+use super::RenderProfile;
+
 /// Colori semantici di un aspetto (chiaro o scuro). Le superfici sono livelli: ogni livello sta sopra
 /// il precedente e la profondità viene da qui e dalle ombre, mai da sfocature (GPUI su Linux non sfoca lo sfondo).
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -51,6 +53,9 @@ pub struct Palette {
     pub aura: f32,
     /// Quantità degli stati derivati ([`Palette::hover_of`] e sorelle).
     pub state: StateScale,
+    /// Profilo di resa in cui si disegna: lo mette Kosmos ([`crate::set_render_profile`]), non è un colore e il tema di
+    /// un'app lo lascia `Full`.
+    pub profile: RenderProfile,
 }
 
 /// Quanto un colore si sposta verso il livello su cui poggia, per stato: 0 = invariato, 1 = il livello.
@@ -66,7 +71,17 @@ pub struct StateScale {
 impl Palette {
     /// Fondo tenue di un colore pieno (chip, badge, area sotto una serie).
     pub fn soft(&self, c: Hsla) -> Hsla {
-        c.opacity(if self.dark { 0.14 } else { 0.11 })
+        c.opacity(self.soft_alpha())
+    }
+
+    /// Opacità del fondo tenue di [`Palette::soft`].
+    pub(crate) fn soft_alpha(&self) -> f32 {
+        if self.dark { 0.14 } else { 0.11 }
+    }
+
+    /// Bordi (`line`, `line_strong`) di una palette ricavata: il testo a due trasparenze, come nei preset.
+    pub(crate) fn lines_of(fg: Hsla) -> (Hsla, Hsla) {
+        (fg.opacity(0.09), fg.opacity(0.17))
     }
 
     /// Hover di `c` su `on`: colore opaco (il renderer non ha l'opacità di gruppo).
@@ -125,6 +140,9 @@ impl Palette {
     /// Ombre misurate per livello: nessuna vista ne inventa una. Il `blur` di GPUI è la deviazione
     /// della gaussiana, metà del `blur` CSS.
     pub fn shadow(&self, e: Elevation, cards: bool) -> Vec<BoxShadow> {
+        if let Some(lite) = self.lite_shadow(e, 0.) {
+            return lite;
+        }
         let s = |y: f32, blur: f32, spread: f32, a: f32| BoxShadow {
             color: black().opacity(a),
             offset: point(px(0.), px(y)),
@@ -150,7 +168,7 @@ impl Palette {
     /// principale); le altre partono trasparenti con la loro geometria, così salgono in dissolvenza invece di comparire.
     pub fn shadow_lift(&self, e: Elevation, cards: bool, t: f32) -> Vec<BoxShadow> {
         let from = self.shadow(e, cards);
-        if !cards || e != Elevation::Card || t <= 0. {
+        if !cards || e != Elevation::Card || t <= 0. || !self.ambient_motion() {
             return from;
         }
         let to = self.shadow(Elevation::Float, true);
@@ -177,6 +195,9 @@ impl Palette {
     pub fn shadow_side(&self, left: bool) -> Vec<BoxShadow> {
         let k: f32 = if self.dark { 3.5 } else { 1. };
         let dx = if left { 10. } else { -10. };
+        if let Some(lite) = self.lite_shadow(Elevation::Modal, dx / 5.) {
+            return lite;
+        }
         let s = |dx: f32, blur: f32, a: f32| BoxShadow {
             color: black().opacity(a),
             offset: point(px(dx), px(0.)),

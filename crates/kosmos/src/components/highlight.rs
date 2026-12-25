@@ -37,7 +37,7 @@ impl RenderOnce for MarkedText {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let style = HighlightStyle { color: Some(Kosmos::get(cx).palette().accent), font_weight: Some(FontWeight::BOLD), ..Default::default() };
         let highlights = clean_marks(&self.text, &self.marks).into_iter().map(|(a, b)| (a..b, style)).collect::<Vec<_>>();
-        StyledText::new(self.text).with_highlights(highlights)
+        crate::inspect::styled(self.text.clone(), StyledText::new(self.text).with_highlights(highlights))
     }
 }
 

@@ -1,5 +1,5 @@
 //! Vetrina dei componenti, una pagina per gruppo (un file per pagina: si aggiungono senza toccare le altre).
-//! `KOSMOS_THEME=mono` per Riftgate Mono, `KOSMOS_LIGHT=1` per il chiaro, `KOSMOS_CONTRAST=1` alto contrasto, `KOSMOS_TEXT_SCALE=1.25` scala del testo, `KOSMOS_SYSTEM=1` segue il sistema (aspetto, movimento, contrasto, scala), `KOSMOS_DENSITY=compatta|comoda` forza la densità della spaziatura (entrambi i preset comodi dal 2026-11-25), `KOSMOS_PAGE=<n>` apre la pagina n,
+//! `KOSMOS_THEME=mono` per Riftgate Mono, `KOSMOS_THEME=iris` per Iris, `KOSMOS_LIGHT=1` per il chiaro, `KOSMOS_CONTRAST=1` alto contrasto, `KOSMOS_TEXT_SCALE=1.25` scala del testo, `KOSMOS_SYSTEM=1` segue il sistema (aspetto, movimento, contrasto, scala), `KOSMOS_DENSITY=compatta|comoda` forza la densità della spaziatura (entrambi i preset comodi dal 2026-11-25), `KOSMOS_PAGE=<n>` apre la pagina n,
 //! `KOSMOS_SMOKE_SECS=<n>` chiude dopo n secondi, `KOSMOS_REDUCED_MOTION=1` spegne il movimento,
 //! `KOSMOS_FRAME_STATS=1` stampa i tempi CPU dei fotogrammi alla chiusura, `KOSMOS_TOKENS=<file.toml>` ricarica i token a caldo
 //! `KOSMOS_LANG=en` mette in inglese i testi dei componenti (`Labels::english`), `KOSMOS_TAB`/`KOSMOS_OPEN`/`KOSMOS_NARROW` guidano la pagina Monitor
@@ -70,7 +70,11 @@ impl Render for Vetrina {
 
 fn main() {
     let smoke = std::env::var("KOSMOS_SMOKE_SECS").ok().and_then(|v| v.parse::<u64>().ok());
-    let mut theme = if std::env::var("KOSMOS_THEME").is_ok_and(|v| v == "mono") { presets::riftgate_mono() } else { presets::athena() };
+    let mut theme = match std::env::var("KOSMOS_THEME").as_deref() {
+        Ok("mono") => presets::riftgate_mono(),
+        Ok("iris") => presets::iris(),
+        _ => presets::athena(),
+    };
     match std::env::var("KOSMOS_DENSITY").as_deref() {
         Ok("compatta") => theme.space = Space::compact(),
         Ok("comoda") => theme.space = Space::comfortable(),
@@ -90,6 +94,7 @@ fn main() {
                 reduce_motion: forced(std::env::var("KOSMOS_REDUCED_MOTION").is_ok_and(|v| v == "1")),
                 high_contrast: forced(std::env::var("KOSMOS_CONTRAST").is_ok_and(|v| v == "1")),
                 text_scale: (!system).then(|| std::env::var("KOSMOS_TEXT_SCALE").ok().and_then(|v| v.parse().ok()).unwrap_or(1.)),
+                ..Default::default()
             },
             cx,
         );
@@ -113,16 +118,19 @@ fn main() {
             titlebar: Some(TitlebarOptions { title: Some("Kosmos — vetrina".into()), ..Default::default() }),
             ..Default::default()
         };
-        if let Err(e) = open_window(options, cx, |window, cx| {
+        let opened = open_window(options, cx, |window, cx| {
             follow_window_appearance(window, cx);
             let vetrina = cx.new(|cx| Vetrina::new(window, cx));
             kosmos::inspect::dump_on_env(window, cx);
             overlays::root(vetrina, window, cx)
-        }) {
-            eprintln!("[vetrina] finestra non aperta: {e}");
-            cx.quit();
-            return;
-        }
+        });
+        cx.spawn(async move |cx| {
+            if let Err(e) = opened.await {
+                eprintln!("[vetrina] finestra non aperta: {e}");
+                cx.update(|cx| cx.quit());
+            }
+        })
+        .detach();
         if let Some(n) = smoke {
             cx.spawn(async move |cx| {
                 cx.background_executor().timer(Duration::from_secs(n)).await;

@@ -286,7 +286,7 @@ fn module_is_generic() {
     let files = [
         include_str!("mod.rs"), include_str!("model.rs"), include_str!("cursor.rs"), include_str!("edit.rs"),
         include_str!("delete.rs"), include_str!("debug.rs"), include_str!("layout.rs"), include_str!("place.rs"),
-        include_str!("measure.rs"), include_str!("measure_shapes.rs"), include_str!("latex.rs"),
+        include_str!("measure.rs"), include_str!("measure_shapes.rs"), include_str!("latex.rs"), include_str!("tree.rs"),
     ];
     for f in files {
         assert!(!f.to_lowercase().contains(&app));

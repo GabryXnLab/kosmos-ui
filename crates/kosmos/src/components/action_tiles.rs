@@ -80,8 +80,8 @@ impl RenderOnce for ActionTile {
                     .flex_col()
                     .flex_1()
                     .min_w_0()
-                    .child(div().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).text_ellipsis().line_clamp(2).child(title))
-                    .children(self.subtitle.map(|t| div().type_style(k.theme.type_scale.small, None).text_color(p.fg3).truncate().child(t))),
+                    .child(div().type_style(k.theme.type_scale.body, None).font_weight(FontWeight::MEDIUM).text_color(p.fg).text_ellipsis().line_clamp(2).child(crate::inspect::text(title)))
+                    .children(self.subtitle.map(|t| div().type_style(k.theme.type_scale.small, None).text_color(p.fg3).truncate().child(crate::inspect::text(t)))),
             )
         })
     }

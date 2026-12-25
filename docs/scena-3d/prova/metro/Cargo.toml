@@ -1,0 +1,15 @@
+[package]
+name = "metro"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+kiss3d = "=0.47.0"
+wgpu = { version = "30", default-features = false, features = ["std", "vulkan", "wgsl"] }
+bytemuck = { version = "1", features = ["derive"] }
+glam = { version = "0.30", features = ["bytemuck"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+pollster = "0.4"
+anyhow = "1"
+libc = "0.2"

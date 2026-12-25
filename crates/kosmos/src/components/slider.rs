@@ -42,7 +42,7 @@ impl Slider {
 impl RenderOnce for Slider {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let k = *Kosmos::get(cx);
-        let (p, s, sp) = (*k.palette(), k.theme.shape, k.theme.space);
+        let (p, s, sp, c) = (*k.palette(), k.theme.shape, k.theme.space, k.theme.controls);
         let (pct, value) = {
             let st = self.state.read(cx);
             (st.percentage(), st.value().end())
@@ -72,7 +72,7 @@ impl RenderOnce for Slider {
                 .shadow(p.shadow(crate::Elevation::Card, s.card_shadow));
             div().flex().items_center().w_full().h(s.control_h_sm).child(
                 Base::new(&state).axis(Axis::Horizontal).disabled(disabled).track_focus(focus).accessibility_label(label).flex().flex_1().items_center().w_full().child(
-                    SliderTrack::new(&state).axis(Axis::Horizontal).disabled(disabled).flex().items_center().h_6().w_full().child(
+                    SliderTrack::new(&state).axis(Axis::Horizontal).disabled(disabled).flex().items_center().h_6().when(c.for_finger(), |t| t.h(c.min_target)).w_full().child(
                         SliderIndicator::new(&state)
                             .relative()
                             .w_full()

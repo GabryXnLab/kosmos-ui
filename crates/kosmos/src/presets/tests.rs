@@ -1,8 +1,8 @@
 use gpui_kit::{Hsla, Rgba};
 
-use super::{athena, riftgate_mono};
-use crate::Theme;
-use crate::tokens::Easing;
+use super::{athena, iris, respiro, riftgate_mono};
+use crate::tokens::{Easing, Palette, hex, mix};
+use crate::{Theme, ThemeRecipe};
 
 fn luminance(c: Hsla) -> f32 {
     let c = Rgba::from(c);
@@ -15,8 +15,8 @@ fn contrast(a: Hsla, b: Hsla) -> f32 {
     (x.max(y) + 0.05) / (x.min(y) + 0.05)
 }
 
-fn themes() -> [Theme; 2] {
-    [athena(), riftgate_mono()]
+fn themes() -> [Theme; 4] {
+    [athena(), riftgate_mono(), iris(), respiro()]
 }
 
 /// Lo scheletro si vede da fermo: almeno 1,4:1 su `surface` e `bg` nei tre temi (athena scuro e chiaro, mono).
@@ -279,6 +279,128 @@ fn picture_placeholder_spinner_is_visible() {
         for p in [&t.dark, &t.light] {
             let r = contrast(p.fg2, p.raised);
             assert!(r >= 3., "{} spinner su raised: {r:.2}", t.name);
+        }
+    }
+}
+
+/// Iris (D262): gli stati e la coppia primario/accento si leggono su `surface` e `raised` (testo 4,5, grafica 3) nei due
+/// temi, come misura `contrasto.py` del mockup; gradiente, luce e alone presenti; densità compatta e card con ombra.
+#[test]
+fn iris_matches_mockup() {
+    let t = iris();
+    assert_eq!(t.space, crate::tokens::Space::compact());
+    assert!(t.shape.card_shadow && !t.shape.pill_controls);
+    for p in [t.light, t.dark] {
+        let tema = if p.dark { "scuro" } else { "chiaro" };
+        assert!(p.has_surface_gradient() && p.top_highlight.a > 0. && p.glow > 0. && p.aura > 0., "iris {tema}: profondità");
+        for (s, sn) in [(p.surface, "surface"), (p.raised, "raised")] {
+            for (c, cn) in [(p.ok, "ok"), (p.warn, "warn"), (p.err, "err"), (p.info, "info")] {
+                let r = contrast(c, s);
+                assert!(r >= 4.5, "iris {tema} {cn} su {sn}: {r:.2}");
+            }
+            for (c, cn) in [(p.primary, "primary"), (p.accent, "accent")] {
+                let r = contrast(c, s);
+                assert!(r >= 3., "iris {tema} {cn} su {sn}: {r:.2}");
+            }
+        }
+    }
+}
+
+/// Il colore come arriva sullo schermo, a 8 bit per canale.
+fn eight_bit(c: Hsla) -> Hsla {
+    let c = Rgba::from(c);
+    let q = |v: f32| (v * 255.).round() / 255.;
+    Rgba { r: q(c.r), g: q(c.g), b: q(c.b), a: c.a }.into()
+}
+
+fn levels(p: &Palette) -> [(Hsla, &'static str); 4] {
+    [(p.bg, "bg"), (p.surface, "surface"), (p.raised, "raised"), (p.float, "float")]
+}
+
+/// Accento come testo sui livelli, su hover e premuto e sui fondi tenui sopra ciascuno.
+fn assert_readable(p: &Palette, what: &str) {
+    let soft = if p.dark { 0.14 } else { 0.11 };
+    for (on, level) in levels(p).into_iter().chain([(p.hover, "hover"), (p.press, "press")]) {
+        for (bg, kind) in [(on, "pieno"), (mix(on, p.accent, soft), "soft"), (p.soft_of(p.accent, on), "soft_of")] {
+            let r = contrast(eight_bit(p.accent), eight_bit(bg));
+            assert!(r >= 4.5, "{what}: accento su {level} {kind} {r:.3}");
+        }
+    }
+}
+
+/// Accento leggibile come testo ([`assert_readable`]) e testo sul riempimento leggibile a riposo, in hover e premuto.
+fn assert_accent(p: &Palette, what: &str) {
+    assert_eq!((p.primary, p.on_primary), (p.accent, p.on_accent), "{what}");
+    assert_readable(p, what);
+    for (on, level) in levels(p) {
+        for (fill, state) in [(p.accent, "riposo"), (p.hover_of(p.accent, on), "hover"), (p.press_of(p.accent, on), "premuto")] {
+            let r = contrast(eight_bit(p.on_accent), eight_bit(fill));
+            assert!(r >= 4.5, "{what}: testo sull'accento, {state} su {level} {r:.3}");
+        }
+    }
+}
+
+/// 360 tinte e gli estremi (grigi, nero, bianco, primari) su ogni preset nei due aspetti: nessuna resta illeggibile e
+/// il resto della palette non si muove.
+#[test]
+fn with_accent_keeps_contrast_for_every_tint() {
+    let wheel = (0..360).map(|h| gpui_kit::Hsla { h: h as f32 / 360., s: 0.8, l: 0.55, a: 1. });
+    let extremes = [0x000000, 0xFFFFFF, 0x808080, 0xFFFF00, 0x0000FF, 0xFF0000, 0x00FF00, 0x00FFFF, 0xFF00FF, 0x010101, 0xFEFEFE].map(hex);
+    let tints: Vec<Hsla> = wheel.chain(extremes).collect();
+    for base in themes() {
+        for tint in &tints {
+            let t = base.with_accent(*tint);
+            for (p, old) in [(t.light, base.light), (t.dark, base.dark)] {
+                assert_accent(&p, &format!("{} {} {tint:?}", t.name, if p.dark { "scuro" } else { "chiaro" }));
+                let rest = Palette { accent: old.accent, on_accent: old.on_accent, primary: old.primary, on_primary: old.on_primary, ..p };
+                assert_eq!(rest, old, "{}", t.name);
+            }
+            let hc = t.high_contrast().readable_accent();
+            for p in [hc.light, hc.dark] {
+                let what = format!("{} alto contrasto {} {tint:?}", t.name, if p.dark { "scuro" } else { "chiaro" });
+                assert_readable(&p, &what);
+                let r = contrast(eight_bit(p.on_accent), eight_bit(p.accent));
+                assert!(r >= 4.5, "{what}: testo sull'accento {r:.3}");
+            }
+        }
+    }
+}
+
+/// Testi e stati di respiro ≥ 4,5:1 sui livelli (i valori dei mockup corretti dalla derivazione) e soglie da telefono.
+#[test]
+fn respiro_meets_aa_on_every_level() {
+    let t = respiro();
+    for p in [t.light, t.dark] {
+        let mode = if p.dark { "scuro" } else { "chiaro" };
+        assert_accent(&p, &format!("respiro {mode}"));
+        for (on, level) in levels(&p) {
+            for (c, n) in [(p.fg, "fg"), (p.fg2, "fg2"), (p.fg3, "fg3"), (p.highlight, "highlight"), (p.ok, "ok"), (p.warn, "warn"), (p.err, "err"), (p.info, "info")] {
+                let r = contrast(eight_bit(c), eight_bit(on));
+                assert!(r >= 4.5, "respiro {mode} {n} su {level}: {r:.3}");
+            }
+        }
+    }
+    assert_eq!((t.shape.dock_below, t.shape.compact_below, t.controls.min_target), (gpui_kit::px(600.), gpui_kit::px(600.), gpui_kit::px(48.)));
+}
+
+#[test]
+fn recipe_builds_readable_themes_for_any_neutral() {
+    for hue in (0..360).step_by(30) {
+        for chroma in [0., 0.015, 0.04] {
+            for form in themes() {
+                let t = ThemeRecipe { name: "prova", neutral_hue: hue as f32, neutral_chroma: chroma, accent: hex(0x808000), form }.theme();
+                assert_eq!((t.shape, t.space, t.motion), (form.shape, form.space, form.motion));
+                for p in [t.light, t.dark] {
+                    let what = format!("{} {hue} {chroma} {}", form.name, if p.dark { "scuro" } else { "chiaro" });
+                    assert_accent(&p, &what);
+                    for (on, level) in levels(&p) {
+                        for (c, n) in [(p.fg, "fg"), (p.fg2, "fg2"), (p.fg3, "fg3"), (p.ok, "ok"), (p.warn, "warn"), (p.err, "err"), (p.info, "info")] {
+                            let r = contrast(eight_bit(c), eight_bit(on));
+                            assert!(r >= 4.5, "{what} {n} su {level}: {r:.3}");
+                        }
+                    }
+                }
+            }
         }
     }
 }

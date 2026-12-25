@@ -3,6 +3,7 @@
 use super::cursor::{Motion, step};
 use super::edit::Doc;
 use super::model::Node;
+use super::tree::{cluster_end, cluster_start};
 
 impl Doc {
     pub fn backspace(&mut self) {
@@ -13,9 +14,13 @@ impl Doc {
         }
         let i = self.cursor.index;
         if i > 0 {
-            match self.root.at(&self.cursor.path).and_then(|r| r.0.get(i - 1)) {
+            let nodes = self.root.at(&self.cursor.path).map_or(&[][..], |r| r.0.as_slice());
+            match nodes.get(i - 1) {
                 Some(Node::Shape(sh)) if !sh.is_blank() => self.cursor = step(&self.root, &self.cursor, Motion::Left),
-                Some(_) => self.remove_at(i - 1, true),
+                Some(_) => {
+                    let lo = cluster_start(nodes, i - 1);
+                    self.remove_range(lo, i);
+                }
                 None => {}
             }
         } else if let Some(&(_, s)) = self.cursor.path.last() {
@@ -32,11 +37,14 @@ impl Doc {
             return;
         }
         let i = self.cursor.index;
-        let len = self.root.at(&self.cursor.path).map_or(0, |r| r.0.len());
-        if i < len {
-            match self.root.at(&self.cursor.path).and_then(|r| r.0.get(i)) {
-                Some(Node::Shape(sh)) if !sh.is_blank() => self.cursor = step(&self.root, &self.cursor, Motion::Right),
-                _ => self.remove_at(i, false),
+        let nodes = self.root.at(&self.cursor.path).map_or(&[][..], |r| r.0.as_slice());
+        if i < nodes.len() {
+            match &nodes[i] {
+                Node::Shape(sh) if !sh.is_blank() => self.cursor = step(&self.root, &self.cursor, Motion::Right),
+                _ => {
+                    let hi = cluster_end(nodes, i + 1);
+                    self.remove_range(i, hi);
+                }
             }
         } else if let Some(&(_, s)) = self.cursor.path.last() {
             self.checkpoint();
@@ -49,15 +57,13 @@ impl Doc {
         self.typing = false;
     }
 
-    /// Toglie il nodo `at` della riga del cursore; il cursore resta dov'è, o arretra se il nodo lo precedeva.
-    fn remove_at(&mut self, at: usize, before_cursor: bool) {
+    /// Toglie i nodi `lo..hi` della riga del cursore, che resta al loro inizio.
+    fn remove_range(&mut self, lo: usize, hi: usize) {
         self.checkpoint();
         if let Some(row) = self.root.at_mut(&self.cursor.path) {
-            row.0.remove(at);
+            row.0.drain(lo..hi);
         }
-        if before_cursor {
-            self.cursor.index -= 1;
-        }
+        self.cursor.index = lo;
     }
 
     /// Spacchetta la sagoma che contiene il cursore: le caselle si riversano nella riga, in ordine. Il cursore sta

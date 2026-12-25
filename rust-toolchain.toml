@@ -1,5 +1,6 @@
 # Versione unica per build-server (rustup) e desktop-pc (flake.nix, dal flake comune di build-kit): stesso clippy ovunque.
 [toolchain]
-channel = "1.99.0"
+# 1.100 è il minimo di gpui-kit 0.13+; la .1 corregge una regressione di inferenza su `Iterator` della .0 (rust#166229).
+channel = "1.100.1"
 profile = "minimal"
 components = ["clippy", "rust-src"]
