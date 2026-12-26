@@ -1,6 +1,36 @@
 # Kosmos · tokens
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 38 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 42 simboli; indice in [INDICE.md](INDICE.md).
+
+### `AppMetrics`
+
+`kosmos::touch::AppMetrics` · `crates/kosmos/src/tokens/app_grid.rs`
+
+Misure di [`crate::touch::AppIcon`] e della sua griglia per una classe di larghezza.
+
+```rust
+pub struct AppMetrics {
+    pub icon: Pixels,
+    pub dock_icon: Pixels,
+    pub dock_cell: Pixels,
+    pub label: TypeStyle,
+    pub label_gap: Pixels,
+    pub cell_pad: Pixels,
+    pub cell_radius: Pixels,
+    pub columns: usize,
+    pub row_gap: Pixels,
+    pub col_gap: Pixels,
+    pub pad_x: Pixels,
+    pub pad_y: Pixels,
+    pub badge: Pixels,
+    pub badge_pad: Pixels,
+    pub badge_out: Pixels,
+    pub badge_text: TypeStyle,
+}  // campi non pub omessi
+    pub fn of(class: WidthClass) -> Self {
+    // Altezza di una cella con etichetta: uguale per tutte, l'etichetta sta su una riga.
+    pub fn cell_height(&self) -> Pixels {
+```
 
 ### `BorderTone`
 
@@ -179,6 +209,26 @@ pub struct Fonts {
 }  // campi non pub omessi
 ```
 
+### `Glass`
+
+`kosmos::Glass` · `crates/kosmos/src/tokens/glass.rs`
+
+Forma e densità del vetro.
+
+```rust
+pub enum Glass {
+    /// Schede e riquadri della home.
+    #[default]
+    Card,
+    /// Pannelli con molto testo: più coprente, raggio più grande.
+    Strong,
+    /// Dock flottante.
+    Dock,
+    /// Pillola (ricerca, attività in corso): estremità tonde.
+    Pill,
+}
+```
+
 ### `hex`
 
 `kosmos::tokens::hex` · `crates/kosmos/src/tokens/mod.rs`
@@ -199,6 +249,23 @@ pub fn hex(v: u32) -> Hsla {
 pub fn hexa(v: u32) -> Hsla {
 ```
 
+### `HomeDockMetrics`
+
+`kosmos::HomeDockMetrics` · `crates/kosmos/src/tokens/dock.rs`
+
+Misure del dock della home in una classe di larghezza.
+
+```rust
+pub struct HomeDockMetrics {
+    pub icon: Pixels,
+    pub pad_y: Pixels,
+    pub pad_x: Pixels,
+    pub gap: Pixels,
+    pub separator: Size<Pixels>,
+}  // campi non pub omessi
+    pub fn of(class: WidthClass) -> Self {
+```
+
 ### `HoverStyle`
 
 `kosmos::HoverStyle` · `crates/kosmos/src/tokens/controls.rs`
@@ -212,6 +279,16 @@ pub enum HoverStyle {
     /// Il fondo va verso `hover`, il testo resta.
     Fill,
 }
+```
+
+### `hue_stops`
+
+`kosmos::hue_stops` · `crates/kosmos/src/tokens/pick.rs`
+
+La ruota delle tinte del mockup approvato, da rosso a rosso: le fermate per [`TouchSlider::gradient`](crate::TouchSlider::gradient).
+
+```rust
+pub fn hue_stops() -> [Hsla; 9] {
 ```
 
 ### `Level`

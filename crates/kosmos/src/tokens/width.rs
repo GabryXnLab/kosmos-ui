@@ -29,6 +29,9 @@ impl WidthClass {
     }
 }
 
+/// Larghezza massima della pillola di ricerca sotto la classe larga; in orizzontale riempie la sua colonna.
+pub(crate) const SEARCH_MAX_W: Pixels = px(600.);
+
 #[cfg(test)]
 mod tests {
     use gpui_kit::px;

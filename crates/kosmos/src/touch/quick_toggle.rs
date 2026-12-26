@@ -4,11 +4,13 @@ use gpui_kit::base::{Slider as Base, SliderIndicator, SliderThumb, SliderTrack};
 use gpui_kit::prelude::*;
 use gpui_kit::*;
 
+use super::hue_track::{color_at, segments};
 use super::MIN_TARGET;
 use crate::components::interact::Control;
 use crate::components::{IconName, IconSource, OnClick, SliderState, Tone, TypeStyled, icon, mix};
 use crate::inspect::Role;
 use crate::labels::fill;
+use crate::tokens::pick::{HUE_THUMB, HUE_THUMB_RING, HUE_TRACK};
 use crate::{Elevation, Kosmos, Labels};
 
 /// Stato di un [`QuickToggle`].
@@ -246,30 +248,41 @@ impl RenderOnce for QuickToggle {
 /// presa ampia, icona a sinistra e valore tabulare a destra.
 #[derive(IntoElement)]
 pub struct TouchSlider {
+    id: Option<ElementId>,
     state: Entity<SliderState>,
     icon: Option<IconSource>,
     label: SharedString,
     value_text: Option<SharedString>,
     tone: Tone,
     disabled: bool,
+    gradient: Option<Vec<Hsla>>,
     style: StyleRefinement,
 }
 
 impl TouchSlider {
     pub fn new(state: &Entity<SliderState>) -> Self {
         Self {
+            id: None,
             state: state.clone(),
             icon: None,
             label: SharedString::default(),
             value_text: None,
             tone: Tone::Accent,
             disabled: false,
+            gradient: None,
             style: StyleRefinement::default(),
         }
     }
 
     pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
         self.icon = Some(icon.into());
+        self
+    }
+
+    /// Id scelto dall'app, stabile fra un avvio e l'altro (prove, ispettore); senza, deriva dall'entità dello stato.
+    /// Unico nella finestra.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
         self
     }
 
@@ -294,6 +307,13 @@ impl TouchSlider {
         self.disabled = disabled;
         self
     }
+
+    /// Traccia a gradiente (fermate equidistanti, per la tinta [`hue_stops`](crate::hue_stops)) al posto del
+    /// riempimento: il pomello prende il colore del punto e la percentuale non si mostra, salvo [`Self::value_text`].
+    pub fn gradient(mut self, stops: impl IntoIterator<Item = Hsla>) -> Self {
+        self.gradient = Some(stops.into_iter().collect());
+        self
+    }
 }
 
 impl Styled for TouchSlider {
@@ -310,19 +330,24 @@ impl RenderOnce for TouchSlider {
             let st = self.state.read(cx);
             (st.percentage(), st.value().end())
         };
-        let shown: SharedString = self.value_text.unwrap_or_else(|| format!("{}%", (pct.end * 100.).round() as i32).into());
+        let gradient = self.gradient;
+        let shown: Option<SharedString> = self.value_text.or_else(|| gradient.is_none().then(|| format!("{}%", (pct.end * 100.).round() as i32).into()));
         let disabled = self.disabled;
         let off = |c: Hsla| if disabled { p.disabled_of(c, p.raised) } else { c };
         let fill_color = off(self.tone.color(&p));
         let track_bg = off(if k.high_contrast { p.line_strong } else { p.press });
         let rad = s.r_xl;
-        let track_h = sp.s2;
-        let thumb_d = sp.s6;
-        let ring = s.bar;
+        let gradient: Option<Vec<Hsla>> = gradient.map(|g| g.into_iter().map(off).collect());
+        let hue = gradient.as_ref().map(|g| color_at(g, pct.end));
+        let (track_h, thumb_d, ring) = match gradient {
+            Some(_) => (HUE_TRACK, HUE_THUMB, HUE_THUMB_RING),
+            None => (sp.s2, sp.s6, s.bar),
+        };
+        let ring_color = if gradient.is_some() { off(p.on_accent) } else { fill_color };
         let min_h = MIN_TARGET + sp.s3;
         let (state, label, icon_src, own) = (self.state.clone(), self.label.clone(), self.icon, self.style);
         let body_style = k.theme.type_scale.body;
-        let id = ElementId::NamedInteger("kosmos-touch-slider".into(), self.state.entity_id().as_u64());
+        let id = self.id.unwrap_or_else(|| ElementId::NamedInteger("kosmos-touch-slider".into(), self.state.entity_id().as_u64()));
 
         Control::new(id, self.label, Role::Slider)
             .own_press()
@@ -339,9 +364,9 @@ impl RenderOnce for TouchSlider {
                     .ml(-thumb_d * 0.5)
                     .size(thumb_d)
                     .rounded_full()
-                    .bg(off(face))
+                    .bg(hue.unwrap_or_else(|| off(face)))
                     .border(ring)
-                    .border_color(fill_color)
+                    .border_color(ring_color)
                     .shadow(p.shadow(Elevation::Card, s.card_shadow));
 
                 let mut box_el = div()
@@ -382,33 +407,37 @@ impl RenderOnce for TouchSlider {
                                             .w_full()
                                             .h(track_h)
                                             .rounded_full()
-                                            .bg(track_bg)
-                                            .child(
-                                                div()
-                                                    .absolute()
-                                                    .h_full()
-                                                    .left(relative(pct.start))
-                                                    .right(relative(1. - pct.end))
-                                                    .rounded_full()
-                                                    .bg(fill_color),
-                                            )
+                                            .map(|d| match &gradient {
+                                                Some(stops) => d.child(segments(stops)),
+                                                None => d.bg(track_bg).child(
+                                                    div()
+                                                        .absolute()
+                                                        .h_full()
+                                                        .left(relative(pct.start))
+                                                        .right(relative(1. - pct.end))
+                                                        .rounded_full()
+                                                        .bg(fill_color),
+                                                ),
+                                            })
                                             .child(thumb),
                                     ),
                             ),
                     )
-                    .child(
-                        div()
-                            .flex_none()
-                            .min_w(sp.s10)
-                            .flex()
-                            .justify_end()
-                            .type_style(body_style, None)
-                            .font_family(k.theme.fonts.mono)
-                            .tabular()
-                            .font_weight(FontWeight::MEDIUM)
-                            .text_color(off(p.fg))
-                            .child(shown),
-                    );
+                    .when_some(shown, |d, shown| {
+                        d.child(
+                            div()
+                                .flex_none()
+                                .min_w(sp.s10)
+                                .flex()
+                                .justify_end()
+                                .type_style(body_style, None)
+                                .font_family(k.theme.fonts.mono)
+                                .tabular()
+                                .font_weight(FontWeight::MEDIUM)
+                                .text_color(off(p.fg))
+                                .child(shown),
+                        )
+                    });
                 box_el.style().refine(&own);
                 box_el
             })

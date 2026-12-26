@@ -54,9 +54,6 @@ use wayland_protocols::wp::primary_selection::zv1::client::{
     zwp_primary_selection_device_manager_v1, zwp_primary_selection_device_v1,
     zwp_primary_selection_source_v1,
 };
-use wayland_protocols::wp::text_input::zv3::client::zwp_text_input_v3::{
-    ContentHint, ContentPurpose,
-};
 use wayland_protocols::wp::text_input::zv3::client::{
     zwp_text_input_manager_v3, zwp_text_input_v3,
 };
@@ -97,6 +94,7 @@ use crate::linux::{
         cursor::Cursor,
         serial::{ActivationContext, Serial, SerialKind, SerialTracker},
         session_lock::{self, SessionLock},
+        text_content::TextContent,
         to_shape,
         window::WaylandWindow,
     },
@@ -424,6 +422,7 @@ pub(crate) struct WaylandClientState {
     pub(super) session_lock: SessionLock,
     pub common: Rc<RefCell<LinuxCommon>>,
     ime_enabled: Option<bool>,
+    ime_content: TextContent,
 }
 
 struct DragState<DataOffer = wl_data_offer::WlDataOffer, Window = WaylandWindowStatePtr> {
@@ -818,17 +817,23 @@ impl WaylandClientStatePtr {
         true
     }
 
-    pub fn enable_ime(&self) {
+    /// Enables text input for a field that holds `content`. Enabled already, it starts over with
+    /// the new content, as the protocol asks when the focus moves to another field.
+    pub fn enable_ime(&self, content: TextContent) {
         let client = self.get_client();
         let mut state = client.borrow_mut();
         state.ime_enabled = Some(true);
+        state.ime_content = content;
+        state.composing = false;
+        state.ime_pre_edit = None;
         state.last_ime_cursor_rectangle = None;
         let Some(text_input) = state.text_input.take() else {
             return;
         };
 
         text_input.enable();
-        text_input.set_content_type(ContentHint::None, ContentPurpose::Normal);
+        let (hint, purpose) = content.to_wayland();
+        text_input.set_content_type(hint, purpose);
         let mut cursor_rectangle = None;
         if let Some(window) = state.keyboard_focused_window.clone() {
             drop(state);
@@ -858,6 +863,11 @@ impl WaylandClientStatePtr {
     pub fn ime_enabled(&self) -> Option<bool> {
         let client = self.get_client();
         client.borrow().ime_enabled
+    }
+
+    /// The content the last [`Self::enable_ime`] declared.
+    pub fn ime_content(&self) -> TextContent {
+        self.get_client().borrow().ime_content
     }
 
     pub fn update_ime_position(&self, bounds: Bounds<Pixels>) {
@@ -1261,6 +1271,7 @@ impl WaylandConnection {
             },
             registrations: Vec::new(),
             ime_enabled: None,
+            ime_content: TextContent::default(),
         }));
 
         // From here on, `Drop` removes whatever was registered if a later step fails.
@@ -2499,8 +2510,9 @@ impl Dispatch<zwp_text_input_v3::ZwpTextInputV3, ()> for WaylandClientStatePtr {
         let mut state = client.borrow_mut();
         match event {
             zwp_text_input_v3::Event::Enter { .. } => {
+                let window = state.keyboard_focused_window.clone();
                 drop(state);
-                this.enable_ime();
+                this.enable_ime(window.map(|on| on.text_content()).unwrap_or_default());
             }
             zwp_text_input_v3::Event::Leave { .. } => {
                 drop(state);
@@ -2765,7 +2777,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
                                 drop(state);
                                 // text_input_v3 don't have something like a reset function
                                 this.disable_ime();
-                                this.enable_ime();
+                                this.enable_ime(window.text_content());
                                 window.handle_ime(ImeInput::UnmarkText);
                                 state = client.borrow_mut();
                             } else if let (Some(text), Some(compose)) =

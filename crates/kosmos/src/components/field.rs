@@ -1,4 +1,4 @@
-use gpui_kit::component::input::Input;
+use gpui_kit::component::input::{Input, InputContentType};
 use gpui_kit::component::{Sizable, Size};
 pub use gpui_kit::component::input::InputState;
 use gpui_kit::prelude::*;
@@ -9,6 +9,7 @@ use std::rc::Rc;
 
 use super::field_chips::{example_chip, unit_chip};
 use super::interact::focus_ring;
+use super::text_purpose::{TextContent, TextPurpose};
 use super::{IconButton, IconName, IconSource, icon, set_keyboard_target, use_example_visible};
 use crate::{Elevation, Kosmos, Labels};
 use crate::inspect::{Inspect, Probe, Role};
@@ -33,11 +34,13 @@ pub struct Field {
     trailing: Option<AnyElement>,
     keyboard: bool,
     label: Option<SharedString>,
+    purpose: TextPurpose,
+    sensitive: bool,
 }
 
 impl Field {
     pub fn new(state: &Entity<InputState>) -> Self {
-        Self { state: state.clone(), icon: None, width: None, invalid: false, clearable: false, revealable: false, disabled: false, full_width: false, unit: None, example: None, on_use_example: None, tall: false, trailing: None, keyboard: false, label: None }
+        Self { state: state.clone(), icon: None, width: None, invalid: false, clearable: false, revealable: false, disabled: false, full_width: false, unit: None, example: None, on_use_example: None, tall: false, trailing: None, keyboard: false, label: None, purpose: TextPurpose::Text, sensitive: false }
     }
 
     /// Campo da ricerca di pagina: 56 px, testo nel ruolo `lead`, icona di 21 px, raggio `r_lg` e superficie in rilievo
@@ -51,6 +54,19 @@ impl Field {
     /// serve, il nome è la sua etichetta; da solo (ricerche, celle, campi in riga) lo dà l'app, di solito da `Labels`.
     pub fn label(mut self, l: impl Into<SharedString>) -> Self {
         self.label = Some(l.into());
+        self
+    }
+
+    /// A cosa serve il campo, per la tastiera a schermo del sistema. Un campo mascherato è una password (o un PIN, se numerico)
+    /// anche senza dirlo; se l'app lo smaschera da sé, senza `revealable`, deve dichiarare `Password`.
+    pub fn purpose(mut self, purpose: TextPurpose) -> Self {
+        self.purpose = purpose;
+        self
+    }
+
+    /// Testo che la tastiera non deve ricordare né suggerire (numero di carta, dato sanitario). I segreti lo sono già.
+    pub fn sensitive(mut self, sensitive: bool) -> Self {
+        self.sensitive = sensitive;
         self
     }
 
@@ -141,13 +157,18 @@ impl RenderOnce for Field {
         if in_input && self.keyboard {
             set_keyboard_target(&self.state, window, cx);
         }
+        let content = TextContent::new(self.purpose, self.sensitive, self.revealable || self.state.read(cx).presentation().is_masked());
+        if in_input {
+            content.declare(&self.state.read(cx).focus_handle(cx), window);
+        }
         // Per rimascherare serve sapere se il focus è nel campo o nell'occhio: la radice li contiene entrambi.
         let inside = self.revealable.then(|| window.use_keyed_state(("campo-rivela-focus", self.state.entity_id().as_u64() as usize), cx, |_, cx| cx.focus_handle()).read(cx).clone());
         // Il campo resta attivo anche col fuoco sull'occhio.
         let focused = in_input || (!self.disabled && inside.as_ref().is_some_and(|h| h.contains_focused(window, cx)));
         let raised = self.tall && p.has_surface_gradient();
         let off = |c: Hsla| if self.disabled { p.disabled_of(c, p.surface) } else { c };
-        div()
+        // `content_type`: senza, `Input` dà il valore ai lettori di schermo appena il campo è mostrato.
+        let field = div()
             .flex()
             .items_center()
             .gap(sp.s2)
@@ -165,7 +186,12 @@ impl RenderOnce for Field {
             .when(self.tall && p.top_highlight.a > 0., |d| d.child(div().absolute().top_0().left(radius).right(radius).h(s.hairline).bg(p.top_highlight)))
             .border_1()
             .border_color(off(if self.invalid { p.err } else if focused { p.accent } else { p.line_strong }))
-            .probe(|| Probe::new(Role::TextInput).text(probe_text(&self.state, cx)).focused(focused).interactive(true).invalid(self.invalid).label(self.label.clone().unwrap_or_default()).focusable(!self.disabled).disabled(self.disabled))
+            .probe(|| {
+                let probe = Probe::new(Role::TextInput);
+                // Di un segreto non si dice nulla, nemmeno la lunghezza.
+                let probe = if content.is_secret() { probe } else { probe.text(self.state.read(cx).value()) };
+                probe.focused(focused).interactive(true).invalid(self.invalid).label(self.label.clone().unwrap_or_default()).focusable(!self.disabled).disabled(self.disabled)
+            })
             .type_style(if self.tall { k.theme.type_scale.lead } else { k.theme.type_scale.body }, None)
             .text_color(off(p.fg))
             .map(|d| match (self.width, self.full_width) {
@@ -174,7 +200,7 @@ impl RenderOnce for Field {
                 (None, false) => d.flex_1().min_w(s.control_h * 4.),
             })
             .when_some(self.icon, |d, name| d.child(icon(name).size(if self.tall { s.icon + sp.s0_5 } else { s.icon }).color(off(p.fg3))))
-            .child(div().flex_1().min_w_0().child(Input::new(&self.state).appearance(false).disabled(self.disabled).when(self.tall, |i| i.with_size(Size::Large).type_style(k.theme.type_scale.lead, None))))
+            .child(div().flex_1().min_w_0().child(Input::new(&self.state).appearance(false).when(content.is_secret(), |i| i.content_type(InputContentType::Password)).disabled(self.disabled).when(self.tall, |i| i.with_size(Size::Large).type_style(k.theme.type_scale.lead, None))))
             .when_some(self.unit, |d, u| d.child(unit_chip(u, &k, &p)))
             .when_some(self.example.filter(|e| use_example_visible(&self.state.read(cx).value(), Some(e)) && !self.disabled), |d, e| {
                 let (state, then) = (self.state.clone(), self.on_use_example.clone());
@@ -206,12 +232,7 @@ impl RenderOnce for Field {
                 let (name, label) = if shown { (IconName::EyeOff, labels.conceal.clone()) } else { (IconName::Eye, labels.reveal.clone()) };
                 d.child(IconButton::new(eye_id, name, label).side(Some(s.control_h_xs)).active(shown).disabled(self.disabled).on_click(move |_, w, cx| state.update(cx, |s, cx| s.toggle_masked(w, cx)))) // componente: IconButton
             })
-            .children(self.trailing)
+            .children(self.trailing);
+        if content.is_secret() { crate::inspect::secret_area(field) } else { field.into_any_element() }
     }
-}
-
-/// Il testo che l'ispettore e le tecnologie assistive leggono: mascherato, solo la lunghezza, mai il segreto.
-fn probe_text(state: &Entity<InputState>, cx: &App) -> SharedString {
-    let s = state.read(cx);
-    if s.presentation().is_masked() { "•".repeat(s.value().chars().count()).into() } else { s.value() }
 }

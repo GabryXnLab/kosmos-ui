@@ -1,8 +1,9 @@
 //! Il lato GPUI delle prove: una scena per prova, scelta da `SCENE`; ciò che accade esce su stdout dopo `MARK`.
 
 use gpui_kit::{
-    App, AppContext as _, AsyncApp, Context, Entity, InteractiveElement as _, IntoElement,
-    ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window, div, px, rgb,
+    App, AppContext as _, AsyncApp, Context, Decorations, Entity, InteractiveElement as _,
+    IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window,
+    WindowOptions, div, px, rgb,
 };
 use kosmos_shell::{Edge, EventPump, LayerSurface, WaylandLink};
 use wayland_client::protocol::wl_callback::{self, WlCallback};
@@ -27,6 +28,13 @@ fn client() {
         ),
         "touch" => open(LayerSurface::sheet("prova-tocco"), Scene::Click, cx),
         "link" => open(LayerSurface::sheet("prova-coda"), Scene::Link(None), cx),
+        "frame-layer" => frame(
+            LayerSurface::sheet("prova-cornice")
+                .window_options()
+                .expect("misure valide"),
+            cx,
+        ),
+        "frame-window" => frame(WindowOptions::default(), cx),
         #[cfg(feature = "raw-touch")]
         "raw" => open(LayerSurface::sheet("prova-dita"), Scene::Raw(None), cx),
         #[cfg(feature = "raw-touch")]
@@ -34,8 +42,14 @@ fn client() {
             gpui_kit::init(cx);
             kosmos::install(kosmos::presets::athena(), true, cx);
             kosmos::inspect::set_active(true);
-            open(LayerSurface::sheet("prova-tastiera"), Scene::Keyboard(None), cx);
+            open(
+                LayerSurface::sheet("prova-tastiera"),
+                Scene::Keyboard(None),
+                cx,
+            );
         }
+        #[cfg(feature = "text-content")]
+        "fields" => crate::fields::open(cx),
         #[cfg(feature = "session-lock")]
         "lock" => lock(cx),
         other => panic!("scena sconosciuta: {other}"),
@@ -84,6 +98,23 @@ fn open(surface: LayerSurface, scene: Scene, cx: &mut App) {
             view
         })
         .expect("misure valide");
+    cx.spawn(async move |_| {
+        if let Err(error) = opened.await {
+            say(format_args!("finestra non aperta: {error:#}"));
+        }
+    })
+    .detach();
+}
+
+/// Dice chi la finestra crede debba disegnarle la cornice: è ciò che legge la `Root` di gpui-component.
+fn frame(options: WindowOptions, cx: &mut App) {
+    let opened = cx.open_window(options, |window, cx| {
+        say(match window.window_decorations() {
+            Decorations::Server => "decorations server",
+            Decorations::Client { .. } => "decorations client",
+        });
+        cx.new(|_| View(Scene::Fill))
+    });
     cx.spawn(async move |_| {
         if let Err(error) = opened.await {
             say(format_args!("finestra non aperta: {error:#}"));
@@ -194,7 +225,9 @@ fn tell_keys(window: &Window) {
     window.on_next_frame(|window, _| {
         let nodes = kosmos::inspect::nodes();
         let center = |key: &str| {
-            let node = nodes.iter().find(|node| node.probe.text.as_deref() == Some(key));
+            let node = nodes
+                .iter()
+                .find(|node| node.probe.text.as_deref() == Some(key));
             node.map(|node| node.bounds.center())
         };
         match (center("q"), center("w")) {

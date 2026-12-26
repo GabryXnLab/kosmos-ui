@@ -1,6 +1,6 @@
 # Kosmos · theme
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 11 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 13 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `install`
 
@@ -48,6 +48,16 @@ Sostituisce il tema dell'app a caldo e ridisegna tutte le finestre una volta: as
 
 ```rust
 pub fn replace_theme(theme: Theme, cx: &mut App) {
+```
+
+### `set_accent`
+
+`kosmos::set_accent` · `crates/kosmos/src/theme.rs`
+
+Accento a caldo, scelto dall'utente nell'app o nel sistema; `None` torna a quello del tema. Qualunque tinta va bene: se ne sposta la luminosità finché si legge ([`Theme::with_accent`]), anche con l'alto contrasto e in qualunque ordine rispetto a tema, aspetto, contrasto e scala. Con [`crate::SystemOptions::follow_accent`] quello del sistema torna a ogni cambio delle sue preferenze.
+
+```rust
+pub fn set_accent(accent: Option<Hsla>, cx: &mut App) {
 ```
 
 ### `set_accessibility`
@@ -129,6 +139,21 @@ pub struct ThemeRecipe {
 }  // campi non pub omessi
     // Il tema completo, chiaro e scuro, con testi e stati ≥ 4,5:1 sui livelli.
     pub fn theme(&self) -> Theme {
+```
+
+### `ThemeScope`
+
+`kosmos::ThemeScope` · `crates/kosmos/src/theme/scope.rs`
+
+I componenti Kosmos dentro il figlio si disegnano con il tema, l'accento o l'aspetto dati; contrasto, scala del testo e profilo restano quelli in uso.  Non raggiunge ciò che è fuori dalla disposizione del figlio: overlay differiti (popover, tooltip), viste in cache, i widget di gpui-component (hanno il loro tema) e i valori che l'app legge da `Kosmos::get` mentre compone, prima di passare il figlio. Un'app che osserva il global `Kosmos` sarebbe avvisata a ogni fotogramma.
+
+```rust
+pub struct ThemeScope {
+}  // campi non pub omessi
+    pub fn new(child: impl IntoElement) -> Self {
+    pub fn theme(mut self, theme: Theme) -> Self {
+    pub fn accent(mut self, accent: Hsla) -> Self {
+    pub fn dark(mut self, dark: bool) -> Self {
 ```
 
 ### `window_size`

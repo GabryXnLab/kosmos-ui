@@ -3,16 +3,25 @@
 //! (lavapipe o llvmpipe, che presentano su `wl_shm`).
 //!
 //! `cargo test -p kosmos-shell --test esterni`: layer-shell e connessione.
-//! Tocco, dita e blocco vogliono la patch (patches/README.md):
+//! Tocco, dita, blocco e scopo dei campi vogliono la patch (patches/README.md):
 //! (quel `--config` riscrive Cargo.lock: rimetterlo com'era dopo la prova)
-//! `cargo test -p kosmos-shell --features session-lock,raw-touch --test esterni
+//! `cargo test -p kosmos-shell --features session-lock,raw-touch,text-content --test esterni
 //!   --config 'patch.crates-io.gpui_platform_linux.path="patches/gpui_platform_linux"'`
 #![cfg(target_os = "linux")]
 
 mod client;
-// Tocco e blocco si provano solo con la patch: senza le sue feature quegli ordini non partono.
-#[cfg_attr(not(all(feature = "session-lock", feature = "raw-touch")), allow(dead_code))]
+// Tocco, blocco e campi si provano solo con la patch: senza le sue feature quegli ordini non partono.
+#[cfg_attr(
+    not(all(
+        feature = "session-lock",
+        feature = "raw-touch",
+        feature = "text-content"
+    )),
+    allow(dead_code)
+)]
 mod compositor;
+#[cfg(feature = "text-content")]
+mod fields;
 
 use std::io::{BufRead, BufReader};
 use std::process::{Child, Command, Stdio};
@@ -43,7 +52,10 @@ impl Drop for Client {
 
 impl Session {
     fn start(scene: &str) -> Self {
-        let compositor = Compositor::start();
+        Self::start_on(Compositor::start(), scene)
+    }
+
+    fn start_on(compositor: Compositor, scene: &str) -> Self {
         let mut child = Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "client::client", "--ignored", "--nocapture"])
             .env(client::SCENE, scene)
@@ -119,6 +131,18 @@ fn a_private_queue_on_gpui_s_connection_gets_its_events() {
     session.said("sync 1");
     // Il secondo parte da un compito GPUI più tardi, quando la coda è già ferma ad aspettare.
     session.said("sync 2");
+}
+
+// Con la `Root`, le decorazioni del client disegnano ombra e bordo e spostano il contenuto di 20 px.
+#[cfg(feature = "session-lock")]
+#[test]
+fn a_layer_surface_has_no_frame_to_draw() {
+    Session::start("frame-layer").said("decorations server");
+}
+
+#[test]
+fn a_window_without_server_decorations_still_draws_its_frame() {
+    Session::start("frame-window").said("decorations client");
 }
 
 // Il tocco esiste solo nella copia patchata, che la feature `session-lock` implica.
@@ -247,4 +271,47 @@ fn two_overlapping_fingers_type_two_letters_on_the_keyboard() {
         .lines
         .recv_timeout(Duration::from_millis(600));
     assert!(extra.is_err(), "riga di troppo: {extra:?}");
+}
+
+#[cfg(feature = "text-content")]
+#[test]
+fn the_input_method_learns_what_each_focused_field_holds() {
+    use wayland_protocols::wp::text_input::zv3::server::zwp_text_input_v3::{
+        ContentHint, ContentPurpose,
+    };
+    let session = Session::start_on(Compositor::start_with_keyboard(), "fields");
+    session.wait("il primo fotogramma", |event| {
+        matches!(event, Event::Mapped).then_some(())
+    });
+    session.compositor.focus();
+    let secret = ContentHint::HiddenText | ContentHint::SensitiveData;
+    let mut last = None;
+    for (field, expected) in [
+        (
+            "mascherato, senza dirlo",
+            (secret, ContentPurpose::Password),
+        ),
+        ("testo", (ContentHint::None, ContentPurpose::Normal)),
+        ("email", (ContentHint::None, ContentPurpose::Email)),
+        ("PIN", (secret, ContentPurpose::Pin)),
+        (
+            "dato sensibile",
+            (ContentHint::SensitiveData, ContentPurpose::Normal),
+        ),
+        ("con l'occhio", (secret, ContentPurpose::Password)),
+    ] {
+        if last.is_some() {
+            session.compositor.touch_down(0, 240.0, 700.0);
+            session.compositor.touch_up(0);
+        }
+        // Il primo tipo diverso da quello di prima: uno di passaggio, anche per un attimo, fa fallire.
+        let told = session.wait(field, |event| match event {
+            Event::TextInput(hint, purpose) if last != Some((*hint, *purpose)) => {
+                Some((*hint, *purpose))
+            }
+            _ => None,
+        });
+        assert_eq!(told, expected, "campo: {field}");
+        last = Some(told);
+    }
 }

@@ -16,6 +16,9 @@ doctest = false
 session-lock = ["dep:gpui_platform_linux", "dep:log"]
 # Ogni dito di una finestra prima del riconoscitore di GPUI (tastiera a schermo). Vuole la stessa copia.
 raw-touch = ["dep:gpui_platform_linux", "dep:log"]
+# Solo per le prove di questo crate: lo scopo dei campi di kosmos contro il compositore di prova. Un'app accende
+# `text-content` di kosmos. Vuole la stessa copia.
+text-content = ["kosmos/text-content"]
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui-kit.workspace = true
@@ -32,7 +35,7 @@ log = { version = "0.4", optional = true }
 [target.'cfg(target_os = "linux")'.dev-dependencies]
 tempfile = "3"
 wayland-server = { version = "0.31", default-features = false }
-wayland-protocols = { version = "0.32", default-features = false, features = ["server", "staging"] }
+wayland-protocols = { version = "0.32", default-features = false, features = ["server", "staging", "unstable"] }
 wayland-protocols-wlr = { version = "0.3", default-features = false, features = ["server"] }
 # La tastiera a schermo, per provarla coi tocchi grezzi: la libreria non dipende da kosmos.
 kosmos = { path = "../kosmos", default-features = false }

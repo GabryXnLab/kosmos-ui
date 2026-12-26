@@ -1,6 +1,54 @@
 # Kosmos · touch
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 37 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 53 simboli; indice in [INDICE.md](INDICE.md).
+
+### `ActivityPill`
+
+`kosmos::ActivityPill` · `crates/kosmos/src/touch/home/activity.rs`
+
+Pastiglia di un'attività in corso: punto d'accento, nome e cifre (il tempo che resta). Si tocca su almeno 48×48.  Il nome accessibile è «nome, cifre»; testo e cifre sono dell'app.
+
+```rust
+pub struct ActivityPill {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, text: impl Into<SharedString>, digits: impl Into<SharedString>) -> Self {
+    // Cosa succede toccandola (aprire la tendina).
+    pub fn on_click(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+```
+
+### `AppGrid`
+
+`kosmos::touch::AppGrid` · `crates/kosmos/src/touch/home/app_grid.rs`
+
+Griglia di [`AppIcon`] a celle uguali divisa in pagine: colonne, spazi e margini dalla classe di larghezza della finestra ([`AppMetrics`]), tante righe quante ne stanno nel contenitore, che deve avere un'altezza. Le pagine si sfogliano come in [`PageView`], che costruisce solo quelle in vista; dentro una pagina le icone sono una sola fermata di Tab, percorsa con le frecce in ordine di lettura.  Una pagina sola sta al centro in verticale; con più pagine tutte hanno le stesse righe, così le icone non cambiano altezza da una all'altra. La pagina corrente è dell'app (`page`, `on_page`).
+
+```rust
+pub struct AppGrid {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, apps: impl IntoIterator<Item = AppIcon>) -> Self {
+    pub fn page(mut self, i: usize) -> Self {
+    // Chiamata con la pagina scelta, mai con la corrente.
+    pub fn on_page(mut self, f: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+```
+
+### `AppIcon`
+
+`kosmos::touch::AppIcon` · `crates/kosmos/src/touch/home/app_icon.rs`
+
+Icona di app: il disegno ritagliato nella sagoma, con bordo di luce e ombra, l'etichetta sotto e il distintivo. Misure dalla classe di larghezza della finestra ([`AppMetrics`]).  `art` è il percorso di un'immagine (PNG, SVG…) già risolto da chi la usa: un quadrato pieno, senza ritaglio né bordo, che mette Kosmos. Lettura, decodifica e composizione stanno in sottofondo; finché non sono pronte, e se il file non si legge, resta un tondo pieno.
+
+```rust
+pub struct AppIcon {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, name: impl Into<SharedString>, art: impl Into<Arc<Path>>) -> Self {
+    // Conteggio nel distintivo; 0 = nessun distintivo, oltre 99 si legge «99+».
+    pub fn badge(mut self, n: u32) -> Self {
+    // Nome accessibile per intero («Posta, 3 non lette»); senza, nome e conteggio.
+    pub fn spoken(mut self, s: impl Into<SharedString>) -> Self {
+    // Come sta in un dock: più piccola e senza etichetta.
+    pub fn docked(mut self) -> Self {
+    pub fn on_click(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+```
 
 ### `AxisDrag`
 
@@ -44,6 +92,20 @@ pub struct AxisDrag {
     pub fn tick(&mut self, now: Instant) -> bool {
 ```
 
+### `Backdrop`
+
+`kosmos::Backdrop` · `crates/kosmos/src/touch/home/wallpaper.rs`
+
+Sfondo sotto il contenuto. Le [`super::GlassSurface`] che contiene ne mostrano la copia sfocata; i testi del tema vi si leggono sempre, perché uno sfondo troppo vicino al loro colore si vela da sé.
+
+```rust
+pub struct Backdrop {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, wallpaper: &Wallpaper) -> Self {
+    // Angoli tondi dello sfondo, per un'anteprima in un riquadro (raggio da `Shape`). Ritaglia solo l'immagine:
+    pub fn corner_radius(mut self, radius: Pixels) -> Self {
+```
+
 ### `BottomSheet`
 
 `kosmos::BottomSheet` · `crates/kosmos/src/touch/bottom_sheet.rs`
@@ -83,6 +145,23 @@ pub enum Cap {
     Layer(Layer),
     Language,
 }
+```
+
+### `ColorSwatch`
+
+`kosmos::ColorSwatch` · `crates/kosmos/src/touch/color_swatch.rs`
+
+Cerchio pieno del colore dato su un bersaglio da dito. Il nome del colore è obbligatorio: è tutto ciò che si annuncia. In un `interact::FocusGroup` le frecce passano da un pallino all'altro.
+
+```rust
+pub struct ColorSwatch {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, color: Hsla, name: impl Into<SharedString>) -> Self {
+    // Lo stato lo tiene l'app.
+    pub fn selected(mut self, selected: bool) -> Self {
+    pub fn disabled(mut self, disabled: bool) -> Self {
+    // Tocco, clic, Invio o Spazio.
+    pub fn on_press(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
 ```
 
 ### `drag_frame`
@@ -171,6 +250,67 @@ Velocità oltre cui il rilascio è un lancio e va almeno all'arresto successivo 
 pub const FLING: f32 = 400.;
 ```
 
+### `GlassSurface`
+
+`kosmos::GlassSurface` · `crates/kosmos/src/touch/home/glass.rs`
+
+Vetro su un `Backdrop`. Sfondo sfocato, tinta, filo di luce, angoli continui e ombra.  Da ferma è una sola immagine, calcolata in sottofondo quando cambiano posto, misura o tema. Mentre si muove, o finché quell'immagine non è pronta, sono due: il ritaglio della copia sfocata e la cornice (tinta, luce, bordo, ombra), che non dipende dal posto. Il disegno non aspetta mai un calcolo. Fuori da un `Backdrop` è una superficie piena. Si dispone come un `div` (accetta gli stili di disposizione); il fondo lo disegna lei.
+
+```rust
+pub struct GlassSurface {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>) -> Self {
+    pub fn kind(mut self, kind: Glass) -> Self {
+```
+
+### `HomeDock`
+
+`kosmos::HomeDock` · `crates/kosmos/src/touch/home/dock.rs`
+
+Dock flottante in vetro ([`Glass::Dock`]; il vetro si vede dentro un [`crate::Backdrop`]). Si dispone in una riga larga quanto il contenitore: sul telefono la riempie e distribuisce gli elementi, altrimenti abbraccia il contenuto al centro. La classe di larghezza è quella della finestra. Le recenti, col loro filo, compaiono solo oltre il telefono.  Gli elementi arrivano già pronti e restano com'erano: bersaglio, fuoco e nome accessibile sono loro (di solito icone di lato [`HomeDockMetrics::icon`]). I controlli di Kosmos che stanno in un gruppo, come le icone di app, qui hanno una sola fermata di Tab e si percorrono con frecce, Home e Fine.
+
+```rust
+pub struct HomeDock {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>) -> Self {
+    // Le preferite, prima del filo.
+    pub fn items(mut self, items: impl IntoIterator<Item = impl IntoElement>) -> Self {
+    // Le recenti, dopo il filo.
+    pub fn recents(mut self, items: impl IntoIterator<Item = impl IntoElement>) -> Self {
+```
+
+### `ImageViewer`
+
+`kosmos::ImageViewer` · `crates/kosmos/src/touch/image_viewer/view.rs`
+
+Un'immagine a tutta la sua area (che deve avere un'altezza) con zoom e trascinamento: doppio tocco o Invio adattano e ingrandiscono, `+` `-` `0` la scala, le frecce spostano. Ad immagine adattata, sfogliare di lato col dito o con ← → emette [`ImageViewerEvent`]. I comandi sovrapposti al visore devono essere `occlude()`, o il dito resta suo. L'immagine va ridotta dall'app entro il lato massimo di texture della GPU.
+
+```rust
+pub struct ImageViewer {
+}  // campi non pub omessi
+    // `name` è il nome accessibile dell'immagine.
+    pub fn new(image: Arc<RenderImage>, name: impl Into<SharedString>, cx: &mut Context<Self>) -> Self {
+    // Un'altra immagine, adattata. La precedente esce dalla memoria della GPU.
+    pub fn set_image(&mut self, image: Arc<RenderImage>, name: impl Into<SharedString>, window: &mut Window, cx: &mut Context<Self>) {
+    // Ingrandimento rispetto all'immagine adattata, quello di arrivo se è in corso un'animazione.
+    pub fn zoom(&self) -> f32 {
+    // Un tocco grezzo (posizione in coordinate di finestra), prima del riconoscitore di GPUI: serve al pinch, un dito
+    pub fn touch(&mut self, id: TouchId, phase: TouchPhase, position: Point<Pixels>, _window: &mut Window, cx: &mut Context<Self>) -> bool {
+```
+
+### `ImageViewerEvent`
+
+`kosmos::ImageViewerEvent` · `crates/kosmos/src/touch/image_viewer/mod.rs`
+
+Ciò che il visore chiede all'app: un'altra immagine (da passare a [`ImageViewer::set_image`]).
+
+```rust
+pub enum ImageViewerEvent {
+    Previous,
+    Next,
+}
+```
+
 ### `ITALIAN`
 
 `kosmos::touch::keyboard::ITALIAN` · `crates/kosmos/src/touch/keyboard/layouts.rs`
@@ -254,6 +394,18 @@ pub enum Layer {
 }
 ```
 
+### `LockClock`
+
+`kosmos::LockClock` · `crates/kosmos/src/touch/home/lock_clock.rs`
+
+Cifre a larghezza fissa e spaziatura stretta: al cambio di minuto non si muove nulla. La misura segue la classe di larghezza della finestra. Si annuncia come un'etichetta sola con l'ora intera.
+
+```rust
+pub struct LockClock {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, time: impl Into<SharedString>) -> Self {
+```
+
 ### `LONG_PRESS`
 
 `kosmos::touch::keyboard::LONG_PRESS` · `crates/kosmos/src/touch/keyboard/model.rs`
@@ -311,6 +463,34 @@ pub struct NotificationAction {
     pub fn primary(mut self) -> Self {
 ```
 
+### `NotificationCard`
+
+`kosmos::NotificationCard` · `crates/kosmos/src/touch/home/notification_card.rs`
+
+Scheda di notifica in vetro, da mettere su un [`Backdrop`](super::Wallpaper).  Con [`on_dismiss`](Self::on_dismiss) si scarta trascinandola di lato. Da tastiera o con un lettore di schermo compare il pulsante che fa lo stesso; al tocco non si vede.
+
+```rust
+pub struct NotificationCard {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, app: impl Into<SharedString>) -> Self {
+    pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
+    // Colore del glifo: `Palette::series(i)`.
+    pub fn series(mut self, i: usize) -> Self {
+    pub fn time(mut self, time: impl Into<SharedString>) -> Self {
+    // In grassetto, davanti al testo.
+    pub fn title(mut self, title: impl Into<SharedString>) -> Self {
+    pub fn body(mut self, body: impl Into<SharedString>) -> Self {
+    // Righe oltre cui titolo e testo si troncano coi puntini.
+    pub fn lines(mut self, lines: usize) -> Self {
+    pub fn action(mut self, label: impl Into<SharedString>, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    // Contenuto nascosto (schermo bloccato): `placeholder`, dato dall'app, prende il posto di titolo e testo, e le
+    pub fn hidden(mut self, placeholder: impl Into<SharedString>) -> Self {
+    // Tocco sulla scheda, fuori dalle azioni.
+    pub fn on_open(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    // Scartata: chi lo riceve toglie la scheda dall'elenco.
+    pub fn on_dismiss(mut self, f: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+```
+
 ### `Outcome`
 
 `kosmos::touch::keyboard::Outcome` · `crates/kosmos/src/touch/keyboard/model.rs`
@@ -350,6 +530,24 @@ Indice dell'arresto (`stops` crescenti) dove posarsi: il più vicino al punto in
 
 ```rust
 pub fn pick_stop(stops: &[f32], position: f32, velocity: f32) -> usize {
+```
+
+### `PinPad`
+
+`kosmos::PinPad` · `crates/kosmos/src/touch/home/pin_pad.rs`
+
+Tre colonne di tasti tondi, `0` al centro dell'ultima riga e la cancellazione alla sua destra.  Un tocco o un clic non spostano il fuoco: l'ultimo tasto premuto non resta segnato. Con Tab il fuoco si muove come su ogni pulsante.
+
+```rust
+pub struct PinPad {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>) -> Self {
+    // Una cifra da `'0'` a `'9'` per ogni tocco.
+    pub fn on_digit(mut self, f: impl Fn(char, &mut Window, &mut App) + 'static) -> Self {
+    // Mostra il tasto che cancella l'ultima cifra.
+    pub fn on_delete(mut self, f: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+    // Verifica in corso o attesa dopo troppi tentativi: i tasti restano visibili e non rispondono.
+    pub fn disabled(mut self, disabled: bool) -> Self {
 ```
 
 ### `PullToRefresh`
@@ -400,6 +598,23 @@ Intervallo della ripetizione di «cancella».
 pub const REPEAT_EVERY: Duration = Duration::new(0, 60_000_000);
 ```
 
+### `RoundButton`
+
+`kosmos::RoundButton` · `crates/kosmos/src/touch/home/round_button.rs`
+
+Cerchio di vetro con il glifo al centro; il bersaglio è l'intero cerchio. Il nome è obbligatorio: è ciò che si annuncia al posto dell'icona.
+
+```rust
+pub struct RoundButton {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, icon: impl Into<IconSource>, name: impl Into<SharedString>) -> Self {
+    // Fa del pulsante un interruttore: acceso si riempie dell'accento. Lo stato lo tiene l'app.
+    pub fn active(mut self, active: bool) -> Self {
+    pub fn disabled(mut self, disabled: bool) -> Self {
+    // Tocco, clic, Invio o Spazio.
+    pub fn on_press(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+```
+
 ### `ROW_UNITS`
 
 `kosmos::touch::keyboard::ROW_UNITS` · `crates/kosmos/src/touch/keyboard/model.rs`
@@ -428,6 +643,40 @@ L'inverso di [`rubber_band`]: dove sarebbe il dito, per afferrare senza salti un
 
 ```rust
 pub fn rubber_band_inverse(shown: f32, min: f32, max: f32, dimension: f32) -> f32 {
+```
+
+### `SearchPill`
+
+`kosmos::SearchPill` · `crates/kosmos/src/touch/home/search.rs`
+
+Campo di ricerca a pillola in vetro. Lo stato (testo, segnaposto, eventi) è dell'app.  Il nome accessibile è il segnaposto dello stato; se è vuoto il componente vi mette il «Cerca» di [`Labels`].
+
+```rust
+pub struct SearchPill {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, state: &Entity<InputState>) -> Self {
+    // Etichetta breve in coda, dentro la pillola (dove si cerca: «Locale»).
+    pub fn accessory(mut self, text: impl Into<SharedString>) -> Self {
+```
+
+### `SelectTile`
+
+`kosmos::SelectTile` · `crates/kosmos/src/touch/select_tile.rs`
+
+Campioni di colore, titolo e riga di spiegazione, centrati; il bersaglio è tutto il riquadro. Si dispone in una riga o griglia dell'app (riempie la sua cella), e in un `interact::FocusGroup` le frecce passano fra i riquadri.
+
+```rust
+pub struct SelectTile {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, title: impl Into<SharedString>) -> Self {
+    pub fn detail(mut self, detail: impl Into<SharedString>) -> Self {
+    // Pallini di anteprima sopra il titolo (fondo e accento del tema offerto); solo decorativi.
+    pub fn colors(mut self, colors: impl IntoIterator<Item = Hsla>) -> Self {
+    // Lo stato lo tiene l'app.
+    pub fn selected(mut self, selected: bool) -> Self {
+    pub fn disabled(mut self, disabled: bool) -> Self {
+    // Tocco, clic, Invio o Spazio.
+    pub fn on_press(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
 ```
 
 ### `Shift`
@@ -549,12 +798,16 @@ pub struct TouchSlider {
 }  // campi non pub omessi
     pub fn new(state: &Entity<SliderState>) -> Self {
     pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
+    // Id scelto dall'app, stabile fra un avvio e l'altro (prove, ispettore); senza, deriva dall'entità dello stato.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
     // Nome accessibile del cursore.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
     // Testo mostrato a destra; senza, mostra la percentuale tabulare (`72%`).
     pub fn value_text(mut self, text: impl Into<SharedString>) -> Self {
     pub fn tone(mut self, tone: Tone) -> Self {
     pub fn disabled(mut self, disabled: bool) -> Self {
+    // Traccia a gradiente (fermate equidistanti, per la tinta [`hue_stops`](crate::hue_stops)) al posto del
+    pub fn gradient(mut self, stops: impl IntoIterator<Item = Hsla>) -> Self {
 ```
 
 ### `VelocityTracker`
@@ -570,4 +823,18 @@ pub struct VelocityTracker {
     pub fn push(&mut self, now: Instant, position: f32) {
     // Pendenza ai minimi quadrati dei campioni recenti; zero se il dito si è fermato prima di `now`. Una pausa in mezzo
     pub fn velocity(&self, now: Instant) -> f32 {
+```
+
+### `Wallpaper`
+
+`kosmos::Wallpaper` · `crates/kosmos/src/touch/home/wallpaper.rs`
+
+Sfondo di schermata. Un'immagine o un gradiente: si crea una volta e si tiene nella vista (`clone` è economico).  La copia a misura di finestra e quella sfocata per le superfici traslucide si calcolano in sottofondo, e si rifanno solo se cambiano misura o tema: il disegno non le aspetta, e intanto mostra l'ultima pronta (la prima volta, la sorgente così com'è).
+
+```rust
+pub struct Wallpaper(Arc<Inner>);
+    // Da un'immagine già decodificata (`Image::use_render_image`): riempie la finestra tagliando ciò che avanza.
+    pub fn image(image: Arc<RenderImage>) -> Self {
+    // Gradiente in diagonale, dall'angolo in alto a sinistra, a fermate equidistanti.
+    pub fn gradient(stops: impl IntoIterator<Item = Hsla>) -> Self {
 ```

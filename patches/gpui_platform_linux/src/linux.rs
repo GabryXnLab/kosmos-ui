@@ -24,7 +24,7 @@ pub(crate) use platform::*;
 #[cfg(any(feature = "wayland", feature = "x11"))]
 pub(crate) use text_system::*;
 #[cfg(feature = "wayland")]
-pub use wayland::{raw_touch, session_lock};
+pub use wayland::{raw_touch, session_lock, text_content};
 #[cfg(feature = "wayland")]
 pub(crate) use wayland::*;
 #[cfg(feature = "x11")]

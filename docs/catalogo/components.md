@@ -1,6 +1,6 @@
 # Kosmos · components
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 236 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 237 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `Accordion`
 
@@ -970,6 +970,10 @@ pub struct Field {
     pub fn tall(mut self) -> Self {
     // Nome accessibile del campo (non visibile: lo legge l'ispettore e un lettore di schermo). Dentro un `LabeledField` non
     pub fn label(mut self, l: impl Into<SharedString>) -> Self {
+    // A cosa serve il campo, per la tastiera a schermo del sistema. Un campo mascherato è una password (o un PIN, se numerico)
+    pub fn purpose(mut self, purpose: TextPurpose) -> Self {
+    // Testo che la tastiera non deve ricordare né suggerire (numero di carta, dato sanitario). I segreti lo sono già.
+    pub fn sensitive(mut self, sensitive: bool) -> Self {
     // Opt-in alla tastiera a schermo (`KeyboardDock`): quando il campo ha il focus diventa il bersaglio dei tasti, finché un altro
     pub fn math_keyboard(mut self, on: bool) -> Self {
     // Elemento a destra del campo, dopo tutto il resto: per esempio `Kbd::new("/")`, il suggerimento della scorciatoia.
@@ -1235,12 +1239,16 @@ pub struct GridRow {
 
 `kosmos::Group` · `crates/kosmos/src/components/group.rs`
 
-Righe (`ListRow`) dentro un unico riquadro `surface` con bordo `line`, e l'etichetta di sezione sopra.
+Righe (`ListRow`) dentro un unico riquadro `surface` con bordo `line`, con l'etichetta di sezione sopra ([`Group::new`]) o senza ([`Group::plain`]). Le righe date con [`Group::row`] stanno a filo del riquadro, separate da un filetto.
 
 ```rust
 pub struct Group {
 }  // campi non pub omessi
     pub fn new(label: impl Into<SharedString>) -> Self {
+    // Il riquadro senza etichetta di sezione.
+    pub fn plain() -> Self {
+    // Una riga a filo: filetto sopra (non sulla prima) e angoli del riquadro solo alle estremità.
+    pub fn row(mut self, row: ListRow) -> Self {
 ```
 
 ### `GroupArrows`
@@ -2741,6 +2749,8 @@ Slider sopra `SliderState` di gpui-component: parte piena in accento, traccia `p
 pub struct Slider {
 }  // campi non pub omessi
     pub fn new(state: &Entity<SliderState>) -> Self {
+    // Id scelto dall'app, stabile fra un avvio e l'altro (prove, ispettore); senza, deriva dall'entità dello stato.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
     // Nome accessibile (non visibile). Dentro un `LabeledField` non serve.
     pub fn label(mut self, l: impl Into<SharedString>) -> Self {
     pub fn disabled(mut self, d: bool) -> Self {
@@ -3110,6 +3120,27 @@ pub struct TextEdit {
     pub text: String,
     pub cursor: usize,
 }  // campi non pub omessi
+```
+
+### `TextPurpose`
+
+`kosmos::TextPurpose` · `crates/kosmos/src/components/text_purpose.rs`
+
+A cosa serve un campo di testo: la tastiera a schermo (o un altro metodo di scrittura) sceglie i tasti, e su un segreto non mostra l'anteprima né impara. Su Wayland arriva al compositore con la feature `text-content` (`patches/README.md`).
+
+```rust
+pub enum TextPurpose {
+    #[default]
+    Text,
+    /// Numero, anche con segno e decimali.
+    Number,
+    Email,
+    Url,
+    /// Password. Un campo mascherato lo è già da sé.
+    Password,
+    /// Segreto di sole cifre.
+    Pin,
+}
 ```
 
 ### `TextTone`

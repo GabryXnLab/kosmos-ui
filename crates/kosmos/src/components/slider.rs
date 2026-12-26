@@ -17,6 +17,7 @@ use crate::inspect::Role;
 /// di gpui-base), anello di focus, hover e pressione sul cursore, nodo dell'ispettore.
 #[derive(IntoElement)]
 pub struct Slider {
+    id: Option<ElementId>,
     state: Entity<SliderState>,
     disabled: bool,
     label: SharedString,
@@ -24,7 +25,14 @@ pub struct Slider {
 
 impl Slider {
     pub fn new(state: &Entity<SliderState>) -> Self {
-        Self { state: state.clone(), disabled: false, label: SharedString::default() }
+        Self { id: None, state: state.clone(), disabled: false, label: SharedString::default() }
+    }
+
+    /// Id scelto dall'app, stabile fra un avvio e l'altro (prove, ispettore); senza, deriva dall'entità dello stato.
+    /// Unico nella finestra.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = Some(id.into());
+        self
     }
 
     /// Nome accessibile (non visibile). Dentro un `LabeledField` non serve.
@@ -53,7 +61,7 @@ impl RenderOnce for Slider {
         let track_h = sp.s1_5;
         let off = |c: Hsla| if disabled { p.disabled_of(c, p.surface) } else { c };
         let (state, label) = (self.state.clone(), self.label.clone());
-        let id = ElementId::NamedInteger("kosmos-slider".into(), self.state.entity_id().as_u64());
+        let id = self.id.unwrap_or_else(|| ElementId::NamedInteger("kosmos-slider".into(), self.state.entity_id().as_u64()));
         Control::new(id, self.label, Role::Slider).own_press().disabled(disabled).value(format!("{value:.2}")).wrap(s.control_h_sm / 2., window, cx, move |lv, focus| {
             // Hover e pressione stanno sul cursore: il fondo schiarisce verso l'accento.
             let face = mix(mix(p.surface, p.hover_of(p.surface, p.accent), lv.hover), p.press_of(p.surface, p.accent), lv.press);

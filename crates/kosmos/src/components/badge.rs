@@ -159,7 +159,7 @@ fn pill_frame<E: Styled + FluentBuilder>(d: E, k: &Kosmos, fg: Hsla, neutral: bo
         .justify_start()
         .gap(sp.s1_5)
         .px(sp.s2)
-        .h(s.control_h_xs)
+        .h(k.tag_h())
         .rounded(c.pill_radius.px(&s))
         .text_color(fg)
         .type_style(k.theme.type_scale.small, None)

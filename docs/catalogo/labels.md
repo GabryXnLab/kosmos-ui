@@ -396,6 +396,8 @@ Contenitori da tocco (`touch::`): nomi dei controlli equivalenti ai gesti.
         row_actions: "Mostra le azioni", "Show actions";
         hide_row_actions: "Nascondi le azioni", "Hide actions";
         refresh: "Aggiorna", "Refresh";
+        /// `ImageViewer` ingrandita. Contiene `{name}` e `{n}` (percentuale).
+        zoomed: "{name}, ingrandimento {n}%", "{name}, zoom {n}%";
     }
 ```
 

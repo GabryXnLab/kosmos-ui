@@ -20,7 +20,7 @@ elif [[ $(git branch --show-current) == wt/* ]] && git rev-parse -q --verify mai
 elif git rev-parse -q --verify origin/main >/dev/null; then base=$(git merge-base HEAD origin/main)
 else base=HEAD; fi
 files=$( { git diff --name-only "$base" 2>/dev/null; git ls-files --others --exclude-standard; } | sort -u)
-if [ $full = 0 ] && ! grep -qE '^(crates/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)' <<<"$files"; then
+if [ $full = 0 ] && ! grep -qE '^(crates/|patches/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)' <<<"$files"; then
   echo "✓ verify: nessun file del crate cambiato rispetto a ${base:0:10} (solo documenti/script)"; exit 0
 fi
 # Moduli coesi (CLAUDE.md §Convenzioni, metodo e non tetto): avviso, mai blocco, quando un .rs toccato oltre 500 righe (800 i test) cresce.
@@ -79,6 +79,16 @@ fi
 if [ $full = 1 ]; then run test cargo nextest run --workspace --build-jobs 4
 elif command -v tachys >/dev/null && [ "$CARGO_TARGET_DIR" = "$PWD/target" ]; then run test tachys prova
 else run test cargo test -j 4 --quiet; fi
+# Le feature di kosmos-shell che vogliono la copia patchata (patches/README.md): i passi sopra non le compilano.
+# Il patch da riga di comando riscrive Cargo.lock, che poi torna com'era.
+patched() {
+  local lock; lock=$(mktemp); cp Cargo.lock "$lock"
+  cargo "$1" -j 4 -p kosmos-shell --features session-lock,raw-touch,text-content \
+    --config 'patch.crates-io.gpui_platform_linux.path="patches/gpui_platform_linux"' "${@:2}"
+  local r=$?; cp "$lock" Cargo.lock; rm "$lock"; return $r
+}
+run 'clippy shell patchata' patched clippy --all-targets --quiet -- -D warnings
+run 'test shell patchata' patched test --quiet --test esterni
 # Solo --full (~95 s di albero + 6 s di AT-SPI): ogni pagina della vetrina in athena e mono, nodi con ruolo e nome, e l'albero AccessKit vero (P-21).
 if [ $full = 1 ]; then
   run albero scripts/albero.py

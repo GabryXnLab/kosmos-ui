@@ -138,8 +138,8 @@ pub fn theme_contrast(theme: &Theme) -> Result<(), Vec<String>> {
 I componenti Kosmos con un `on_*` di tocco: il nodo dell'ispettore lo dichiarano loro (un test li tiene allineati).
 
 ```rust
-pub const TOUCH_COMPONENTS: [&str; 20] = [
-    "ActionTile", "Breadcrumb", "Button", "Card", "Checkbox", "DialogAction", "DockItem", "IconButton", "LegendChip", "Link",
+pub const TOUCH_COMPONENTS: [&str; 22] = [
+    "ActionTile", "ActivityPill", "AppIcon", "Breadcrumb", "Button", "Card", "Checkbox", "DialogAction", "DockItem", "IconButton", "LegendChip", "Link",
     "ListRow", "MenuItemSpec", "MessageAction", "NavItem", "Notification", "OutputRow", "Pill", "SwipeAction", "Switch", "ThemeToggle",
 ];
 ```

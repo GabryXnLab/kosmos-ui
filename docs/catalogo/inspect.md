@@ -1,6 +1,6 @@
 # Kosmos · inspect
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 19 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 21 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `clear`
 
@@ -201,6 +201,16 @@ pub struct ScrollInfo {
 }  // campi non pub omessi
 ```
 
+### `secret_area`
+
+`kosmos::inspect::secret_area` · `crates/kosmos/src/inspect/secret.rs`
+
+Dichiara `el` area segreta: nessun testo disegnato dentro esce da [`texts`](super::texts) né dal JSON, e i nodi non interattivi (titoli, avvisi) o a valore (campi) perdono `text`; i controlli tengono il loro nome. Serve dove l'app mostra da sé un PIN o una password (eco di un tastierino); `Field` mascherato o rivelabile lo fa da solo. Non copre ciò che gpui disegna più tardi (`deferred`: tendine, popover). Spento l'ispettore restituisce `el` e basta.
+
+```rust
+pub fn secret_area(el: impl IntoElement) -> AnyElement {
+```
+
 ### `set_active`
 
 `kosmos::inspect::set_active` · `crates/kosmos/src/inspect.rs`
@@ -241,6 +251,8 @@ pub struct TextInfo {
     pub bounds: Bounds<Pixels>,
     pub truncated: bool,
     pub clipped: bool,
+    pub visible: bool,
+    pub style: TextStyleInfo,
     pub scroll: Option<ScrollInfo>,
 }  // campi non pub omessi
 ```
@@ -249,17 +261,34 @@ pub struct TextInfo {
 
 `kosmos::inspect::texts` · `crates/kosmos/src/inspect.rs`
 
-I testi misurati nell'ultimo fotogramma, anche quelli fuori da ogni nodo.
+I testi disegnati nell'ultimo fotogramma da [`text`] e [`styled`], tagliati o no, anche fuori da ogni nodo.
 
 ```rust
 pub fn texts() -> Vec<TextInfo> {
+```
+
+### `TextStyleInfo`
+
+`kosmos::inspect::TextStyleInfo` · `crates/kosmos/src/inspect/text.rs`
+
+Lo stile con cui un testo è disposto: quello ereditato dagli antenati, senza le evidenziazioni di uno `StyledText`.
+
+```rust
+pub struct TextStyleInfo {
+    pub family: SharedString,
+    pub size: Pixels,
+    pub line_height: Pixels,
+    pub weight: f32,
+    pub italic: bool,
+    pub color: Rgba,
+}  // campi non pub omessi
 ```
 
 ### `to_json`
 
 `kosmos::inspect::to_json` · `crates/kosmos/src/inspect.rs`
 
-Il registro in JSON: `{"viewport":{w,h},"min_target":px,"nodes":[{id,role,text,label,level,bounds:{x,y,w,h},visible, interactive,focusable,disabled,selected,busy,checked,focused,invalid,truncated,clipped,scroll:{id,axis,visible:{w,h}, total:{w,h}}}],"texts":[{text,bounds,truncated,clipped,scroll}]}`; `texts` elenca solo i testi troncati o ritagliati, `min_target` = `Controls::min_target` del tema.
+Il registro in JSON: `{"viewport":{w,h},"min_target":px,"nodes":[{id,role,text,label,level,bounds:{x,y,w,h},visible, interactive,focusable,disabled,selected,busy,checked,focused,invalid,truncated,clipped,scroll:{id,axis,visible:{w,h}, total:{w,h}}}],"texts":[{text,bounds,truncated,clipped,scroll}],"all_texts":[{text,bounds,truncated,clipped,visible, style:{family,size,line_height,weight,italic,color},scroll}]}`; `texts` elenca solo i testi troncati o ritagliati, `all_texts` tutti quelli misurati, `min_target` = `Controls::min_target` del tema.
 
 ```rust
 pub fn to_json(viewport: gpui_kit::Size<Pixels>, min_target: Pixels) -> String {

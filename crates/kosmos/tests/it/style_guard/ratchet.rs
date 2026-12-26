@@ -80,5 +80,8 @@ pub const RATCHET: &[(&str, u32, u32, u32)] = &[
     ("components/motion_math.rs", 0, 0, 1),
     ("components/section_header.rs", 0, 0, 1),
     ("modules/dashboard.rs", 0, 0, 1),
+    ("touch/image_viewer/input.rs", 0, 0, 2), // soglia del tocco e secondi di inerzia, non spaziature
+    ("touch/image_viewer/math.rs", 0, 0, 4), // fattori di scala
+    ("touch/image_viewer/view.rs", 0, 0, 3), // passi di zoom e di tastiera
     ("touch/physics.rs", 0, 0, 10), // costanti fisiche (secondi, smorzamento, velocità), non spaziature
 ];

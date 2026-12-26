@@ -36,7 +36,9 @@ use wayland_protocols::{
 use wayland_protocols_plasma::blur::client::org_kde_kwin_blur;
 use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
 
-use crate::linux::wayland::{display::WaylandDisplay, serial::SerialKind};
+use crate::linux::wayland::{
+    display::WaylandDisplay, serial::SerialKind, text_content::TextContent,
+};
 use crate::linux::{Globals, Output, PendingActivation, WaylandClientStatePtr, get_window};
 use gpui::{
     AnyWindowHandle, Bounds, Capslock, Corners, Decorations, DevicePixels, ExternalDragPayload,
@@ -809,6 +811,7 @@ impl Drop for WaylandWindow {
         let mut state = self.0.state.borrow_mut();
         let surface_id = state.surface.id();
         super::raw_touch::window_closed(state.handle.window_id());
+        super::text_content::window_closed(state.handle.window_id());
 
         if let Some(parent) = state.parent.as_ref() {
             parent.state.borrow_mut().children.remove(&surface_id);
@@ -1128,15 +1131,25 @@ impl WaylandWindowStatePtr {
             drop(state);
             false
         };
-        if Some(ime_enabled) == client.ime_enabled() {
+        let content = self.text_content();
+        if Some(ime_enabled) == client.ime_enabled()
+            && (!ime_enabled || content == client.ime_content())
+        {
             return;
         }
 
         if ime_enabled {
-            client.enable_ime();
+            client.enable_ime(content);
         } else {
             client.disable_ime();
         }
+    }
+
+    /// What the focused text field holds.
+    pub fn text_content(&self) -> TextContent {
+        let state = self.state.borrow();
+        let field = state.input_handler.as_ref().and_then(|on| on.focus_id());
+        super::text_content::of(state.handle.window_id(), field)
     }
 
     pub fn handle_xdg_surface_event(&self, event: xdg_surface::Event) {
@@ -2280,6 +2293,11 @@ impl PlatformWindow for WaylandWindow {
 
     fn window_decorations(&self) -> Decorations {
         let state = self.borrow();
+        // Layer, popup and lock surfaces have no frame for anyone to draw. Only the answer changes:
+        // `state.decorations` stays `Client` for them, because it also keeps the surface transparent.
+        if state.surface_state.toplevel().is_none() {
+            return Decorations::Server;
+        }
         match state.decorations {
             WindowDecorations::Server => Decorations::Server,
             WindowDecorations::Client => Decorations::Client {

@@ -6,7 +6,11 @@
 //! File assenti: 0.
 
 pub const RATCHET: &[(&str, u32)] = &[
+    ("touch/image_viewer/view.rs", 1), // non-controllo §C3: frecce, + e - del visore (il controllo è un Control)
     ("components/symbol_keyboard/view.rs", 6), // eccezione §C3: tasti, schede e «Chiudi» agiscono alla pressione con prevent_default per non togliere il focus al campo che sta scrivendo; non sono tab stop (decine di tasti); + tasti alla pressione
+    ("touch/home/lock_clock.rs", 2), // non è un controllo: ruolo e valore per annunciare l'ora intera invece dei glifi separati
+    ("touch/home/pin_pad.rs", 1), // il tasto passa da `Control`; prevent_default col mouse: il tasto premuto non prende il fuoco (non resta nell'ispettore)
+    ("touch/home/round_button.rs", 1), // il tasto passa da `Control`, che non annuncia lo stato di un interruttore: `aria_toggled`
     ("touch/keyboard/view.rs", 2), // il tasto passa da `Control`; pressione lunga e prevent_default col mouse (il dito passa da view/finger_input.rs)
     ("touch/keyboard/view/popup.rs", 1), // prevent_default sulle varianti: non ruba il focus al campo
     ("components/cell_grid.rs", 2), // eccezione §C3: la griglia è una sola fermata di Tab; clic sulle celle e tasti (frecce, Invio, F2, Esc) li gestisce il contenitore, le celle non sono controlli separati

@@ -8,6 +8,7 @@ use gpui_kit::*;
 use crate::TypeStyled;
 
 use super::interact::focus_ring;
+use super::text_purpose::{TextContent, TextPurpose};
 use super::{IconButton, IconName};
 use crate::inspect::{Inspect, Probe, Role};
 use crate::{Kosmos, Labels};
@@ -186,6 +187,9 @@ impl RenderOnce for NumberInput {
         cell.set(value);
         empty.set(is_empty);
         let focused = state.read(cx).focus_handle(cx).contains_focused(window, cx);
+        if focused {
+            TextContent::new(TextPurpose::Number, false, false).declare(&state.read(cx).focus_handle(cx), window);
+        }
         let shown = if is_empty { String::new() } else { cfg.text(value) };
         // Il testo digitato si rispetta finché c'è il fuoco; da fuori (valore cambiato dall'app) si riscrive.
         if !focused && state.read(cx).value().as_ref() != shown {
