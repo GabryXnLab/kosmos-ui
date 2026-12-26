@@ -1,12 +1,54 @@
-//! Testo troncato e testo ritagliato: un solo punto per il testo semplice, che a ispettore acceso confronta il testo
-//! disposto da gpui con l'originale e il suo ingombro con la maschera di ritaglio.
+//! Testo semplice: un solo punto che a ispettore acceso ne registra riquadro e stile, confronta il testo disposto da gpui
+//! con l'originale (troncato) e il suo ingombro con la maschera di ritaglio (ritagliato).
 
 use gpui_kit::{
-    AnyElement, App, Bounds, Element, ElementId, GlobalElementId, InspectorElementId, IntoElement, LayoutId, Pixels, SharedString, StyledText,
-    TextLayout, Window, point, px, size,
+    AnyElement, App, Bounds, Element, ElementId, FontStyle, GlobalElementId, InspectorElementId, IntoElement, LayoutId, Pixels, Rgba, SharedString,
+    StyledText, TextLayout, Window, point, px, size,
 };
 
-use super::{is_active, record_text};
+use super::{is_active, json_str, record_text};
+
+/// Lo stile con cui un testo è disposto: quello ereditato dagli antenati, senza le evidenziazioni di uno `StyledText`.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TextStyleInfo {
+    pub family: SharedString,
+    pub size: Pixels,
+    pub line_height: Pixels,
+    pub weight: f32,
+    pub italic: bool,
+    pub color: Rgba,
+}
+
+impl TextStyleInfo {
+    fn of(window: &Window) -> Self {
+        let (style, rem) = (window.text_style(), window.rem_size());
+        Self {
+            family: style.font_family.clone(),
+            size: style.font_size.to_pixels(rem),
+            line_height: style.line_height_in_pixels(rem),
+            weight: style.font_weight.0,
+            italic: style.font_style != FontStyle::Normal,
+            color: style.color.into(),
+        }
+    }
+
+    pub(super) fn json(&self) -> String {
+        let byte = |v: f32| (v.clamp(0., 1.) * 255.).round() as u8;
+        let c = self.color;
+        format!(
+            "{{\"family\": {}, \"size\": {:.1}, \"line_height\": {:.1}, \"weight\": {:.0}, \"italic\": {}, \"color\": \"#{:02x}{:02x}{:02x}{:02x}\"}}",
+            json_str(Some(&self.family)),
+            f32::from(self.size),
+            f32::from(self.line_height),
+            self.weight,
+            self.italic,
+            byte(c.r),
+            byte(c.g),
+            byte(c.b),
+            byte(c.a),
+        )
+    }
+}
 
 /// Testo semplice da mettere in un contenitore che può tagliarlo (`truncate`, `line_clamp`, altezza fissa). Spento
 /// l'ispettore è la stringa stessa; acceso disegna uguale e registra se è troncato o ritagliato.
@@ -68,7 +110,25 @@ pub(crate) fn record(layout: &TextLayout, original: &SharedString, window: &Wind
         h += s.height;
     }
     let extent = Bounds::new(bounds.origin, size(w, h.max(bounds.size.height)));
-    record_text(original.clone(), bounds, layout.text() != original.as_ref(), !inside(window.content_mask().bounds, extent));
+    push(original, bounds, extent, layout.text() != original.as_ref(), window);
+}
+
+/// Un testo disposto senza `TextLayout` (titoli bilanciati): mai troncato, `bounds` è il suo ingombro.
+pub(crate) fn record_block(original: &SharedString, bounds: Bounds<Pixels>, window: &Window) {
+    push(original, bounds, bounds, false, window);
+}
+
+fn push(original: &SharedString, bounds: Bounds<Pixels>, extent: Bounds<Pixels>, truncated: bool, window: &Window) {
+    let mask = window.content_mask().bounds;
+    record_text(super::TextInfo {
+        text: original.clone(),
+        bounds,
+        truncated,
+        clipped: !inside(mask, extent),
+        visible: mask.intersects(&bounds),
+        style: TextStyleInfo::of(window),
+        scroll: None,
+    });
 }
 
 fn inside(mask: Bounds<Pixels>, b: Bounds<Pixels>) -> bool {

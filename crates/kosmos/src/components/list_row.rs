@@ -28,6 +28,8 @@ pub struct ListRow {
     read_only: bool,
     detail_error: bool,
     selected: bool,
+    /// Raggi (in alto, in basso) di una riga a filo di un riquadro ([`ListRow::flush`]).
+    flush: Option<(Pixels, Pixels)>,
     on_click: Option<OnClick>,
     style: StyleRefinement,
 }
@@ -52,6 +54,7 @@ impl ListRow {
             read_only: false,
             detail_error: false,
             selected: false,
+            flush: None,
             on_click: None,
             style: StyleRefinement::default(),
         }
@@ -140,6 +143,14 @@ impl ListRow {
         self
     }
 
+    /// Riga a filo del riquadro che la contiene ([`Group::row`](super::Group::row)): angoli del riquadro (`top`,
+    /// `bottom`) invece dei suoi, e anello di focus dentro, perché il riquadro non lo tagli.
+    pub(super) fn flush(mut self, top: Pixels, bottom: Pixels) -> Self {
+        self.flush = Some((top, bottom));
+        self.style = self.style.rounded_t(top).rounded_b(bottom);
+        self
+    }
+
     pub fn selected(mut self, s: bool) -> Self {
         self.selected = s;
         self
@@ -190,7 +201,8 @@ impl RenderOnce for ListRow {
         let meta_color = off(self.meta_tone.map_or(p.fg2, |t| t.color(&p)));
         let leading = self.leading.or(date).or_else(|| self.icon.map(|i| icon(i).color(tone).into_any_element()));
         let plain = c.list_row == ListRowStyle::Ledger;
-        let radius = row_radius(&k);
+        let flush = self.flush;
+        let radius = flush.map_or_else(|| row_radius(&k), |(t, b)| t.max(b));
         let selected = self.selected;
         let hovered = move |hover: f32| {
             mix(base, p.hover, if selected { 0. } else { hover })
@@ -243,6 +255,7 @@ impl RenderOnce for ListRow {
         let interactive = !enabled || (live && self.on_click.is_some());
         if interactive {
             let ctl = Control::new(self.id, label, Role::ListItem).roving().disabled(!enabled).selected(selected).activate(self.on_click.filter(|_| live));
+            let ctl = if flush.is_some() { ctl.ring_inside(Pixels::ZERO) } else { ctl };
             return ctl
                 .build(radius, window, cx, move |lv, d| {
                     let mut d = frame(d, &k).justify_start().bg(hovered(lv.hover)).children(kids);

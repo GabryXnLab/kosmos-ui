@@ -1,5 +1,5 @@
 //! Vetrina dei componenti, una pagina per gruppo (un file per pagina: si aggiungono senza toccare le altre).
-//! `KOSMOS_THEME=mono` per Riftgate Mono, `KOSMOS_THEME=iris` per Iris, `KOSMOS_LIGHT=1` per il chiaro, `KOSMOS_CONTRAST=1` alto contrasto, `KOSMOS_TEXT_SCALE=1.25` scala del testo, `KOSMOS_SYSTEM=1` segue il sistema (aspetto, movimento, contrasto, scala), `KOSMOS_DENSITY=compatta|comoda` forza la densità della spaziatura (entrambi i preset comodi dal 2026-11-25), `KOSMOS_PAGE=<n>` apre la pagina n,
+//! `KOSMOS_THEME=mono` per Riftgate Mono, `KOSMOS_THEME=iris` per Iris, `KOSMOS_LIGHT=1` per il chiaro, `KOSMOS_CONTRAST=1` alto contrasto, `KOSMOS_TEXT_SCALE=1.25` scala del testo, `KOSMOS_SYSTEM=1` segue il sistema (aspetto, movimento, contrasto, scala), `KOSMOS_DENSITY=compatta|comoda` forza la densità della spaziatura (entrambi i preset comodi dal 2026-11-25), `KOSMOS_PROFILE=lite` profilo di resa leggero, `KOSMOS_PAGE=<n>` apre la pagina n,
 //! `KOSMOS_SMOKE_SECS=<n>` chiude dopo n secondi, `KOSMOS_REDUCED_MOTION=1` spegne il movimento,
 //! `KOSMOS_FRAME_STATS=1` stampa i tempi CPU dei fotogrammi alla chiusura, `KOSMOS_TOKENS=<file.toml>` ricarica i token a caldo
 //! `KOSMOS_LANG=en` mette in inglese i testi dei componenti (`Labels::english`), `KOSMOS_TAB`/`KOSMOS_OPEN`/`KOSMOS_NARROW` guidano la pagina Monitor
@@ -98,6 +98,9 @@ fn main() {
             },
             cx,
         );
+        if std::env::var("KOSMOS_PROFILE").is_ok_and(|v| v == "lite") {
+            kosmos::set_render_profile(kosmos::RenderProfile::Lite, cx);
+        }
         set_labels(if std::env::var("KOSMOS_LANG").is_ok_and(|v| v == "en") { Labels::english() } else { pagine::launcher::tool_lexicon() }, cx);
         interact::set_forced(interact::ForcedState::from_env());
         dev_tokens::watch_from_env(cx);

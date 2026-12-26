@@ -17,10 +17,16 @@ Check with `cargo tree -i gpui_platform_linux`, which must show the git source.
 | Wayland touch (`wl_touch`), from zed-industries/gpui#446 | `client.rs` | GPUI Kit pins a GPUI release that contains #446 |
 | Touch fixes on top of it: a replaced seat, a window blocked by a dialog mid-touch, release on disconnect | `client.rs`, `window.rs` | upstream has them; check them one by one, #446 alone does not |
 | Raw touches of a window (`raw_touch`), for an on-screen keyboard | `raw_touch.rs`, two calls in `window.rs` | GPUI lets an element receive every finger |
+| What the focused field holds (`text_content`): password, PIN, number, email, URL, sensitive data, for on-screen keyboards | `text_content.rs`, `client.rs`, `window.rs` | `gpui::TextInputConfiguration` carries a purpose and the Wayland backend sends it |
+| Layer, popup and lock surfaces report server decorations (nothing to draw), so gpui-component's `Root` adds no frame | `window.rs` (`window_decorations`) | upstream stops reporting client decorations for surfaces without a toplevel |
 | `ext-session-lock-v1` (`session_lock`) | `session_lock.rs`, a few lines in `client.rs` and `window.rs` | GPUI has a lock surface of its own; then `kosmos-shell` switches to it |
 
-Without the patch everything else in Kosmos works; a touchscreen does nothing on Wayland, and the `session-lock`
-and `raw-touch` features of `kosmos-shell` do not compile.
+Without the patch everything else in Kosmos works; a touchscreen does nothing on Wayland, every text field
+is normal text to an on-screen keyboard, and the `session-lock` and `raw-touch` features of `kosmos-shell` and the
+`text-content` feature of `kosmos` do not compile.
+
+An application that patches should also enable `kosmos/text-content`: without it passwords are still declared as
+normal text. With it a masked `Field` is a password on its own.
 
 - `scripts/patch-gpui.sh --controlla` checks that the copy is exactly the published crate plus the patch.
 - After editing the copy, `scripts/patch-gpui.sh --rigenera` rewrites the patch file.

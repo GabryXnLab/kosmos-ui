@@ -5,7 +5,7 @@ use gpui_kit::{Hsla, Rgba, TestAppContext};
 
 use super::{Kosmos, install, replace_theme, set_accent, set_accessibility, set_dark, set_render_profile};
 use crate::presets;
-use crate::tokens::RenderProfile;
+use crate::tokens::{RenderProfile, contrast};
 
 fn permutations(n: usize) -> Vec<Vec<usize>> {
     if n == 0 {
@@ -54,4 +54,29 @@ fn every_call_order_gives_the_same_theme(cx: &mut TestAppContext) {
             })
             .unwrap();
     }
+}
+
+/// Le tinte peggiori (bianco, nero, giallo, blu scuro, grigio medio) si leggono comunque, anche con l'alto contrasto.
+#[gpui_kit::test]
+fn any_chosen_accent_is_readable_live(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        for theme in [presets::athena(), presets::respiro()] {
+            for dark in [false, true] {
+                install(theme, dark, cx);
+                for (r, g, b) in [(1., 1., 1.), (0., 0., 0.), (1., 1., 0.), (0., 0., 0.4), (0.5, 0.5, 0.5)] {
+                    crate::set_accent(Some(Rgba { r, g, b, a: 1. }.into()), cx);
+                    for high_contrast in [false, true] {
+                        set_accessibility(high_contrast, 1., cx);
+                        let p = *Kosmos::get(cx).palette();
+                        for bg in [p.bg, p.surface, p.raised, p.float] {
+                            let c = contrast(p.accent, bg);
+                            assert!(c >= 4.5, "{} scuro={dark} alto={high_contrast} ({r}, {g}, {b}): {c}", theme.name);
+                        }
+                        assert!(contrast(p.on_accent, p.accent) >= 4.5 && contrast(p.on_primary, p.primary) >= 4.5);
+                    }
+                }
+            }
+        }
+    });
 }

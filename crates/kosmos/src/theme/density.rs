@@ -1,7 +1,9 @@
 //! Densità da tocco: un asse a parte, applicabile a ogni preset. Alza le misure dei controlli, non il disegno di
 //! interruttori, caselle e cursori: quelli allargano solo l'area che risponde al dito.
 
-use crate::theme::Theme;
+use gpui_kit::Pixels;
+
+use crate::theme::{Kosmos, Theme};
 use crate::tokens::Controls;
 use crate::touch::MIN_TARGET;
 
@@ -22,6 +24,15 @@ impl Controls {
     /// Il tema chiede bersagli da dito: i controlli disegnati piccoli allargano la loro area.
     pub(crate) fn for_finger(&self) -> bool {
         self.min_target >= MIN_TARGET
+    }
+}
+
+impl Kosmos {
+    /// Altezza di un'etichetta compatta che non si tocca: quella dei controlli piccoli, che la densità da tocco però
+    /// alza al bersaglio del dito; lì la dà il testo.
+    pub(crate) fn tag_h(&self) -> Pixels {
+        let t = &self.theme;
+        if t.controls.for_finger() { t.type_scale.small.line_height + t.space.s1_5 } else { t.shape.control_h_xs }
     }
 }
 

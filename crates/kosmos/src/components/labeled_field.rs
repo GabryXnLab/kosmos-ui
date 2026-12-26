@@ -92,7 +92,7 @@ impl RenderOnce for LabeledField {
         };
         let label = div().flex().items_center().gap(sp.s1_5).type_style(k.theme.type_scale.small, None).font_weight(FontWeight::MEDIUM).text_color(p.fg2).child(crate::inspect::text(self.label.clone()));
         let label = if self.optional {
-            label.child(div().flex_none().px(sp.s2).h(k.theme.shape.control_h_xs).flex().items_center().rounded_full().bg(p.raised).border_1().border_color(p.line).type_style(k.theme.type_scale.small, None).text_color(p.fg2).child(crate::inspect::text(Labels::get(cx).field.optional.clone())))
+            label.child(div().flex_none().px(sp.s2).h(k.tag_h()).flex().items_center().rounded_full().bg(p.raised).border_1().border_color(p.line).type_style(k.theme.type_scale.small, None).text_color(p.fg2).child(crate::inspect::text(Labels::get(cx).field.optional.clone())))
         } else {
             label
         };

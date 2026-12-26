@@ -329,10 +329,12 @@ impl RenderOnce for Notification {
                 .selected(expanded)
                 .activate(self.on_toggle)
                 .build(ctrl_rad, window, cx, move |lv, d| {
-                    d.flex_none()
+                    d.flex_initial()
+                        .min_w_0()
                         .gap(sp.s1_5)
                         .min_h(MIN_TARGET)
                         .px(sp.s3_5)
+                        .py(sp.s1_5)
                         .rounded(ctrl_rad)
                         .border_1()
                         .border_color(border)
@@ -340,8 +342,7 @@ impl RenderOnce for Notification {
                         .type_style(small_style, None)
                         .font_weight(FontWeight::MEDIUM)
                         .text_color(fg)
-                        .whitespace_nowrap()
-                        .child(text)
+                        .child(div().min_w_0().child(text))
                         .child(icon(chevron).size(s.icon_sm).color(fg))
                 })
         });
@@ -363,10 +364,13 @@ impl RenderOnce for Notification {
                     Control::new(id, act.label.clone(), Role::Button)
                         .activate(Some(act.on_click))
                         .build(ctrl_rad, window, cx, move |lv, d| {
-                            d.flex_none()
+                            // Un'etichetta più larga della scheda (testo al 200%) va a capo dentro il pulsante.
+                            d.flex_initial()
+                                .min_w_0()
                                 .gap(sp.s2)
                                 .min_h(MIN_TARGET)
                                 .px(sp.s4)
+                                .py(sp.s1_5)
                                 .rounded(ctrl_rad)
                                 .border_1()
                                 .border_color(border)
@@ -374,9 +378,8 @@ impl RenderOnce for Notification {
                                 .type_style(small_style, None)
                                 .font_weight(k.theme.controls.strong_weight)
                                 .text_color(fg)
-                                .whitespace_nowrap()
                                 .when_some(act.icon, |d, ic| d.child(icon(ic).size(s.icon_sm).color(fg)))
-                                .child(act.label)
+                                .child(div().min_w_0().child(act.label))
                         })
                 })
                 .collect();
@@ -388,7 +391,7 @@ impl RenderOnce for Notification {
                 .gap(sp.s2)
                 .px(sp.s3)
                 .pb(sp.s3)
-                .child(div().flex().flex_wrap().items_center().gap(sp.s2).children(acts))
+                .child(div().flex().flex_wrap().items_center().min_w_0().gap(sp.s2).children(acts))
                 .children(group_el)
         });
 

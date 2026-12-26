@@ -100,6 +100,8 @@ pub mod media;
 pub mod focus;
 #[path = "scorrimento.rs"]
 pub mod scorrimento;
+#[path = "home_mobile.rs"]
+pub mod home_mobile;
 #[path = "tocco.rs"]
 pub mod tocco;
 #[path = "layout_animato.rs"]
@@ -174,6 +176,7 @@ pub fn all(window: &mut Window, cx: &mut App) -> Vec<Page> {
         Page { title: "Scheletro vista dati", icon: IconName::Database, view: scheletri::vista_dati(window, cx) },
         Page { title: "Scheletro impostazioni", icon: IconName::Settings, view: scheletri::impostazioni(window, cx) },
         Page { title: "Scheletro stati", icon: IconName::Inbox, view: scheletri::stati(cx) },
+        Page { title: "Home mobile", icon: IconName::LayoutGrid, view: cx.new(|_| home_mobile::HomeMobilePage::new()).into() },
         Page { title: "Tocco", icon: IconName::MousePointerClick, view: cx.new(|_| tocco::ToccoPage::new()).into() },
     ]
 }

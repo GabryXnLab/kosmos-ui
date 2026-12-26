@@ -1,18 +1,19 @@
 diff --git a/src/gpui_platform_linux.rs b/src/gpui_platform_linux.rs
-index a5390e7..3392f61 100644
+index a5390e7..cf97295 100644
 --- a/src/gpui_platform_linux.rs
 +++ b/src/gpui_platform_linux.rs
-@@ -1,4 +1,8 @@
+@@ -1,4 +1,9 @@
 +// Modified copy of gpui_platform_linux 0.3.0 by the GPUI authors (Apache-2.0, see LICENSE-APACHE).
-+// Changes by Kosmos: Wayland touch (upstream pull request #446), `raw_touch` and `session_lock`.
++// Changes by Kosmos: Wayland touch (upstream pull request #446), `raw_touch`, `session_lock` and
++// `text_content`.
  #![cfg(any(target_os = "linux", target_os = "freebsd"))]
  mod linux;
  
 +#[cfg(feature = "wayland")]
-+pub use linux::{raw_touch, session_lock};
++pub use linux::{raw_touch, session_lock, text_content};
  pub use linux::{current_platform, linux_platform};
 diff --git a/src/linux/wayland/client.rs b/src/linux/wayland/client.rs
-index 8b509e8..0d40f6e 100644
+index 8b509e8..3503238 100644
 --- a/src/linux/wayland/client.rs
 +++ b/src/linux/wayland/client.rs
 @@ -38,7 +38,7 @@ use wayland_client::{
@@ -24,15 +25,26 @@ index 8b509e8..0d40f6e 100644
      },
  };
  use wayland_protocols::ext::background_effect::v1::client::{
-@@ -96,6 +96,7 @@ use crate::linux::{
+@@ -54,9 +54,6 @@ use wayland_protocols::wp::primary_selection::zv1::client::{
+     zwp_primary_selection_device_manager_v1, zwp_primary_selection_device_v1,
+     zwp_primary_selection_source_v1,
+ };
+-use wayland_protocols::wp::text_input::zv3::client::zwp_text_input_v3::{
+-    ContentHint, ContentPurpose,
+-};
+ use wayland_protocols::wp::text_input::zv3::client::{
+     zwp_text_input_manager_v3, zwp_text_input_v3,
+ };
+@@ -96,6 +93,8 @@ use crate::linux::{
          clipboard::{Clipboard, DataOffer, FILE_LIST_MIME_TYPE, TEXT_MIME_TYPES},
          cursor::Cursor,
          serial::{ActivationContext, Serial, SerialKind, SerialTracker},
 +        session_lock::{self, SessionLock},
++        text_content::TextContent,
          to_shape,
          window::WaylandWindow,
      },
-@@ -107,8 +108,8 @@ use gpui::{
+@@ -107,8 +106,8 @@ use gpui::{
      KeyUpEvent, Keystroke, Modifiers, ModifiersChangedEvent, MouseButton, MouseDownEvent,
      MouseExitEvent, MouseMoveEvent, MouseUpEvent, NavigationDirection, Pixels, PlatformDisplay,
      PlatformFrameSignal, PlatformInput, PlatformKeyboardLayout, PlatformWindow, Point, ScrollDelta,
@@ -43,7 +55,7 @@ index 8b509e8..0d40f6e 100644
  };
  use gpui_renderer_wgpu::{CompositorGpuHint, GpuContext};
  use wayland_protocols::wp::linux_dmabuf::zv1::client::{
-@@ -404,6 +405,8 @@ pub(crate) struct WaylandClientState {
+@@ -404,6 +403,8 @@ pub(crate) struct WaylandClientState {
      scroll_event_received: bool,
      enter_token: Option<()>,
      button_pressed: Option<MouseButton>,
@@ -52,15 +64,18 @@ index 8b509e8..0d40f6e 100644
      mouse_focused_window: Option<WaylandWindowStatePtr>,
      keyboard_focused_window: Option<WaylandWindowStatePtr>,
      loop_handle: LoopHandle<'static, ()>,
-@@ -418,6 +421,7 @@ pub(crate) struct WaylandClientState {
+@@ -418,8 +419,10 @@ pub(crate) struct WaylandClientState {
      graphical_environment: GraphicalEnvironment,
      /// Long-lived sources this client registered on the loop, removed when it drops.
      registrations: Vec<RegistrationToken>,
 +    pub(super) session_lock: SessionLock,
      pub common: Rc<RefCell<LinuxCommon>>,
      ime_enabled: Option<bool>,
++    ime_content: TextContent,
  }
-@@ -444,6 +448,109 @@ impl<DataOffer, Window> DragState<DataOffer, Window> {
+ 
+ struct DragState<DataOffer = wl_data_offer::WlDataOffer, Window = WaylandWindowStatePtr> {
+@@ -444,6 +447,109 @@ impl<DataOffer, Window> DragState<DataOffer, Window> {
      }
  }
  
@@ -170,7 +185,45 @@ index 8b509e8..0d40f6e 100644
  trait FileDragDataOffer {
      fn finish(&self);
      fn destroy(&self);
-@@ -807,6 +914,7 @@ impl WaylandClientStatePtr {
+@@ -711,17 +817,23 @@ impl WaylandClientStatePtr {
+         true
+     }
+ 
+-    pub fn enable_ime(&self) {
++    /// Enables text input for a field that holds `content`. Enabled already, it starts over with
++    /// the new content, as the protocol asks when the focus moves to another field.
++    pub fn enable_ime(&self, content: TextContent) {
+         let client = self.get_client();
+         let mut state = client.borrow_mut();
+         state.ime_enabled = Some(true);
++        state.ime_content = content;
++        state.composing = false;
++        state.ime_pre_edit = None;
+         state.last_ime_cursor_rectangle = None;
+         let Some(text_input) = state.text_input.take() else {
+             return;
+         };
+ 
+         text_input.enable();
+-        text_input.set_content_type(ContentHint::None, ContentPurpose::Normal);
++        let (hint, purpose) = content.to_wayland();
++        text_input.set_content_type(hint, purpose);
+         let mut cursor_rectangle = None;
+         if let Some(window) = state.keyboard_focused_window.clone() {
+             drop(state);
+@@ -753,6 +865,11 @@ impl WaylandClientStatePtr {
+         client.borrow().ime_enabled
+     }
+ 
++    /// The content the last [`Self::enable_ime`] declared.
++    pub fn ime_content(&self) -> TextContent {
++        self.get_client().borrow().ime_content
++    }
++
+     pub fn update_ime_position(&self, bounds: Bounds<Pixels>) {
+         let client = self.get_client();
+         let mut state = client.borrow_mut();
+@@ -807,6 +924,7 @@ impl WaylandClientStatePtr {
          let client = self.get_client();
          let mut state = client.borrow_mut();
          let closed_window = state.windows.remove(surface_id).unwrap();
@@ -178,7 +231,7 @@ index 8b509e8..0d40f6e 100644
          if let Some(window) = state.mouse_focused_window.take()
              && !window.ptr_eq(&closed_window)
          {
-@@ -822,6 +930,9 @@ impl WaylandClientStatePtr {
+@@ -822,6 +940,9 @@ impl WaylandClientStatePtr {
          {
              state.cursor_hidden_window = Some(window);
          }
@@ -188,7 +241,7 @@ index 8b509e8..0d40f6e 100644
      }
  }
  
-@@ -903,6 +1014,9 @@ impl Drop for WaylandConnection {
+@@ -903,6 +1024,9 @@ impl Drop for WaylandConnection {
          if let Some(wl_pointer) = &state.wl_pointer {
              wl_pointer.release();
          }
@@ -198,7 +251,7 @@ index 8b509e8..0d40f6e 100644
          if let Some(cursor_shape_device) = &state.cursor_shape_device {
              cursor_shape_device.destroy();
          }
-@@ -1034,6 +1148,7 @@ impl WaylandConnection {
+@@ -1034,6 +1158,7 @@ impl WaylandConnection {
              Ok(())
          })?;
  
@@ -206,7 +259,7 @@ index 8b509e8..0d40f6e 100644
          let compositor_gpu = detect_compositor_gpu();
          let gpu_context = Rc::new(RefCell::new(None));
  
-@@ -1064,6 +1179,7 @@ impl WaylandConnection {
+@@ -1064,6 +1189,7 @@ impl WaylandConnection {
          let cursor = Cursor::new(&conn, &globals, 24);
  
          let state = Rc::new(RefCell::new(WaylandClientState {
@@ -214,7 +267,7 @@ index 8b509e8..0d40f6e 100644
              serial_tracker: SerialTracker::new(),
              globals,
              gpu_context,
-@@ -1126,6 +1242,8 @@ impl WaylandConnection {
+@@ -1126,6 +1252,8 @@ impl WaylandConnection {
              vertical_modifier: -1.0,
              horizontal_modifier: -1.0,
              button_pressed: None,
@@ -223,7 +276,15 @@ index 8b509e8..0d40f6e 100644
              mouse_focused_window: None,
              keyboard_focused_window: None,
              loop_handle: handle.clone(),
-@@ -1223,6 +1341,8 @@ impl WaylandConnection {
+@@ -1143,6 +1271,7 @@ impl WaylandConnection {
+             },
+             registrations: Vec::new(),
+             ime_enabled: None,
++            ime_content: TextContent::default(),
+         }));
+ 
+         // From here on, `Drop` removes whatever was registered if a later step fails.
+@@ -1223,6 +1352,8 @@ impl WaylandConnection {
              "failed to register desktop portal source",
          )?;
  
@@ -232,7 +293,7 @@ index 8b509e8..0d40f6e 100644
          // Receive the outputs' descriptions now, so displays are known before
          // the app's first windows open.
          let mut pointer = pointer;
-@@ -1350,6 +1470,16 @@ impl WaylandConnection {
+@@ -1350,6 +1481,16 @@ impl WaylandConnection {
                  .map(|(_, output)| output.clone())
          });
  
@@ -249,7 +310,7 @@ index 8b509e8..0d40f6e 100644
          let appearance = state.common.borrow().appearance;
          let compositor_gpu = state.compositor_gpu.take();
  
-@@ -1364,11 +1494,17 @@ impl WaylandConnection {
+@@ -1364,11 +1505,17 @@ impl WaylandConnection {
              parent,
              popup_grab,
              target_output,
@@ -267,7 +328,7 @@ index 8b509e8..0d40f6e 100644
          state.windows.insert(surface_id, window.0.clone());
  
          Ok(Box::new(window))
-@@ -1641,8 +1777,16 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for WaylandClientStat
+@@ -1641,8 +1788,16 @@ impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for WaylandClientStat
                      if let Some(wl_keyboard) = state.wl_keyboard.take() {
                          wl_keyboard.release();
                      }
@@ -284,7 +345,7 @@ index 8b509e8..0d40f6e 100644
                  }
                  "wl_output" => {
                      let Ok(version) = wl_output_version(version) else {
-@@ -2028,6 +2172,66 @@ impl Dispatch<wl_seat::WlSeat, ()> for WaylandClientStatePtr {
+@@ -2028,6 +2183,66 @@ impl Dispatch<wl_seat::WlSeat, ()> for WaylandClientStatePtr {
  
                  state.wl_pointer = Some(pointer);
              }
@@ -351,7 +412,27 @@ index 8b509e8..0d40f6e 100644
          }
      }
  }
-@@ -3539,4 +3743,91 @@ mod tests {
+@@ -2295,8 +2510,9 @@ impl Dispatch<zwp_text_input_v3::ZwpTextInputV3, ()> for WaylandClientStatePtr {
+         let mut state = client.borrow_mut();
+         match event {
+             zwp_text_input_v3::Event::Enter { .. } => {
++                let window = state.keyboard_focused_window.clone();
+                 drop(state);
+-                this.enable_ime();
++                this.enable_ime(window.map(|on| on.text_content()).unwrap_or_default());
+             }
+             zwp_text_input_v3::Event::Leave { .. } => {
+                 drop(state);
+@@ -2561,7 +2777,7 @@ impl Dispatch<wl_pointer::WlPointer, ()> for WaylandClientStatePtr {
+                                 drop(state);
+                                 // text_input_v3 don't have something like a reset function
+                                 this.disable_ime();
+-                                this.enable_ime();
++                                this.enable_ime(window.text_content());
+                                 window.handle_ime(ImeInput::UnmarkText);
+                                 state = client.borrow_mut();
+                             } else if let (Some(text), Some(compose)) =
+@@ -3539,4 +3755,91 @@ mod tests {
              &[(10, 20, 1, 18)]
          );
      }
@@ -851,8 +932,168 @@ index 0000000..6118640
 +pub(super) fn is_lock_surface(kind: &gpui::WindowKind) -> bool {
 +    matches!(kind, gpui::WindowKind::LayerShell(options) if options.namespace == LOCK_SURFACE_NAMESPACE)
 +}
+diff --git b/src/linux/wayland/text_content.rs b/src/linux/wayland/text_content.rs
+new file mode 100644
+index 0000000..aafb784
+--- /dev/null
++++ b/src/linux/wayland/text_content.rs
+@@ -0,0 +1,154 @@
++//! What the focused text field holds, for `zwp_text_input_v3.set_content_type`.
++//!
++//! Not part of the published crate: added by Kosmos, under the same Apache-2.0 license (see
++//! `patches/README.md` in its repository).
++//!
++//! [`gpui::TextInputConfiguration`] doesn't say it, and the published crate calls every field
++//! normal text: an on-screen keyboard then previews and may learn passwords. Whoever draws a field
++//! declares it here. Everything here belongs to the thread that runs the GPUI application.
++
++use std::cell::RefCell;
++
++use gpui::{ElementId, FocusHandle, FocusId, WindowId};
++use wayland_protocols::wp::text_input::zv3::client::zwp_text_input_v3::{
++    ContentHint, ContentPurpose,
++};
++
++/// What a field is for.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub enum TextPurpose {
++    /// Any text.
++    #[default]
++    Normal,
++    /// A number, with sign and decimal separator.
++    Number,
++    /// An email address.
++    Email,
++    /// A URL.
++    Url,
++    /// A password.
++    Password,
++    /// A password made of digits.
++    Pin,
++}
++
++/// What an input method is told about a field.
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub struct TextContent {
++    /// What the field is for.
++    pub purpose: TextPurpose,
++    /// The text must not be stored or learned. Always so for passwords and PINs.
++    pub sensitive: bool,
++}
++
++impl TextContent {
++    pub(super) fn to_wayland(self) -> (ContentHint, ContentPurpose) {
++        let purpose = match self.purpose {
++            TextPurpose::Normal => ContentPurpose::Normal,
++            TextPurpose::Number => ContentPurpose::Number,
++            TextPurpose::Email => ContentPurpose::Email,
++            TextPurpose::Url => ContentPurpose::Url,
++            TextPurpose::Password => ContentPurpose::Password,
++            TextPurpose::Pin => ContentPurpose::Pin,
++        };
++        let hint = match self.purpose {
++            TextPurpose::Password | TextPurpose::Pin => {
++                ContentHint::HiddenText | ContentHint::SensitiveData
++            }
++            _ if self.sensitive => ContentHint::SensitiveData,
++            _ => ContentHint::None,
++        };
++        (hint, purpose)
++    }
++}
++
++struct Declared {
++    window: WindowId,
++    field: ElementId,
++    content: TextContent,
++}
++
++thread_local! {
++    static DECLARED: RefCell<Vec<Declared>> = const { RefCell::new(Vec::new()) };
++}
++
++/// Says what `field`, the focused text field of `window`, holds. Call it while rendering the field.
++///
++/// A window remembers its last declaration, which counts only while that field has the focus: a
++/// field that declares nothing is normal text.
++pub fn declare(window: WindowId, field: &FocusHandle, content: TextContent) {
++    // The only public way from a handle to its `FocusId`.
++    let field = ElementId::from(field);
++    DECLARED.with_borrow_mut(|declared| {
++        declared.retain(|on| on.window != window);
++        declared.push(Declared {
++            window,
++            field,
++            content,
++        });
++    });
++}
++
++/// What `field` of `window` holds.
++pub(super) fn of(window: WindowId, field: Option<FocusId>) -> TextContent {
++    let Some(field) = field.map(ElementId::FocusHandle) else {
++        return TextContent::default();
++    };
++    DECLARED.with_borrow(|declared| {
++        declared
++            .iter()
++            .find(|on| on.window == window && on.field == field)
++            .map(|on| on.content)
++            .unwrap_or_default()
++    })
++}
++
++pub(super) fn window_closed(window: WindowId) {
++    DECLARED.with_borrow_mut(|declared| declared.retain(|on| on.window != window));
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn secrets_are_hidden_and_sensitive_without_asking() {
++        let secret = ContentHint::HiddenText | ContentHint::SensitiveData;
++        for (purpose, sensitive, expected) in [
++            (
++                TextPurpose::Password,
++                false,
++                (secret, ContentPurpose::Password),
++            ),
++            (TextPurpose::Pin, false, (secret, ContentPurpose::Pin)),
++            (
++                TextPurpose::Normal,
++                false,
++                (ContentHint::None, ContentPurpose::Normal),
++            ),
++            (
++                TextPurpose::Normal,
++                true,
++                (ContentHint::SensitiveData, ContentPurpose::Normal),
++            ),
++            (
++                TextPurpose::Number,
++                false,
++                (ContentHint::None, ContentPurpose::Number),
++            ),
++            (
++                TextPurpose::Email,
++                false,
++                (ContentHint::None, ContentPurpose::Email),
++            ),
++            (
++                TextPurpose::Url,
++                true,
++                (ContentHint::SensitiveData, ContentPurpose::Url),
++            ),
++        ] {
++            let content = TextContent { purpose, sensitive };
++            assert_eq!(content.to_wayland(), expected, "{content:?}");
++        }
++    }
++}
 diff --git a/src/linux/wayland/window.rs b/src/linux/wayland/window.rs
-index d3df641..65b35fa 100644
+index d3df641..fc80e22 100644
 --- a/src/linux/wayland/window.rs
 +++ b/src/linux/wayland/window.rs
 @@ -20,6 +20,9 @@ use wayland_client::{
@@ -865,7 +1106,16 @@ index d3df641..65b35fa 100644
  use wayland_protocols::wp::viewporter::client::wp_viewport;
  use wayland_protocols::xdg::decoration::zv1::client::zxdg_toplevel_decoration_v1;
  use wayland_protocols::xdg::shell::client::xdg_popup;
-@@ -39,9 +42,9 @@ use gpui::{
+@@ -33,15 +36,17 @@ use wayland_protocols::{
+ use wayland_protocols_plasma::blur::client::org_kde_kwin_blur;
+ use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1;
+ 
+-use crate::linux::wayland::{display::WaylandDisplay, serial::SerialKind};
++use crate::linux::wayland::{
++    display::WaylandDisplay, serial::SerialKind, text_content::TextContent,
++};
+ use crate::linux::{Globals, Output, PendingActivation, WaylandClientStatePtr, get_window};
+ use gpui::{
      AnyWindowHandle, Bounds, Capslock, Corners, Decorations, DevicePixels, ExternalDragPayload,
      FrameRequestSource, GpuSpecs, Modifiers, Pixels, PlatformAtlas, PlatformDisplay,
      PlatformFrameSignal, PlatformInput, PlatformInputHandler, PlatformWindow, Point, PromptButton,
@@ -878,7 +1128,7 @@ index d3df641..65b35fa 100644
      layer_shell::{Anchor, LayerShellNotSupportedError},
      popup::PopupOptions,
      px, size,
-@@ -154,6 +157,9 @@ pub enum WaylandSurfaceState {
+@@ -154,6 +159,9 @@ pub enum WaylandSurfaceState {
      Xdg(WaylandXdgSurfaceState),
      LayerShell(WaylandLayerSurfaceState),
      Popup(WaylandPopupSurfaceState),
@@ -888,7 +1138,7 @@ index d3df641..65b35fa 100644
  }
  
  impl WaylandSurfaceState {
-@@ -164,7 +170,14 @@ impl WaylandSurfaceState {
+@@ -164,7 +172,14 @@ impl WaylandSurfaceState {
          parent: Option<WaylandWindowStatePtr>,
          popup_grab: Option<(u32, wl_seat::WlSeat)>,
          target_output: Option<wl_output::WlOutput>,
@@ -903,7 +1153,7 @@ index d3df641..65b35fa 100644
          // For layer_shell windows, create a layer surface instead of an xdg surface
          if let WindowKind::LayerShell(options) = &params.kind {
              let Some(layer_shell) = globals.layer_shell.as_ref() else {
-@@ -215,6 +228,10 @@ impl WaylandSurfaceState {
+@@ -215,6 +230,10 @@ impl WaylandSurfaceState {
              let Some(parent) = parent.as_ref() else {
                  return Err(anyhow::anyhow!("popup parent window not found"));
              };
@@ -914,7 +1164,7 @@ index d3df641..65b35fa 100644
  
              let positioner = build_popup_positioner(
                  globals,
-@@ -391,6 +408,7 @@ impl WaylandSurfaceState {
+@@ -391,6 +410,7 @@ impl WaylandSurfaceState {
              WaylandSurfaceState::Popup(WaylandPopupSurfaceState { xdg_surface, .. }) => {
                  xdg_surface.ack_configure(serial);
              }
@@ -922,7 +1172,7 @@ index d3df641..65b35fa 100644
          }
      }
  
-@@ -418,7 +436,7 @@ impl WaylandSurfaceState {
+@@ -418,7 +438,7 @@ impl WaylandSurfaceState {
              WaylandSurfaceState::Popup(WaylandPopupSurfaceState { xdg_surface, .. }) => {
                  Some(xdg_surface)
              }
@@ -931,7 +1181,7 @@ index d3df641..65b35fa 100644
          }
      }
  
-@@ -438,7 +456,7 @@ impl WaylandSurfaceState {
+@@ -438,7 +458,7 @@ impl WaylandSurfaceState {
                  xdg_surface.set_window_geometry(x, y, width, height);
              }
              // The layer-shell requested size is independent of the configured drawable size.
@@ -940,7 +1190,7 @@ index d3df641..65b35fa 100644
              WaylandSurfaceState::Popup(WaylandPopupSurfaceState { xdg_surface, .. }) => {
                  xdg_surface.set_window_geometry(x, y, width, height);
              }
-@@ -543,6 +561,7 @@ impl WaylandSurfaceState {
+@@ -543,6 +563,7 @@ impl WaylandSurfaceState {
                  xdg_popup.destroy();
                  xdg_surface.destroy();
              }
@@ -948,7 +1198,7 @@ index d3df641..65b35fa 100644
          }
      }
  }
-@@ -570,7 +589,10 @@ impl WaylandWindowState {
+@@ -570,7 +591,10 @@ impl WaylandWindowState {
          parent: Option<WaylandWindowStatePtr>,
      ) -> anyhow::Result<Self> {
          let mut bounds = options.bounds;
@@ -960,15 +1210,16 @@ index d3df641..65b35fa 100644
              // Zero is a protocol request for layer-shell, but not a valid drawable dimension.
              bounds.size = bounds
                  .size
-@@ -786,6 +808,7 @@ impl Drop for WaylandWindow {
+@@ -786,6 +810,8 @@ impl Drop for WaylandWindow {
  
          let mut state = self.0.state.borrow_mut();
          let surface_id = state.surface.id();
 +        super::raw_touch::window_closed(state.handle.window_id());
++        super::text_content::window_closed(state.handle.window_id());
  
          if let Some(parent) = state.parent.as_ref() {
              parent.state.borrow_mut().children.remove(&surface_id);
-@@ -857,6 +880,7 @@ impl WaylandWindow {
+@@ -857,6 +883,7 @@ impl WaylandWindow {
          parent: Option<WaylandWindowStatePtr>,
          popup_grab: Option<(u32, wl_seat::WlSeat)>,
          target_output: Option<wl_output::WlOutput>,
@@ -976,7 +1227,7 @@ index d3df641..65b35fa 100644
      ) -> anyhow::Result<(Self, ObjectId)> {
          let surface = globals.compositor.create_surface(&globals.qh, ());
          let surface_state = WaylandSurfaceState::new(
-@@ -866,7 +890,9 @@ impl WaylandWindow {
+@@ -866,7 +893,9 @@ impl WaylandWindow {
              parent.clone(),
              popup_grab,
              target_output,
@@ -986,7 +1237,7 @@ index d3df641..65b35fa 100644
  
          if let Some(fractional_scale_manager) = globals.fractional_scale_manager.as_ref() {
              fractional_scale_manager.get_fractional_scale(&surface, &globals.qh, surface.id());
-@@ -897,8 +923,10 @@ impl WaylandWindow {
+@@ -897,8 +926,10 @@ impl WaylandWindow {
              frame_ping,
          });
  
@@ -999,7 +1250,7 @@ index d3df641..65b35fa 100644
  
          Ok((this, surface.id()))
      }
-@@ -927,6 +955,13 @@ impl WaylandWindowStatePtr {
+@@ -927,6 +958,13 @@ impl WaylandWindowStatePtr {
          self.state.borrow().surface_state.layer_surface().cloned()
      }
  
@@ -1013,7 +1264,37 @@ index d3df641..65b35fa 100644
      /// This window's xdg window geometry in surface-local coordinates. Child popup anchor
      /// rectangles are relative to it, while gpui coordinates are surface-local.
      pub fn window_geometry(&self) -> Bounds<Pixels> {
-@@ -1617,7 +1652,22 @@ impl WaylandWindowStatePtr {
+@@ -1093,17 +1131,27 @@ impl WaylandWindowStatePtr {
+             drop(state);
+             false
+         };
+-        if Some(ime_enabled) == client.ime_enabled() {
++        let content = self.text_content();
++        if Some(ime_enabled) == client.ime_enabled()
++            && (!ime_enabled || content == client.ime_content())
++        {
+             return;
+         }
+ 
+         if ime_enabled {
+-            client.enable_ime();
++            client.enable_ime(content);
+         } else {
+             client.disable_ime();
+         }
+     }
+ 
++    /// What the focused text field holds.
++    pub fn text_content(&self) -> TextContent {
++        let state = self.state.borrow();
++        let field = state.input_handler.as_ref().and_then(|on| on.focus_id());
++        super::text_content::of(state.handle.window_id(), field)
++    }
++
+     pub fn handle_xdg_surface_event(&self, event: xdg_surface::Event) {
+         if let xdg_surface::Event::Configure { serial } = event {
+             {
+@@ -1617,7 +1665,22 @@ impl WaylandWindowStatePtr {
      }
  
      pub fn handle_input(&self, input: PlatformInput) {
@@ -1037,7 +1318,7 @@ index d3df641..65b35fa 100644
              return;
          }
          let callback = self.callbacks.borrow_mut().input.take();
-@@ -1794,6 +1844,10 @@ impl PlatformWindow for WaylandWindow {
+@@ -1794,6 +1857,10 @@ impl PlatformWindow for WaylandWindow {
      fn resize(&mut self, size: Size<Pixels>) {
          let state = self.borrow();
  
@@ -1048,7 +1329,7 @@ index d3df641..65b35fa 100644
          if let Some(layer_surface) = state.surface_state.layer_surface() {
              let size = layer_shell_protocol_size(size);
              layer_surface.set_size(size.width, size.height);
-@@ -2190,6 +2244,10 @@ impl PlatformWindow for WaylandWindow {
+@@ -2190,6 +2257,10 @@ impl PlatformWindow for WaylandWindow {
  
      fn set_input_region(&self, region: Option<&[Bounds<Pixels>]>) {
          let state = self.borrow();
@@ -1059,11 +1340,23 @@ index d3df641..65b35fa 100644
          match region {
              // No region means the whole surface receives input.
              None => state.surface.set_input_region(None),
+@@ -2222,6 +2293,11 @@ impl PlatformWindow for WaylandWindow {
+ 
+     fn window_decorations(&self) -> Decorations {
+         let state = self.borrow();
++        // Layer, popup and lock surfaces have no frame for anyone to draw. Only the answer changes:
++        // `state.decorations` stays `Client` for them, because it also keeps the surface transparent.
++        if state.surface_state.toplevel().is_none() {
++            return Decorations::Server;
++        }
+         match state.decorations {
+             WindowDecorations::Server => Decorations::Server,
+             WindowDecorations::Client => Decorations::Client {
 diff --git a/src/linux/wayland.rs b/src/linux/wayland.rs
-index cbc962b..40af00f 100644
+index cbc962b..f9315d6 100644
 --- a/src/linux/wayland.rs
 +++ b/src/linux/wayland.rs
-@@ -3,7 +3,11 @@ mod clipboard;
+@@ -3,7 +3,13 @@ mod clipboard;
  mod cursor;
  mod display;
  mod popup;
@@ -1072,18 +1365,20 @@ index cbc962b..40af00f 100644
  mod serial;
 +/// Screen lock through `ext-session-lock-v1` (added by Kosmos).
 +pub mod session_lock;
++/// What the focused text field holds (added by Kosmos).
++pub mod text_content;
  mod window;
  
  /// Contains Types for configuring layer_shell surfaces.
 diff --git a/src/linux.rs b/src/linux.rs
-index 7d434d8..2808860 100644
+index 7d434d8..f1a52cb 100644
 --- a/src/linux.rs
 +++ b/src/linux.rs
 @@ -24,6 +24,8 @@ pub(crate) use platform::*;
  #[cfg(any(feature = "wayland", feature = "x11"))]
  pub(crate) use text_system::*;
  #[cfg(feature = "wayland")]
-+pub use wayland::{raw_touch, session_lock};
++pub use wayland::{raw_touch, session_lock, text_content};
 +#[cfg(feature = "wayland")]
  pub(crate) use wayland::*;
  #[cfg(feature = "x11")]

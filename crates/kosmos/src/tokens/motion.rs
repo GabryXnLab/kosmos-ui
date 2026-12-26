@@ -62,6 +62,9 @@ pub struct Motion {
     pub spring_bounce: f32,
 }
 
+/// Due tocchi entro questo tempo sono un doppio tocco (quello del riconoscitore di GPUI).
+pub(crate) const DOUBLE_TAP: Duration = Duration::from_millis(400);
+
 /// Oltre questo indice la cascata non ritarda più: una griglia lunga non deve far attendere gli ultimi elementi.
 pub const STAGGER_MAX: usize = 8;
 

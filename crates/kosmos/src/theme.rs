@@ -8,8 +8,10 @@ use crate::tokens::{Controls, Fonts, Motion, Palette, RenderProfile, Shape, Spac
 mod density;
 mod derive;
 mod fade;
+mod scope;
 
 pub use derive::ThemeRecipe;
+pub use scope::ThemeScope;
 pub(crate) use derive::corrected;
 
 /// L'identità visiva di un'app: stessi componenti, token suoi.
@@ -46,7 +48,7 @@ pub struct Kosmos {
     pub theme: Theme,
     /// Il tema come lo ha dato l'app, senza accento e preferenze.
     pub(crate) base: Theme,
-    /// Accento seguito dal sistema ([`crate::SystemOptions::follow_accent`]); `None` = quello del tema.
+    /// Accento scelto ([`set_accent`]); `None` = quello del tema.
     accent: Option<Hsla>,
     /// I cambi di colore sfumano ([`set_theme_fade`]).
     fade: bool,
@@ -155,8 +157,11 @@ pub fn set_render_profile(profile: RenderProfile, cx: &mut App) {
     rederive(cx);
 }
 
-/// Accento scelto nel sistema; `None` torna a quello del tema.
-pub(crate) fn set_accent(accent: Option<Hsla>, cx: &mut App) {
+/// Accento a caldo, scelto dall'utente nell'app o nel sistema; `None` torna a quello del tema. Qualunque tinta va bene: se ne
+/// sposta la luminosità finché si legge ([`Theme::with_accent`]), anche con l'alto contrasto e in qualunque ordine rispetto a
+/// tema, aspetto, contrasto e scala. Con [`crate::SystemOptions::follow_accent`] quello del sistema
+/// torna a ogni cambio delle sue preferenze.
+pub fn set_accent(accent: Option<Hsla>, cx: &mut App) {
     let k = cx.global_mut::<Kosmos>();
     if k.accent == accent {
         return;

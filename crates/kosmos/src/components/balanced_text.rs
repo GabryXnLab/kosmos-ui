@@ -98,6 +98,9 @@ impl Element for BalancedText {
     }
 
     fn prepaint(&mut self, id: Option<&GlobalElementId>, iid: Option<&InspectorElementId>, bounds: Bounds<Pixels>, state: &mut Self::RequestLayoutState, window: &mut Window, cx: &mut App) {
+        if state.is_some() && crate::inspect::is_active() {
+            crate::inspect::record_block(&self.text, bounds, window);
+        }
         if state.is_none() {
             self.plain.prepaint(id, iid, bounds, &mut (), window, cx);
             if crate::inspect::is_active() {

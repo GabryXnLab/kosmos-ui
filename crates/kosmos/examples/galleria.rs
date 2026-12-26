@@ -1,6 +1,6 @@
 //! Galleria: una sola pagina della vetrina a finestra piena, per iterare su un componente senza la rail.
 //! `KOSMOS_PAGE=<nome|indice>` (default la prima; nomi come nella rail della vetrina o il loro slug con i trattini, senza distinguere le maiuscole; uno sconosciuto esce con errore 2 elencando i validi),
-//! `KOSMOS_THEME=mono`, `KOSMOS_LIGHT=1`, `KOSMOS_CONTRAST=1`, `KOSMOS_TEXT_SCALE=1.25`, `KOSMOS_DENSITY=compatta|comoda`, `KOSMOS_TOKENS=<file.toml>` (ricarica dei token a caldo),
+//! `KOSMOS_THEME=mono|respiro`, `KOSMOS_LIGHT=1`, `KOSMOS_CONTRAST=1`, `KOSMOS_TEXT_SCALE=1.25`, `KOSMOS_DENSITY=compatta|comoda`, `KOSMOS_TOKENS=<file.toml>` (ricarica dei token a caldo),
 //! `KOSMOS_SMOKE_SECS=<n>`, `KOSMOS_DUMP_TREE=<file.json>` (albero dei controlli, `kosmos::inspect`),
 //! `KOSMOS_FORCE_STATE=hover|press|focus|disabled` (stato forzato dei controlli, `kosmos::interact`). Le pagine sono quelle della vetrina, incluse con `#[path]`.
 
@@ -67,7 +67,11 @@ fn main() {
         log::set_max_level(log::LevelFilter::Info);
     }
     let smoke = std::env::var("KOSMOS_SMOKE_SECS").ok().and_then(|v| v.parse::<u64>().ok());
-    let mut theme = if std::env::var("KOSMOS_THEME").is_ok_and(|v| v == "mono") { presets::riftgate_mono() } else { presets::athena() };
+    let mut theme = match std::env::var("KOSMOS_THEME").as_deref() {
+        Ok("mono") => presets::riftgate_mono(),
+        Ok("respiro") => presets::respiro(),
+        _ => presets::athena(),
+    };
     match std::env::var("KOSMOS_DENSITY").as_deref() {
         Ok("compatta") => theme.space = Space::compact(),
         Ok("comoda") => theme.space = Space::comfortable(),

@@ -8,6 +8,8 @@ pub mod raw_touch;
 mod serial;
 /// Screen lock through `ext-session-lock-v1` (added by Kosmos).
 pub mod session_lock;
+/// What the focused text field holds (added by Kosmos).
+pub mod text_content;
 mod window;
 
 /// Contains Types for configuring layer_shell surfaces.

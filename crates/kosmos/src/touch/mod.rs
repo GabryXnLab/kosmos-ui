@@ -5,10 +5,15 @@
 //! mouse). I componenti li compongono e hanno sempre un controllo equivalente per tastiera e accessibilità.
 
 mod bottom_sheet;
+mod color_swatch;
 mod drag;
+mod hue_track;
+pub mod home;
+mod image_viewer;
 mod layer;
 mod page_view;
 pub mod physics;
+mod select_tile;
 mod pull_to_refresh;
 mod swipe_row;
 pub mod keyboard;
@@ -16,10 +21,19 @@ pub mod notification;
 pub mod quick_toggle;
 
 pub use bottom_sheet::BottomSheet;
+pub use color_swatch::ColorSwatch;
 pub use drag::AxisDrag;
+pub use home::{ActivityPill, Backdrop, Glass, GlassSurface, HomeDock, HomeDockMetrics, SearchPill, Wallpaper};
+pub use home::{AppGrid, AppIcon, AppMetrics};
+pub use home::LockClock;
+pub use home::PinPad;
+pub use home::RoundButton;
+pub use home::NotificationCard;
+pub use image_viewer::{ImageViewer, ImageViewerEvent};
 pub use layer::{DragLayer, DragStart, DragState, drag_frame, drag_state};
 pub use page_view::PageView;
 pub use pull_to_refresh::PullToRefresh;
+pub use select_tile::SelectTile;
 pub use swipe_row::{SwipeAction, SwipeRow};
 pub use keyboard::TouchKeyboard;
 pub use notification::{Notification, NotificationAction};

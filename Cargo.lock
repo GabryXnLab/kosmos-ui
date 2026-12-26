@@ -4057,6 +4057,7 @@ version = "2.0.0-alpha.20"
 dependencies = [
  "ashpd 0.13.13",
  "gpui-kit",
+ "gpui_platform_linux",
  "image",
  "kosmos",
  "log",

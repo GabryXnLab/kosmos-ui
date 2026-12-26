@@ -12,6 +12,8 @@
 //! ritagliato ([`texts`]) va al nodo più piccolo della stessa area di scorrimento che ne contiene l'inizio; `null` = non
 //! misurato: nel nodo non c'è testo passato da [`text`] (campi di gpui-component, contenuto dell'app, componenti non
 //! ancora portati), o è un contenitore (scheda, elenco, tabella, campo, gruppo) senza nessun testo tagliato.
+//!
+//! PIN e password non escono: un `Field` mascherato o rivelabile, e ciò che l'app mette in [`secret_area`].
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -21,12 +23,14 @@ use std::time::Duration;
 use gpui_kit::{AbsoluteLength, App, Bounds, ElementId, ParentElement, Pixels, Rems, SharedString, Styled, Window, canvas, point};
 
 mod scroll;
+mod secret;
 mod text;
 
 pub(crate) use scroll::{close as close_area, open as open_area};
 pub use scroll::{Extent, ScrollAxis, ScrollInfo, scroll_area, tracked};
-pub(crate) use text::record as record_layout;
-pub use text::{styled, text};
+pub use secret::secret_area;
+pub(crate) use text::{record as record_layout, record_block};
+pub use text::{TextStyleInfo, styled, text};
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 
@@ -217,11 +221,16 @@ pub struct TextInfo {
     pub bounds: Bounds<Pixels>,
     pub truncated: bool,
     pub clipped: bool,
+    /// Interseca la maschera di ritaglio.
+    pub visible: bool,
+    pub style: TextStyleInfo,
     pub scroll: Option<ScrollInfo>,
 }
 
-fn record_text(text: SharedString, bounds: Bounds<Pixels>, truncated: bool, clipped: bool) {
-    TEXTS.with_borrow_mut(|t| t.push((TextInfo { text, bounds, truncated, clipped, scroll: None }, scroll::current())));
+fn record_text(info: TextInfo) {
+    if !secret::hidden() {
+        TEXTS.with_borrow_mut(|t| t.push((info, scroll::current())));
+    }
 }
 
 /// Aggiunge a un elemento il suo nodo dell'albero; `f` gira solo se l'ispettore è attivo. Va chiamato dopo i bordi:
@@ -231,7 +240,11 @@ pub trait Inspect: ParentElement + Styled + Sized {
         if !is_active() {
             return self;
         }
-        let probe = f();
+        let mut probe = f();
+        // Il nome di un controllo resta (serve a chi prova l'app), il contenuto mostrato o il valore no.
+        if secret::hidden() && (!probe.interactive || probe.role.has_value()) {
+            probe.text = None;
+        }
         let b = &self.style().border_widths;
         let out = |e: Option<AbsoluteLength>| match e {
             Some(AbsoluteLength::Pixels(p)) => AbsoluteLength::Pixels(-p),
@@ -274,7 +287,7 @@ pub fn clear() {
     scroll::clear();
 }
 
-/// I testi misurati nell'ultimo fotogramma, anche quelli fuori da ogni nodo.
+/// I testi disegnati nell'ultimo fotogramma da [`text`] e [`styled`], tagliati o no, anche fuori da ogni nodo.
 pub fn texts() -> Vec<TextInfo> {
     TEXTS.with_borrow(|t| t.iter().map(|(info, area)| TextInfo { scroll: scroll::get(*area), ..info.clone() }).collect())
 }
@@ -330,8 +343,9 @@ fn contains(outer: &Bounds<Pixels>, inner: &Bounds<Pixels>) -> bool {
 
 /// Il registro in JSON: `{"viewport":{w,h},"min_target":px,"nodes":[{id,role,text,label,level,bounds:{x,y,w,h},visible,
 /// interactive,focusable,disabled,selected,busy,checked,focused,invalid,truncated,clipped,scroll:{id,axis,visible:{w,h},
-/// total:{w,h}}}],"texts":[{text,bounds,truncated,clipped,scroll}]}`; `texts` elenca solo i testi troncati o ritagliati,
-/// `min_target` = `Controls::min_target` del tema.
+/// total:{w,h}}}],"texts":[{text,bounds,truncated,clipped,scroll}],"all_texts":[{text,bounds,truncated,clipped,visible,
+/// style:{family,size,line_height,weight,italic,color},scroll}]}`; `texts` elenca solo i testi troncati o ritagliati,
+/// `all_texts` tutti quelli misurati, `min_target` = `Controls::min_target` del tema.
 pub fn to_json(viewport: gpui_kit::Size<Pixels>, min_target: Pixels) -> String {
     let mut s = format!(
         "{{\n\"viewport\": {{\"w\": {}, \"h\": {}}},\n\"min_target\": {},\n\"nodes\": [",
@@ -370,7 +384,8 @@ pub fn to_json(viewport: gpui_kit::Size<Pixels>, min_target: Pixels) -> String {
         );
     }
     s.push_str("\n],\n\"texts\": [");
-    for (i, t) in texts().iter().filter(|t| t.truncated || t.clipped).enumerate() {
+    let texts = texts();
+    for (i, t) in texts.iter().filter(|t| t.truncated || t.clipped).enumerate() {
         let _ = write!(
             s,
             "{}\n  {{\"text\": {}, \"bounds\": {}, \"truncated\": {}, \"clipped\": {}, \"scroll\": {}}}",
@@ -379,6 +394,21 @@ pub fn to_json(viewport: gpui_kit::Size<Pixels>, min_target: Pixels) -> String {
             json_bounds(t.bounds),
             t.truncated,
             t.clipped,
+            json_scroll(t.scroll.as_ref()),
+        );
+    }
+    s.push_str("\n],\n\"all_texts\": [");
+    for (i, t) in texts.iter().enumerate() {
+        let _ = write!(
+            s,
+            "{}\n  {{\"text\": {}, \"bounds\": {}, \"truncated\": {}, \"clipped\": {}, \"visible\": {}, \"style\": {}, \"scroll\": {}}}",
+            if i == 0 { "" } else { "," },
+            json_str(Some(&t.text)),
+            json_bounds(t.bounds),
+            t.truncated,
+            t.clipped,
+            t.visible,
+            t.style.json(),
             json_scroll(t.scroll.as_ref()),
         );
     }

@@ -14,6 +14,12 @@ use wayland_protocols::ext::session_lock::v1::server::{
     ext_session_lock_surface_v1::{self, ExtSessionLockSurfaceV1},
     ext_session_lock_v1::{self, ExtSessionLockV1},
 };
+use wayland_protocols::wp::text_input::zv3::server::{
+    zwp_text_input_manager_v3::{self, ZwpTextInputManagerV3},
+    zwp_text_input_v3::{self, ContentHint, ContentPurpose, ZwpTextInputV3},
+};
+use wayland_protocols::xdg::shell::server::xdg_surface::{self, XdgSurface};
+use wayland_protocols::xdg::shell::server::xdg_toplevel::{self, XdgToplevel};
 use wayland_protocols::xdg::shell::server::xdg_wm_base::{self, XdgWmBase};
 use wayland_protocols_wlr::layer_shell::v1::server::{
     zwlr_layer_shell_v1::{self, ZwlrLayerShellV1},
@@ -24,6 +30,7 @@ use wayland_server::protocol::{
     wl_buffer::{self, WlBuffer},
     wl_callback::{self, WlCallback},
     wl_compositor::{self, WlCompositor},
+    wl_keyboard::{self, WlKeyboard},
     wl_output::{self, WlOutput},
     wl_region::{self, WlRegion},
     wl_seat::{self, WlSeat},
@@ -34,7 +41,7 @@ use wayland_server::protocol::{
 };
 use wayland_server::{
     Client, DataInit, Dispatch, Display, DisplayHandle, GlobalDispatch, ListeningSocket, New,
-    Resource,
+    Resource, WEnum,
 };
 
 pub const WIDTH: i32 = 480;
@@ -50,6 +57,8 @@ pub enum Event {
     /// Una superficie layer ha mostrato il primo buffer.
     Mapped,
     LockMapped,
+    /// Un commit di text-input acceso: ciò che il metodo di scrittura sa del campo.
+    TextInput(ContentHint, ContentPurpose),
     Unlocked,
     ClientGone,
     Violation(String),
@@ -57,6 +66,7 @@ pub enum Event {
 
 enum Order {
     Locked,
+    Focus,
     Down(i32, f64, f64),
     Up(i32),
     Cancel,
@@ -72,12 +82,21 @@ pub struct Compositor {
 
 impl Compositor {
     pub fn start() -> Self {
+        Self::launch(false)
+    }
+
+    /// Con una tastiera nel seat e text-input-v3: GPUI chiede il secondo solo se c'è la prima.
+    pub fn start_with_keyboard() -> Self {
+        Self::launch(true)
+    }
+
+    fn launch(keyboard: bool) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let socket = dir.path().join("wayland-prova");
         let listener = ListeningSocket::bind_absolute(socket.clone()).unwrap();
         let (events, received) = channel();
         let (orders, taken) = channel();
-        let thread = std::thread::spawn(move || serve(listener, events, taken));
+        let thread = std::thread::spawn(move || serve(listener, events, taken, keyboard));
         Self {
             events: received,
             orders: Some(orders),
@@ -93,6 +112,11 @@ impl Compositor {
 
     pub fn send_locked(&self) {
         self.order(Order::Locked);
+    }
+
+    /// Dà il fuoco della tastiera e del testo all'ultima superficie comparsa.
+    pub fn focus(&self) {
+        self.order(Order::Focus);
     }
 
     pub fn touch_down(&self, id: i32, x: f64, y: f64) {
@@ -125,7 +149,12 @@ impl Drop for Compositor {
     }
 }
 
-fn serve(listener: ListeningSocket, events: Sender<Event>, orders: Receiver<Order>) {
+fn serve(
+    listener: ListeningSocket,
+    events: Sender<Event>,
+    orders: Receiver<Order>,
+    keyboard: bool,
+) {
     let mut display = Display::<State>::new().unwrap();
     let handle = display.handle();
     handle.create_global::<State, WlCompositor, _>(4, ());
@@ -135,8 +164,16 @@ fn serve(listener: ListeningSocket, events: Sender<Event>, orders: Receiver<Orde
     handle.create_global::<State, XdgWmBase, _>(1, ());
     handle.create_global::<State, ZwlrLayerShellV1, _>(4, ());
     handle.create_global::<State, ExtSessionLockManagerV1, _>(1, ());
+    if keyboard {
+        handle.create_global::<State, ZwpTextInputManagerV3, _>(1, ());
+    }
     let mut state = State {
         events,
+        keyboard,
+        keyboards: Vec::new(),
+        text_inputs: Vec::new(),
+        content: PLAIN,
+        enabled: false,
         clock: Instant::now(),
         serial: 0,
         surfaces: HashMap::new(),
@@ -203,8 +240,16 @@ struct Surface {
     frames: Vec<WlCallback>,
 }
 
+/// Il tipo di un campo prima di `set_content_type`, e dopo ogni `enable`.
+const PLAIN: (ContentHint, ContentPurpose) = (ContentHint::None, ContentPurpose::Normal);
+
 struct State {
     events: Sender<Event>,
+    keyboard: bool,
+    keyboards: Vec<WlKeyboard>,
+    text_inputs: Vec<ZwpTextInputV3>,
+    content: (ContentHint, ContentPurpose),
+    enabled: bool,
     clock: Instant,
     serial: u32,
     surfaces: HashMap<ObjectId, Surface>,
@@ -241,6 +286,16 @@ impl State {
             self.lock.as_ref().expect("un blocco richiesto").locked();
             return;
         }
+        if let Order::Focus = order {
+            let target = self.target.as_ref().expect("una superficie mostrata");
+            for keyboard in self.keyboards.iter().filter(|on| on.is_alive()) {
+                keyboard.enter(serial, target, Vec::new());
+            }
+            for text_input in self.text_inputs.iter().filter(|on| on.is_alive()) {
+                text_input.enter(target);
+            }
+            return;
+        }
         for touch in self.touches.iter().filter(|touch| touch.is_alive()) {
             match order {
                 Order::Down(id, x, y) => {
@@ -253,7 +308,7 @@ impl State {
                     touch.frame();
                 }
                 Order::Cancel => touch.cancel(),
-                Order::Locked => {}
+                Order::Locked | Order::Focus => {}
             }
         }
     }
@@ -368,15 +423,50 @@ silent_global!(
     WlCompositor,
     XdgWmBase,
     ZwlrLayerShellV1,
-    ExtSessionLockManagerV1
+    ExtSessionLockManagerV1,
+    ZwpTextInputManagerV3
 );
 ignored! {
     WlBuffer, wl_buffer::Request, Dimensions;
     WlCallback, wl_callback::Request, ();
     WlOutput, wl_output::Request, ();
     WlRegion, wl_region::Request, ();
+    WlKeyboard, wl_keyboard::Request, ();
     WlTouch, wl_touch::Request, ();
-    XdgWmBase, xdg_wm_base::Request, ();
+    XdgToplevel, xdg_toplevel::Request, ();
+}
+
+impl Dispatch<XdgSurface, ()> for State {
+    fn request(
+        _: &mut Self,
+        _: &Client,
+        _: &XdgSurface,
+        request: xdg_surface::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        if let xdg_surface::Request::GetToplevel { id } = request {
+            init.init(id, ());
+        }
+    }
+}
+
+/// Quanto basta perché nasca una finestra normale: nessun configure e nessun `xdg-decoration`.
+impl Dispatch<XdgWmBase, ()> for State {
+    fn request(
+        _: &mut Self,
+        _: &Client,
+        _: &XdgWmBase,
+        request: xdg_wm_base::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        if let xdg_wm_base::Request::GetXdgSurface { id, .. } = request {
+            init.init(id, ());
+        }
+    }
 }
 
 impl GlobalDispatch<WlShm, ()> for State {
@@ -422,7 +512,7 @@ impl GlobalDispatch<WlOutput, ()> for State {
 
 impl GlobalDispatch<WlSeat, ()> for State {
     fn bind(
-        _: &mut Self,
+        state: &mut Self,
         _: &DisplayHandle,
         _: &Client,
         resource: New<WlSeat>,
@@ -430,7 +520,11 @@ impl GlobalDispatch<WlSeat, ()> for State {
         init: &mut DataInit<'_, Self>,
     ) {
         let seat = init.init(resource, ());
-        seat.capabilities(wl_seat::Capability::Touch);
+        let mut capabilities = wl_seat::Capability::Touch;
+        if state.keyboard {
+            capabilities |= wl_seat::Capability::Keyboard;
+        }
+        seat.capabilities(capabilities);
     }
 }
 
@@ -446,8 +540,56 @@ impl Dispatch<WlSeat, ()> for State {
     ) {
         match request {
             wl_seat::Request::GetTouch { id } => state.touches.push(init.init(id, ())),
+            wl_seat::Request::GetKeyboard { id } if state.keyboard => {
+                state.keyboards.push(init.init(id, ()));
+            }
             wl_seat::Request::Release => {}
-            _ => state.violation("puntatore o tastiera chiesti a un seat di solo tocco"),
+            _ => state.violation("chiesto al seat un dispositivo che non ha"),
+        }
+    }
+}
+
+impl Dispatch<ZwpTextInputManagerV3, ()> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        _: &ZwpTextInputManagerV3,
+        request: zwp_text_input_manager_v3::Request,
+        _: &(),
+        _: &DisplayHandle,
+        init: &mut DataInit<'_, Self>,
+    ) {
+        if let zwp_text_input_manager_v3::Request::GetTextInput { id, .. } = request {
+            state.text_inputs.push(init.init(id, ()));
+        }
+    }
+}
+
+impl Dispatch<ZwpTextInputV3, ()> for State {
+    fn request(
+        state: &mut Self,
+        _: &Client,
+        _: &ZwpTextInputV3,
+        request: zwp_text_input_v3::Request,
+        _: &(),
+        _: &DisplayHandle,
+        _: &mut DataInit<'_, Self>,
+    ) {
+        match request {
+            zwp_text_input_v3::Request::Enable => {
+                state.enabled = true;
+                state.content = PLAIN;
+            }
+            zwp_text_input_v3::Request::Disable => state.enabled = false,
+            zwp_text_input_v3::Request::SetContentType {
+                hint: WEnum::Value(hint),
+                purpose: WEnum::Value(purpose),
+            } => state.content = (hint, purpose),
+            zwp_text_input_v3::Request::Commit if state.enabled => {
+                let (hint, purpose) = state.content;
+                state.tell(Event::TextInput(hint, purpose));
+            }
+            _ => {}
         }
     }
 }

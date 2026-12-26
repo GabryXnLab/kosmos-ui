@@ -1,24 +1,36 @@
 //! Token del design system. I componenti leggono solo questi: un'app cambia aspetto dando un altro
 //! [`crate::Theme`], mai scrivendo colori, raggi o durate nelle viste.
 
+pub(crate) mod app_grid;
 mod controls;
+pub(crate) mod dock;
+pub(crate) mod glass;
+pub(crate) mod lock;
 mod motion;
 mod oklch;
 mod palette;
+pub(crate) mod pick;
 mod profile;
+pub(crate) mod notif_card;
+pub(crate) mod round;
 mod shape;
 mod space;
 mod type_scale;
 mod width;
 
 pub use controls::{ConsequencesStyle, Controls, DangerStyle, DotHalo, ErrorStyle, HoverStyle, ListRowStyle, MetricStyle, PageHeaderStyle, ProgressFill, SegmentedStyle, SortCycle, ToastStyle};
+pub use app_grid::AppMetrics;
+pub use dock::HomeDockMetrics;
+pub use glass::Glass;
 pub use motion::{Easing, Fonts, Motion, STAGGER_MAX};
-pub(crate) use motion::FADE_STEP;
+pub(crate) use motion::{DOUBLE_TAP, FADE_STEP};
 pub use oklch::Oklch;
+pub use pick::hue_stops;
 pub(crate) use oklch::ensure;
 pub use palette::{BorderTone, Elevation, Level, Palette, StateScale};
 pub use profile::RenderProfile;
 pub use width::WidthClass;
+pub(crate) use width::SEARCH_MAX_W;
 pub use shape::{MIN_TARGET, RadiusStep, Shape};
 pub use space::{Space, Spacing};
 pub use type_scale::{TypeRole, TypeScale, TypeStyle};

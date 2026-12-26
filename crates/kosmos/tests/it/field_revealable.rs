@@ -1,7 +1,10 @@
 //! RQ-12: `Field::revealable` — l'occhio in coda mostra il testo, resta un tab stop e il campo si rimaschera da solo.
 
-use gpui_kit::{AppContext, Bounds, Context, Entity, KeyDownEvent, KeyUpEvent, Keystroke, IntoElement, ParentElement, Pixels, Render, Styled, TestAppContext, VisualTestContext, Window, div, px, size};
-use kosmos::{Field, InputState, inspect, install, presets};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use gpui_kit::{AppContext, Bounds, Context, Element, Entity, KeyDownEvent, KeyUpEvent, Keystroke, IntoElement, ParentElement, Pixels, Render, Styled, TestAppContext, VisualTestContext, Window, canvas, div, px, size};
+use kosmos::{Field, InputState, TextPurpose, inspect, install, presets};
 
 struct Prova {
     pwd: Entity<InputState>,
@@ -146,15 +149,48 @@ fn field_node(vcx: &mut VisualTestContext) -> kosmos::inspect::Node {
 }
 
 #[gpui_kit::test]
-fn the_inspector_never_sees_a_masked_secret(cx: &mut TestAppContext) {
+fn the_inspector_never_sees_a_secret_masked_or_revealed(cx: &mut TestAppContext) {
     let _g = crate::serial();
     let (view, vcx) = prova(cx);
-    let text = field_node(vcx).probe.text.map(|t| t.to_string()).unwrap_or_default();
-    assert!(!text.contains("segreto"), "il dump contiene il segreto: {text}");
+    let pwd = view.read_with(vcx, |v, _| v.pwd.clone());
+    focus(&pwd, vcx);
+    // Né il valore né la sua lunghezza.
+    assert_eq!(field_node(vcx).probe.text, None, "mascherato, il dump dice qualcosa del segreto");
     let (b, _) = eye(vcx);
     vcx.simulate_click(b.center(), Default::default());
     vcx.run_until_parked();
     assert!(!masked(&view, vcx));
+    let node = field_node(vcx);
+    assert!(!masked(&view, vcx), "il campo si è rimascherato: la prova non vede il caso mostrato");
+    assert_eq!(node.probe.text, None, "mostrato, il dump contiene il segreto");
+    assert!(node.probe.focused && node.probe.interactive, "ruolo e stato restano");
+}
+
+#[gpui_kit::test]
+fn a_declared_password_shown_by_the_app_stays_out_of_the_inspector(cx: &mut TestAppContext) {
+    let _g = crate::serial();
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        install(presets::athena(), true, cx);
+    });
+    for (purpose, expected) in [(TextPurpose::Password, None), (TextPurpose::Pin, None), (TextPurpose::Text, Some("segreto"))] {
+        let window = cx.add_window(|window, cx| {
+            let state = cx.new(|cx| InputState::new(window, cx).default_value("segreto"));
+            gpui_kit::base::Root::new(cx.new(|_| Dichiarato(state, purpose)), window, cx)
+        });
+        let vcx = VisualTestContext::from_window(window.into(), cx).into_mut();
+        vcx.simulate_resize(size(px(600.), px(300.)));
+        vcx.run_until_parked();
+        assert_eq!(field_node(vcx).probe.text.as_deref(), expected, "{purpose:?}");
+    }
+}
+
+struct Dichiarato(Entity<InputState>, TextPurpose);
+
+impl Render for Dichiarato {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        div().w(px(600.)).h(px(300.)).child(Field::new(&self.0).purpose(self.1))
+    }
 }
 
 #[gpui_kit::test]
@@ -206,4 +242,72 @@ impl Render for Disabilitato {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         div().w(px(600.)).h(px(300.)).child(Field::new(&self.0).revealable().disabled(true))
     }
+}
+
+type Nodo = Option<(Option<gpui_kit::Role>, Option<String>)>;
+
+/// Un campo e ciò che ne arriva ad AccessKit: `(ruolo, valore)` del nodo di testo, letti dopo che `Field` si è disegnato.
+struct Annunciato {
+    state: Entity<InputState>,
+    revealable: bool,
+    seen: Rc<RefCell<Nodo>>,
+}
+
+impl Render for Annunciato {
+    fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+        let (state, seen) = (self.state.clone(), self.seen.clone());
+        let field = Field::new(&self.state);
+        div().w(px(600.)).h(px(300.)).child(if self.revealable { field.revealable() } else { field }).child(canvas(
+            move |_, window, cx| {
+                state.update(cx, |s, cx| {
+                    let text = s.render(window, cx).into_element();
+                    let mut node = gpui_kit::accesskit::Node::new(gpui_kit::Role::Unknown);
+                    text.write_a11y_info(&mut node);
+                    *seen.borrow_mut() = Some((text.a11y_role(), node.value().map(str::to_owned)));
+                });
+            },
+            |_, _, _, _| {},
+        ))
+    }
+}
+
+#[gpui_kit::test]
+fn a_screen_reader_never_gets_the_value_of_a_secret(cx: &mut TestAppContext) {
+    let _g = crate::serial();
+    cx.update(|cx| {
+        gpui_kit::init(cx);
+        install(presets::athena(), true, cx);
+    });
+    // Smascherati entrambi. Il campo comune è il controllo: se il suo valore non arriva, la prova non vede nulla.
+    for (revealable, role, value) in [(false, gpui_kit::Role::TextInput, Some("segreto")), (true, gpui_kit::Role::PasswordInput, None)] {
+        let seen = Rc::new(RefCell::new(None));
+        let mut field = None;
+        let window = cx.add_window(|window, cx| {
+            let state = cx.new(|cx| InputState::new(window, cx).default_value("segreto"));
+            field = Some(state.clone());
+            gpui_kit::base::Root::new(cx.new(|_| Annunciato { state, revealable, seen: seen.clone() }), window, cx)
+        });
+        let vcx = VisualTestContext::from_window(window.into(), cx).into_mut();
+        vcx.simulate_resize(size(px(600.), px(300.)));
+        let state = field.unwrap();
+        focus(&state, vcx);
+        vcx.update(|w, cx| state.update(cx, |s, cx| s.set_masked(false, w, cx)));
+        vcx.run_until_parked();
+        assert!(!state.read_with(vcx, |s, _| s.presentation().is_masked()), "il campo si è rimascherato: la prova non vede il caso mostrato");
+        assert_eq!(*seen.borrow(), Some((Some(role), value.map(str::to_owned))));
+    }
+}
+
+#[gpui_kit::test]
+fn wiping_a_field_leaves_nothing_to_undo(cx: &mut TestAppContext) {
+    let _g = crate::serial();
+    let (view, vcx) = prova(cx);
+    let pwd = view.read_with(vcx, |v, _| v.pwd.clone());
+    vcx.update(|w, cx| pwd.update(cx, |s, cx| s.replace_all("segreto nuovo", w, cx)));
+    vcx.update(|w, cx| kosmos::wipe_input(&pwd, w, cx));
+    assert_eq!(pwd.read_with(vcx, |s, _| s.value()), "");
+    focus(&pwd, vcx);
+    let undo = if cfg!(target_os = "macos") { "cmd-z" } else { "ctrl-z" };
+    key(vcx, undo);
+    assert_eq!(pwd.read_with(vcx, |s, _| s.value()), "", "annullando torna il segreto");
 }
