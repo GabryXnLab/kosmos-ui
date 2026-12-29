@@ -1,19 +1,19 @@
 diff --git a/src/gpui_platform_linux.rs b/src/gpui_platform_linux.rs
-index a5390e7..cf97295 100644
+index a5390e7..65c221c 100644
 --- a/src/gpui_platform_linux.rs
 +++ b/src/gpui_platform_linux.rs
 @@ -1,4 +1,9 @@
 +// Modified copy of gpui_platform_linux 0.3.0 by the GPUI authors (Apache-2.0, see LICENSE-APACHE).
-+// Changes by Kosmos: Wayland touch (upstream pull request #446), `raw_touch`, `session_lock` and
++// Changes by Kosmos: Wayland touch (upstream pull request #446), `layer_margin`, `raw_touch`, `session_lock` and
 +// `text_content`.
  #![cfg(any(target_os = "linux", target_os = "freebsd"))]
  mod linux;
  
 +#[cfg(feature = "wayland")]
-+pub use linux::{raw_touch, session_lock, text_content};
++pub use linux::{layer_margin, raw_touch, session_lock, text_content};
  pub use linux::{current_platform, linux_platform};
 diff --git a/src/linux/wayland/client.rs b/src/linux/wayland/client.rs
-index 8b509e8..3503238 100644
+index 8b509e8..a52fdd2 100644
 --- a/src/linux/wayland/client.rs
 +++ b/src/linux/wayland/client.rs
 @@ -38,7 +38,7 @@ use wayland_client::{
@@ -55,6 +55,24 @@ index 8b509e8..3503238 100644
  };
  use gpui_renderer_wgpu::{CompositorGpuHint, GpuContext};
  use wayland_protocols::wp::linux_dmabuf::zv1::client::{
+@@ -359,7 +358,7 @@ pub struct Output {
+ 
+ pub(crate) struct WaylandClientState {
+     serial_tracker: SerialTracker,
+-    globals: Globals,
++    pub(super) globals: Globals,
+     pub gpu_context: GpuContext,
+     pub compositor_gpu: Option<CompositorGpuHint>,
+     wl_seat: wl_seat::WlSeat, // TODO: Multi seat support
+@@ -377,7 +376,7 @@ pub(crate) struct WaylandClientState {
+     composing: bool,
+     last_ime_cursor_rectangle: Option<ImeCursorRectangle>,
+     // Surface to Window mapping
+-    windows: FxHashMap<ObjectId, WaylandWindowStatePtr>,
++    pub(super) windows: FxHashMap<ObjectId, WaylandWindowStatePtr>,
+     // Output to scale mapping
+     outputs: FxHashMap<ObjectId, Output>,
+     // Kept after each `done`, since outputs only resend the properties that
 @@ -404,6 +403,8 @@ pub(crate) struct WaylandClientState {
      scroll_event_received: bool,
      enter_token: Option<()>,
@@ -524,6 +542,121 @@ index 8b509e8..3503238 100644
 +        assert_eq!(touch_steps(touches.cancel()).len(), 1);
 +    }
  }
+diff --git b/src/linux/wayland/layer_margin.rs b/src/linux/wayland/layer_margin.rs
+new file mode 100644
+index 0000000..569dc14
+--- /dev/null
++++ b/src/linux/wayland/layer_margin.rs
+@@ -0,0 +1,109 @@
++//! Moving a layer-shell surface after it opens.
++//!
++//! Not part of the published crate: added by Kosmos, under the same Apache-2.0 license (see
++//! `patches/README.md` in its repository).
++//!
++//! GPUI sets the margins of a layer surface only when it opens it. The two [`Step`]s tell when a
++//! move took effect, because pointer positions are relative to the surface that moves. Everything
++//! here belongs to the thread that runs the GPUI application.
++
++use std::{cell::RefCell, rc::Rc};
++
++use gpui::{Edges, Pixels, WindowId};
++use wayland_client::{
++    Connection, Dispatch, Proxy, QueueHandle,
++    protocol::wl_callback::{self, WlCallback},
++};
++
++use super::client::WaylandClientStatePtr;
++
++/// How far a move has come. Each arrives once, in this order; the second only when the
++/// compositor next shows the surface.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum Step {
++    /// The compositor has the new margins: pointer positions sent from now on are relative to them.
++    Applied,
++    /// A frame with the new margins was due: the right pace for the next move.
++    Shown,
++}
++
++type Callback = Rc<RefCell<dyn FnMut(Step)>>;
++
++thread_local! {
++    static LISTENERS: RefCell<Vec<(u64, Callback)>> = const { RefCell::new(Vec::new()) };
++    static NEXT: RefCell<u64> = const { RefCell::new(0) };
++}
++
++/// The user data of the two callbacks of a move.
++struct Move {
++    id: u64,
++    step: Step,
++}
++
++/// Sets the margins of the layer surface of `window` and commits them. Returns false, and never
++/// calls `on_step`, if the window isn't one.
++///
++/// `on_step` runs while Wayland events are dispatched, outside any GPUI update.
++pub fn set(
++    window: WindowId,
++    margins: Edges<Pixels>,
++    on_step: impl FnMut(Step) + 'static,
++) -> bool {
++    let Some(client) = super::session_lock::client() else {
++        return false;
++    };
++    let client = client.borrow();
++    let found = client.windows.values().find(|on| on.handle().window_id() == window);
++    let Some((layer_surface, surface)) =
++        found.and_then(|on| Some((on.layer_surface()?, on.surface())))
++    else {
++        return false;
++    };
++    let Some(backend) = surface.backend().upgrade() else {
++        return false;
++    };
++    let id = NEXT.with_borrow_mut(|next| {
++        *next += 1;
++        *next
++    });
++    LISTENERS.with_borrow_mut(|all| all.push((id, Rc::new(RefCell::new(on_step)))));
++    let whole = |margin: Pixels| f32::from(margin).round() as i32;
++    layer_surface.set_margin(
++        whole(margins.top),
++        whole(margins.right),
++        whole(margins.bottom),
++        whole(margins.left),
++    );
++    let qh = &client.globals.qh;
++    surface.frame(qh, Move { id, step: Step::Shown });
++    surface.commit();
++    Connection::from_backend(backend).display().sync(qh, Move { id, step: Step::Applied });
++    true
++}
++
++impl Dispatch<WlCallback, Move> for WaylandClientStatePtr {
++    fn event(
++        _: &mut Self,
++        _: &WlCallback,
++        event: wl_callback::Event,
++        data: &Move,
++        _: &Connection,
++        _: &QueueHandle<Self>,
++    ) {
++        let wl_callback::Event::Done { .. } = event else {
++            return;
++        };
++        let callback = LISTENERS.with_borrow_mut(|all| {
++            let index = all.iter().position(|(id, _)| *id == data.id)?;
++            let callback = all[index].1.clone();
++            if data.step == Step::Shown {
++                all.remove(index);
++            }
++            Some(callback)
++        });
++        // No borrow is held: the callback may start the next move.
++        if let Some(callback) = callback {
++            (callback.borrow_mut())(data.step);
++        }
++    }
++}
 diff --git b/src/linux/wayland/raw_touch.rs b/src/linux/wayland/raw_touch.rs
 new file mode 100644
 index 0000000..7abd689
@@ -651,10 +784,10 @@ index 0000000..7abd689
 +}
 diff --git b/src/linux/wayland/session_lock.rs b/src/linux/wayland/session_lock.rs
 new file mode 100644
-index 0000000..6118640
+index 0000000..a8a211f
 --- /dev/null
 +++ b/src/linux/wayland/session_lock.rs
-@@ -0,0 +1,277 @@
+@@ -0,0 +1,279 @@
 +//! Screen lock through `ext-session-lock-v1`.
 +//!
 +//! Not part of the published crate: added by Kosmos, under the same Apache-2.0 license (see
@@ -789,12 +922,14 @@ index 0000000..6118640
 +    CLIENT.set(Some(client));
 +}
 +
++pub(super) fn client() -> Option<Rc<RefCell<super::client::WaylandClientState>>> {
++    CLIENT.with_borrow(|client| client.as_ref().and_then(|client| client.try_get_client()))
++}
++
 +fn with_session_lock<R>(
 +    f: impl FnOnce(&mut SessionLock) -> Result<R, SessionLockError>,
 +) -> Result<R, SessionLockError> {
-+    let client = CLIENT
-+        .with_borrow(|client| client.as_ref().and_then(|client| client.try_get_client()))
-+        .ok_or(SessionLockError::NotWayland)?;
++    let client = client().ok_or(SessionLockError::NotWayland)?;
 +    let mut state = client.borrow_mut();
 +    f(&mut state.session_lock)
 +}
@@ -1353,12 +1488,15 @@ index d3df641..fc80e22 100644
              WindowDecorations::Server => Decorations::Server,
              WindowDecorations::Client => Decorations::Client {
 diff --git a/src/linux/wayland.rs b/src/linux/wayland.rs
-index cbc962b..f9315d6 100644
+index cbc962b..6f7e6c4 100644
 --- a/src/linux/wayland.rs
 +++ b/src/linux/wayland.rs
-@@ -3,7 +3,13 @@ mod clipboard;
+@@ -2,8 +2,16 @@ mod client;
+ mod clipboard;
  mod cursor;
  mod display;
++/// Moving a layer-shell surface (added by Kosmos).
++pub mod layer_margin;
  mod popup;
 +/// Every touch of a window, before gesture recognition (added by Kosmos).
 +pub mod raw_touch;
@@ -1371,14 +1509,14 @@ index cbc962b..f9315d6 100644
  
  /// Contains Types for configuring layer_shell surfaces.
 diff --git a/src/linux.rs b/src/linux.rs
-index 7d434d8..f1a52cb 100644
+index 7d434d8..700445c 100644
 --- a/src/linux.rs
 +++ b/src/linux.rs
 @@ -24,6 +24,8 @@ pub(crate) use platform::*;
  #[cfg(any(feature = "wayland", feature = "x11"))]
  pub(crate) use text_system::*;
  #[cfg(feature = "wayland")]
-+pub use wayland::{raw_touch, session_lock, text_content};
++pub use wayland::{layer_margin, raw_touch, session_lock, text_content};
 +#[cfg(feature = "wayland")]
  pub(crate) use wayland::*;
  #[cfg(feature = "x11")]

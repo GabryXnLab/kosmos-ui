@@ -5,7 +5,7 @@
 //! `cargo test -p kosmos-shell --test esterni`: layer-shell e connessione.
 //! Tocco, dita, blocco e scopo dei campi vogliono la patch (patches/README.md):
 //! (quel `--config` riscrive Cargo.lock: rimetterlo com'era dopo la prova)
-//! `cargo test -p kosmos-shell --features session-lock,raw-touch,text-content --test esterni
+//! `cargo test -p kosmos-shell --features session-lock,raw-touch,text-content,movable --test esterni
 //!   --config 'patch.crates-io.gpui_platform_linux.path="patches/gpui_platform_linux"'`
 #![cfg(target_os = "linux")]
 
@@ -113,6 +113,7 @@ fn a_bar_is_configured_across_the_screen() {
                 namespace,
                 size,
                 zone,
+                ..
             } => Some((namespace.clone(), *size, *zone)),
             _ => None,
         });
@@ -123,6 +124,111 @@ fn a_bar_is_configured_across_the_screen() {
     session.wait("il primo fotogramma", |event| {
         matches!(event, Event::Mapped).then_some(())
     });
+}
+
+#[test]
+fn an_expanding_surface_opens_and_folds_above_everything_without_the_keyboard() {
+    let session = Session::start("expanding");
+    for expected in [(300, 40), (400, 500), (300, 40)] {
+        let seen = session.wait("la misura chiesta", |event| match event {
+            Event::LayerConfigured {
+                size,
+                overlay,
+                keyboard,
+                ..
+            } => Some((*size, *overlay, *keyboard)),
+            _ => None,
+        });
+        assert_eq!(seen, (expected, true, false));
+        // GPUI ha accettato la misura: la vista si ridisegna larga così.
+        session.said(&format!("width {}", expected.0));
+    }
+}
+
+/// Schermo 480×800, icona da 40 ancorata in alto a destra.
+#[cfg(feature = "movable")]
+#[test]
+fn an_icon_is_dragged_under_the_pointer_and_opens_on_a_click() {
+    let session = Session::start_on(Compositor::start_with_pointer(), "movable");
+    let placed = |what: &str, wanted: ((i32, i32), (i32, i32))| {
+        session.wait(what, |event| match event {
+            Event::LayerAt { origin, size } => ((*origin, *size) == wanted).then_some(()),
+            _ => None,
+        })
+    };
+    let icon = (40, 40);
+    let compositor = &session.compositor;
+    // Aperta fuori dallo schermo, torna dentro appena lo schermo si conosce.
+    placed("l'icona fuori", ((480 - 40 - 9000, 100), icon));
+    let (mut inside, mut mapped) = (false, false);
+    session.wait("l'icona tornata dentro e mostrata", |event| {
+        inside |= matches!(
+            event,
+            Event::LayerAt {
+                origin: (0, 100),
+                ..
+            }
+        );
+        mapped |= matches!(event, Event::Mapped);
+        (inside && mapped).then_some(())
+    });
+
+    // Trascinata di 200 px a destra e 300 in basso a passi fitti: mai indietro, mai oltre il puntatore.
+    compositor.pointer_to(20., 120.);
+    compositor.button(true);
+    for step in 1..=100 {
+        compositor.pointer_to(20. + f64::from(step * 2), 120. + f64::from(step * 3));
+        std::thread::sleep(Duration::from_millis(3));
+    }
+    std::thread::sleep(Duration::from_millis(100));
+    compositor.pointer_to(221., 420.);
+    let (mut last, mut moves) = ((0, 100), 0);
+    session.wait("l'icona sotto il puntatore", |event| {
+        if let Event::LayerAt { origin, size } = event {
+            assert_eq!(*size, icon);
+            assert!(
+                origin.0 >= last.0 && origin.1 >= last.1,
+                "torna indietro: {last:?} → {origin:?}"
+            );
+            assert!(
+                origin.0 <= 201 && origin.1 <= 400,
+                "oltre il puntatore: {origin:?}"
+            );
+            (last, moves) = (*origin, moves + 1);
+        }
+        (last == (201, 400)).then_some(())
+    });
+    assert!(
+        moves > 5,
+        "si muove durante il trascinamento, non alla fine: {moves}"
+    );
+
+    // Oltre l'angolo dello schermo resta intera; il rilascio la lascia lì.
+    compositor.pointer_to(2000., 2000.);
+    placed("l'icona nell'angolo", ((440, 760), icon));
+    compositor.button(false);
+    session.said("Moved 0 760");
+
+    // Un clic che trema di 2 px non la sposta e apre la barra, intera e lì vicino; poi il pannello; poi l'icona dov'era.
+    compositor.pointer_to(460., 780.);
+    compositor.button(true);
+    compositor.pointer_to(462., 779.);
+    compositor.button(false);
+    session.said("Clicked 0 760");
+    let click = || {
+        std::thread::sleep(Duration::from_millis(300));
+        compositor.button(true);
+        compositor.button(false);
+    };
+    compositor.pointer_to(400., 760.);
+    placed("la barra", ((480 - 300 - 12, 800 - 60 - 12), (300, 60)));
+    click();
+    placed(
+        "il pannello",
+        ((480 - 400 - 12, 800 - 500 - 12), (400, 500)),
+    );
+    click();
+    placed("l'icona dov'era", ((440, 760), icon));
 }
 
 #[test]

@@ -132,12 +132,14 @@ pub(super) fn set_client(client: WaylandClientStatePtr) {
     CLIENT.set(Some(client));
 }
 
+pub(super) fn client() -> Option<Rc<RefCell<super::client::WaylandClientState>>> {
+    CLIENT.with_borrow(|client| client.as_ref().and_then(|client| client.try_get_client()))
+}
+
 fn with_session_lock<R>(
     f: impl FnOnce(&mut SessionLock) -> Result<R, SessionLockError>,
 ) -> Result<R, SessionLockError> {
-    let client = CLIENT
-        .with_borrow(|client| client.as_ref().and_then(|client| client.try_get_client()))
-        .ok_or(SessionLockError::NotWayland)?;
+    let client = client().ok_or(SessionLockError::NotWayland)?;
     let mut state = client.borrow_mut();
     f(&mut state.session_lock)
 }

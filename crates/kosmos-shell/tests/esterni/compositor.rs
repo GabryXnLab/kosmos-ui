@@ -32,6 +32,7 @@ use wayland_server::protocol::{
     wl_compositor::{self, WlCompositor},
     wl_keyboard::{self, WlKeyboard},
     wl_output::{self, WlOutput},
+    wl_pointer::{self, WlPointer},
     wl_region::{self, WlRegion},
     wl_seat::{self, WlSeat},
     wl_shm::{self, WlShm},
@@ -53,6 +54,13 @@ pub enum Event {
         namespace: String,
         size: (i32, i32),
         zone: i32,
+        overlay: bool,
+        keyboard: bool,
+    },
+    /// Una superficie layer è stata messa qui, con un commit che cambia i margini o la misura.
+    LayerAt {
+        origin: (i32, i32),
+        size: (i32, i32),
     },
     /// Una superficie layer ha mostrato il primo buffer.
     Mapped,
@@ -67,6 +75,9 @@ pub enum Event {
 enum Order {
     Locked,
     Focus,
+    /// Il puntatore, in coordinate dello schermo.
+    Pointer(f64, f64),
+    Button(bool),
     Down(i32, f64, f64),
     Up(i32),
     Cancel,
@@ -82,21 +93,27 @@ pub struct Compositor {
 
 impl Compositor {
     pub fn start() -> Self {
-        Self::launch(false)
+        Self::launch(false, false)
     }
 
     /// Con una tastiera nel seat e text-input-v3: GPUI chiede il secondo solo se c'è la prima.
     pub fn start_with_keyboard() -> Self {
-        Self::launch(true)
+        Self::launch(true, false)
     }
 
-    fn launch(keyboard: bool) -> Self {
+    /// Con un mouse nel seat.
+    #[allow(dead_code)]
+    pub fn start_with_pointer() -> Self {
+        Self::launch(false, true)
+    }
+
+    fn launch(keyboard: bool, pointer: bool) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let socket = dir.path().join("wayland-prova");
         let listener = ListeningSocket::bind_absolute(socket.clone()).unwrap();
         let (events, received) = channel();
         let (orders, taken) = channel();
-        let thread = std::thread::spawn(move || serve(listener, events, taken, keyboard));
+        let thread = std::thread::spawn(move || serve(listener, events, taken, keyboard, pointer));
         Self {
             events: received,
             orders: Some(orders),
@@ -117,6 +134,15 @@ impl Compositor {
     /// Dà il fuoco della tastiera e del testo all'ultima superficie comparsa.
     pub fn focus(&self) {
         self.order(Order::Focus);
+    }
+
+    /// Porta il puntatore a questo punto dello schermo; la superficie lo riceve relativo a sé, com'è messa ora.
+    pub fn pointer_to(&self, x: f64, y: f64) {
+        self.order(Order::Pointer(x, y));
+    }
+
+    pub fn button(&self, down: bool) {
+        self.order(Order::Button(down));
     }
 
     pub fn touch_down(&self, id: i32, x: f64, y: f64) {
@@ -154,6 +180,7 @@ fn serve(
     events: Sender<Event>,
     orders: Receiver<Order>,
     keyboard: bool,
+    pointer: bool,
 ) {
     let mut display = Display::<State>::new().unwrap();
     let handle = display.handle();
@@ -170,6 +197,12 @@ fn serve(
     let mut state = State {
         events,
         keyboard,
+        pointer,
+        pointers: Vec::new(),
+        pointer_at: (0., 0.),
+        inside: false,
+        held: false,
+        outputs: Vec::new(),
         keyboards: Vec::new(),
         text_inputs: Vec::new(),
         content: PLAIN,
@@ -224,7 +257,15 @@ enum Role {
         namespace: String,
         size: (i32, i32),
         zone: i32,
-        configured: bool,
+        overlay: bool,
+        keyboard: bool,
+        anchor: zwlr_layer_surface_v1::Anchor,
+        /// Sopra, destra, sotto, sinistra.
+        margin: (i32, i32, i32, i32),
+        origin: (i32, i32),
+        shown_size: (i32, i32),
+        /// La misura chiesta all'ultimo configure.
+        configured: Option<(i32, i32)>,
     },
     Lock {
         acked: bool,
@@ -246,6 +287,13 @@ const PLAIN: (ContentHint, ContentPurpose) = (ContentHint::None, ContentPurpose:
 struct State {
     events: Sender<Event>,
     keyboard: bool,
+    pointer: bool,
+    pointers: Vec<WlPointer>,
+    pointer_at: (f64, f64),
+    /// Il puntatore è sulla superficie, o l'ha premuta e non l'ha ancora lasciata.
+    inside: bool,
+    held: bool,
+    outputs: Vec<WlOutput>,
     keyboards: Vec<WlKeyboard>,
     text_inputs: Vec<ZwpTextInputV3>,
     content: (ContentHint, ContentPurpose),
@@ -296,6 +344,10 @@ impl State {
             }
             return;
         }
+        if let Order::Pointer(..) | Order::Button(_) = order {
+            self.point(order, time, serial);
+            return;
+        }
         for touch in self.touches.iter().filter(|touch| touch.is_alive()) {
             match order {
                 Order::Down(id, x, y) => {
@@ -308,8 +360,51 @@ impl State {
                     touch.frame();
                 }
                 Order::Cancel => touch.cancel(),
-                Order::Locked | Order::Focus => {}
+                _ => {}
             }
+        }
+    }
+
+    fn point(&mut self, order: Order, time: u32, serial: u32) {
+        let target = self.target.clone().expect("una superficie mostrata");
+        let Some(Role::Layer {
+            origin, shown_size, ..
+        }) = self
+            .surfaces
+            .get(&target.id())
+            .and_then(|on| on.role.as_ref())
+        else {
+            return;
+        };
+        if let Order::Pointer(x, y) = order {
+            self.pointer_at = (x, y);
+        }
+        let x = self.pointer_at.0 - f64::from(origin.0);
+        let y = self.pointer_at.1 - f64::from(origin.1);
+        let over = (0.0..f64::from(shown_size.0)).contains(&x)
+            && (0.0..f64::from(shown_size.1)).contains(&y);
+        let was = std::mem::replace(&mut self.inside, over || self.held);
+        for pointer in self.pointers.iter().filter(|on| on.is_alive()) {
+            match (was, self.inside) {
+                (false, true) => pointer.enter(serial, &target, x, y),
+                (true, false) => pointer.leave(serial, &target),
+                (true, true) if matches!(order, Order::Pointer(..)) => pointer.motion(time, x, y),
+                _ => {}
+            }
+            if let Order::Button(down) = order
+                && self.inside
+            {
+                let state = if down {
+                    wl_pointer::ButtonState::Pressed
+                } else {
+                    wl_pointer::ButtonState::Released
+                };
+                pointer.button(serial, time, 0x110, state);
+            }
+            pointer.frame();
+        }
+        if let Order::Button(down) = order {
+            self.held = down && self.inside;
         }
     }
 
@@ -335,24 +430,79 @@ impl State {
                 namespace,
                 size,
                 zone,
+                overlay,
+                keyboard,
+                anchor,
+                margin,
+                origin,
+                shown_size,
                 configured,
             }) => {
-                if !*configured {
-                    if shown {
+                let exact = |asked: i32, all: i32| if asked == 0 { all } else { asked };
+                let size_now = (exact(size.0, WIDTH), exact(size.1, HEIGHT));
+                use zwlr_layer_surface_v1::Anchor;
+                let along = |near: Anchor,
+                             far: Anchor,
+                             before: i32,
+                             after: i32,
+                             size: i32,
+                             all: i32| {
+                    match (anchor.contains(near), anchor.contains(far)) {
+                        (true, false) => before,
+                        (false, true) => all - size - after,
+                        _ => (all - size) / 2,
+                    }
+                };
+                let origin_now = (
+                    along(
+                        Anchor::Left,
+                        Anchor::Right,
+                        margin.3,
+                        margin.1,
+                        size_now.0,
+                        WIDTH,
+                    ),
+                    along(
+                        Anchor::Top,
+                        Anchor::Bottom,
+                        margin.0,
+                        margin.2,
+                        size_now.1,
+                        HEIGHT,
+                    ),
+                );
+                if (origin_now, size_now) != (*origin, *shown_size) {
+                    (*origin, *shown_size) = (origin_now, size_now);
+                    let _ = self.events.send(Event::LayerAt {
+                        origin: origin_now,
+                        size: size_now,
+                    });
+                }
+                // Come un compositore vero: un'altra misura chiesta dopo è un altro configure.
+                if *configured != Some(*size) {
+                    if shown && configured.is_none() {
                         event = Some(Event::Violation("buffer prima del primo configure".into()));
                     }
-                    *configured = true;
-                    let exact = |asked: i32, all: i32| if asked == 0 { all } else { asked };
-                    let size = (exact(size.0, WIDTH), exact(size.1, HEIGHT));
+                    *configured = Some(*size);
+                    let size = size_now;
                     surface.configure(serial, size.0 as u32, size.1 as u32);
                     let namespace = namespace.clone();
                     event = event.or(Some(Event::LayerConfigured {
                         namespace,
                         size,
                         zone: *zone,
+                        overlay: *overlay,
+                        keyboard: *keyboard,
                     }));
                 } else if shown && !was_shown {
                     self.target = Some(wl_surface.clone());
+                    for output in self
+                        .outputs
+                        .iter()
+                        .filter(|on| on.is_alive() && on.client() == wl_surface.client())
+                    {
+                        wl_surface.enter(output);
+                    }
                     event = Some(Event::Mapped);
                 }
             }
@@ -433,6 +583,7 @@ ignored! {
     WlRegion, wl_region::Request, ();
     WlKeyboard, wl_keyboard::Request, ();
     WlTouch, wl_touch::Request, ();
+    WlPointer, wl_pointer::Request, ();
     XdgToplevel, xdg_toplevel::Request, ();
 }
 
@@ -486,7 +637,7 @@ impl GlobalDispatch<WlShm, ()> for State {
 
 impl GlobalDispatch<WlOutput, ()> for State {
     fn bind(
-        _: &mut Self,
+        state: &mut Self,
         _: &DisplayHandle,
         _: &Client,
         resource: New<WlOutput>,
@@ -507,6 +658,7 @@ impl GlobalDispatch<WlOutput, ()> for State {
         output.mode(wl_output::Mode::Current, WIDTH, HEIGHT, 60_000);
         output.scale(1);
         output.done();
+        state.outputs.push(output);
     }
 }
 
@@ -523,6 +675,9 @@ impl GlobalDispatch<WlSeat, ()> for State {
         let mut capabilities = wl_seat::Capability::Touch;
         if state.keyboard {
             capabilities |= wl_seat::Capability::Keyboard;
+        }
+        if state.pointer {
+            capabilities |= wl_seat::Capability::Pointer;
         }
         seat.capabilities(capabilities);
     }
@@ -542,6 +697,9 @@ impl Dispatch<WlSeat, ()> for State {
             wl_seat::Request::GetTouch { id } => state.touches.push(init.init(id, ())),
             wl_seat::Request::GetKeyboard { id } if state.keyboard => {
                 state.keyboards.push(init.init(id, ()));
+            }
+            wl_seat::Request::GetPointer { id } if state.pointer => {
+                state.pointers.push(init.init(id, ()));
             }
             wl_seat::Request::Release => {}
             _ => state.violation("chiesto al seat un dispositivo che non ha"),
@@ -704,6 +862,7 @@ impl Dispatch<ZwlrLayerShellV1, ()> for State {
             id,
             surface,
             namespace,
+            layer: level,
             ..
         } = request
         {
@@ -714,7 +873,13 @@ impl Dispatch<ZwlrLayerShellV1, ()> for State {
                     namespace,
                     size: (0, 0),
                     zone: 0,
-                    configured: false,
+                    overlay: level == WEnum::Value(zwlr_layer_shell_v1::Layer::Overlay),
+                    keyboard: false,
+                    anchor: zwlr_layer_surface_v1::Anchor::empty(),
+                    margin: (0, 0, 0, 0),
+                    origin: (0, 0),
+                    shown_size: (0, 0),
+                    configured: None,
                 });
             }
         }
@@ -732,7 +897,15 @@ impl Dispatch<ZwlrLayerSurfaceV1, WlSurface> for State {
         _: &mut DataInit<'_, Self>,
     ) {
         let Some(Surface {
-            role: Some(Role::Layer { size, zone, .. }),
+            role:
+                Some(Role::Layer {
+                    size,
+                    zone,
+                    keyboard,
+                    anchor,
+                    margin,
+                    ..
+                }),
             ..
         }) = state.surfaces.get_mut(&surface.id())
         else {
@@ -742,7 +915,22 @@ impl Dispatch<ZwlrLayerSurfaceV1, WlSurface> for State {
             zwlr_layer_surface_v1::Request::SetSize { width, height } => {
                 *size = (width as i32, height as i32);
             }
+            zwlr_layer_surface_v1::Request::SetAnchor {
+                anchor: WEnum::Value(asked),
+            } => *anchor = asked,
+            zwlr_layer_surface_v1::Request::SetMargin {
+                top,
+                right,
+                bottom,
+                left,
+            } => *margin = (top, right, bottom, left),
             zwlr_layer_surface_v1::Request::SetExclusiveZone { zone: asked } => *zone = asked,
+            zwlr_layer_surface_v1::Request::SetKeyboardInteractivity {
+                keyboard_interactivity,
+            } => {
+                *keyboard = keyboard_interactivity
+                    != WEnum::Value(zwlr_layer_surface_v1::KeyboardInteractivity::None);
+            }
             _ => {}
         }
     }

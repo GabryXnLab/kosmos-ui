@@ -83,7 +83,7 @@ else run test cargo test -j 4 --quiet; fi
 # Il patch da riga di comando riscrive Cargo.lock, che poi torna com'era.
 patched() {
   local lock; lock=$(mktemp); cp Cargo.lock "$lock"
-  cargo "$1" -j 4 -p kosmos-shell --features session-lock,raw-touch,text-content \
+  cargo "$1" -j 4 -p kosmos-shell --features session-lock,raw-touch,text-content,movable \
     --config 'patch.crates-io.gpui_platform_linux.path="patches/gpui_platform_linux"' "${@:2}"
   local r=$?; cp "$lock" Cargo.lock; rm "$lock"; return $r
 }

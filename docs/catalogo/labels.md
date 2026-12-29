@@ -61,6 +61,8 @@ Testi condivisi da più componenti.
         nothing_to_show: "Niente da mostrare", "Nothing to show";
         /// Contiene `{a}` e `{b}`: «3 di 12».
         count_of: "{a} di {b}", "{a} of {b}";
+        /// `BudgetBar` senza tetto; contiene `{a}`: «120, senza tetto».
+        no_limit: "{a}, senza tetto", "{a}, no limit";
     }
 ```
 
