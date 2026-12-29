@@ -1,6 +1,6 @@
 # Indice del catalogo di Kosmos
 
-Generato da `scripts/catalogo.py`: non modificarlo. Una riga per simbolo pubblico (963): nome, tipo (S struct, E enum, T trait, ty type, f fn, c const, a azione gpui, re ri-esportato da gpui-kit) e, per i tipi, l'inizio della doc. Firme e metodi nel file della famiglia o con `scripts/api.sh <Simbolo>`; icone in [icone.md](icone.md); nomi che non esistono (Trash2, Text::caption su gpui_kit…) in [non-esiste.md](non-esiste.md); guida e pattern in `docs/CATALOGO.md`.
+Generato da `scripts/catalogo.py`: non modificarlo. Una riga per simbolo pubblico (964): nome, tipo (S struct, E enum, T trait, ty type, f fn, c const, a azione gpui, re ri-esportato da gpui-kit) e, per i tipi, l'inizio della doc. Firme e metodi nel file della famiglia o con `scripts/api.sh <Simbolo>`; icone in [icone.md](icone.md); nomi che non esistono (Trash2, Text::caption su gpui_kit…) in [non-esiste.md](non-esiste.md); guida e pattern in `docs/CATALOGO.md`.
 
 ## component_colors · [component_colors.md](component_colors.md)
 
@@ -27,6 +27,7 @@ BoardColumn S Colonna
 BoardMove S Spostamento di una carta
 BoardPos S Un posto della bacheca
 Breadcrumb S Percorso «Materie ›…
+BudgetBar S Spesa contro il suo tetto
 Button S
 ButtonSize E
 ButtonVariant E

@@ -82,6 +82,11 @@ impl Render for BasePage {
             .child(Field::new(&self.input).label("Cerca").icon(IconName::Search))
             .child(Slider::new(&self.slider).label("Livello"))
             .child(ProgressBar::new(Some(0.62)).id("bar"))
+            .child(BudgetBar::new("Spesa del mese", Some(1200.), Some(8000.)).unit("€").id("budget"))
+            .child(BudgetBar::new("Vicino al tetto", Some(43.), Some(50.)))
+            .child(BudgetBar::new("Tetto raggiunto", Some(50.), Some(50.)))
+            .child(BudgetBar::new("Senza tetto", Some(12.), None))
+            .child(BudgetBar::new("Non misurato", None, Some(50.)))
             .child(div().flex().gap_4().children([
                 ProgressRing::new(0.72).into_any_element(),
                 ProgressRing::new(0.35).tone(Tone::Highlight).size(px(72.)).into_any_element(),

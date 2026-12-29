@@ -3,9 +3,9 @@
 use gpui_kit::{
     App, AppContext as _, AsyncApp, Context, Decorations, Entity, InteractiveElement as _,
     IntoElement, ParentElement as _, Render, StatefulInteractiveElement as _, Styled as _, Window,
-    WindowOptions, div, px, rgb,
+    WindowOptions, div, px, rgb, size,
 };
-use kosmos_shell::{Edge, EventPump, LayerSurface, WaylandLink};
+use kosmos_shell::{Edge, EventPump, Expanding, LayerSurface, WaylandLink};
 use wayland_client::protocol::wl_callback::{self, WlCallback};
 use wayland_client::{Connection, Dispatch, QueueHandle};
 
@@ -26,6 +26,9 @@ fn client() {
             Scene::Fill,
             cx,
         ),
+        "expanding" => expanding(cx),
+        #[cfg(feature = "movable")]
+        "movable" => movable(cx),
         "touch" => open(LayerSurface::sheet("prova-tocco"), Scene::Click, cx),
         "link" => open(LayerSurface::sheet("prova-coda"), Scene::Link(None), cx),
         "frame-layer" => frame(
@@ -104,6 +107,108 @@ fn open(surface: LayerSurface, scene: Scene, cx: &mut App) {
         }
     })
     .detach();
+}
+
+/// Una superficie che si apre da sé al primo disegno e si richiude quando è aperta.
+struct Unfolding {
+    shape: Expanding,
+    drawn: Option<f32>,
+}
+
+impl Render for Unfolding {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let width = window.viewport_size().width.as_f32();
+        if self.drawn != Some(width) {
+            say(format_args!("width {width}"));
+            let open = self.drawn.is_none();
+            self.drawn = Some(width);
+            cx.on_next_frame(window, move |view, window, cx| {
+                view.shape.set_open(open, window, cx)
+            });
+        }
+        div().size_full().bg(rgb(0x203040))
+    }
+}
+
+fn expanding(cx: &mut App) {
+    let shape = Expanding::new(
+        (Edge::Top, Edge::Right),
+        px(12.),
+        size(px(300.), px(40.)),
+        size(px(400.), px(500.)),
+    );
+    let opened = shape
+        .surface("prova-pannello")
+        .open(cx, |_, cx| cx.new(|_| Unfolding { shape, drawn: None }))
+        .expect("misure valide");
+    cx.spawn(async move |_| {
+        if let Err(error) = opened.await {
+            say(format_args!("finestra non aperta: {error:#}"));
+        }
+    })
+    .detach();
+}
+
+/// Riaperta a icona, in un punto che lo schermo di prova non ha: un clic apre la barra, un clic sulla barra il pannello,
+/// uno sul pannello rimette l'icona.
+#[cfg(feature = "movable")]
+struct Movable {
+    shape: Expanding,
+}
+
+#[cfg(feature = "movable")]
+impl Render for Movable {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        use kosmos_shell::{Form, IconEvent};
+        self.shape.settle(window, cx);
+        let form = self.shape.form();
+        let base = div().id("tutto").size_full().relative().bg(rgb(0x203040));
+        if form != Form::Icon {
+            return base.on_click(cx.listener(move |view, _, window, cx| {
+                let next = if form == Form::Compact {
+                    Form::Expanded
+                } else {
+                    Form::Icon
+                };
+                view.shape.set_form(next, window, cx);
+                cx.notify();
+            }));
+        }
+        base.child(Expanding::icon_grip(
+            &cx.entity(),
+            |view: &mut Self| Some(&mut view.shape),
+            |view, event, window, cx| {
+                let at = view.shape.position();
+                say(format_args!(
+                    "{event:?} {} {}",
+                    at.x.as_f32(),
+                    at.y.as_f32()
+                ));
+                if event == IconEvent::Clicked {
+                    view.shape.set_form(Form::Compact, window, cx);
+                    cx.notify();
+                }
+            },
+        ))
+    }
+}
+
+#[cfg(feature = "movable")]
+fn movable(cx: &mut App) {
+    let shape = Expanding::new(
+        (Edge::Top, Edge::Right),
+        px(12.),
+        size(px(300.), px(60.)),
+        size(px(400.), px(500.)),
+    )
+    .icon(px(40.))
+    .at(gpui_kit::point(px(9000.), px(100.)))
+    .starting(kosmos_shell::Form::Icon);
+    shape
+        .surface("prova-icona")
+        .open(cx, |_, cx| cx.new(|_| Movable { shape }))
+        .expect("misure valide")
+        .detach();
 }
 
 /// Dice chi la finestra crede debba disegnarle la cornice: è ciò che legge la `Root` di gpui-component.

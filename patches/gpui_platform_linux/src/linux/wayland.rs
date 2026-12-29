@@ -2,6 +2,8 @@ mod client;
 mod clipboard;
 mod cursor;
 mod display;
+/// Moving a layer-shell surface (added by Kosmos).
+pub mod layer_margin;
 mod popup;
 /// Every touch of a window, before gesture recognition (added by Kosmos).
 pub mod raw_touch;

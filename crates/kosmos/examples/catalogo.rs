@@ -89,6 +89,10 @@ fn progress() -> impl IntoElement {
     div().flex().items_center().gap_4().child(ProgressBar::new(Some(0.4)).tone(Tone::Ok)).child(ProgressRing::new(0.72).tile_size(TileSize::Lg).tone(Tone::Highlight))
 }
 
+fn budget() -> impl IntoElement {
+    div().flex().flex_col().gap_3().child(BudgetBar::new("Crediti", Some(1200.), Some(8000.))).child(BudgetBar::new("Energia", None, None).unit("kWh"))
+}
+
 fn card() -> impl IntoElement {
     Card::new().fill().child(SectionHeader::new("Titolo").eyebrow("Sezione").action(Pill::new("Nuovo"))).child(div().pt_3().child("Contenuto"))
 }

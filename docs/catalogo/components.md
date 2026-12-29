@@ -1,6 +1,6 @@
 # Kosmos · components
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 237 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 238 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `Accordion`
 
@@ -203,6 +203,24 @@ pub struct Breadcrumb {
     pub fn id(mut self, id: impl Into<SharedString>) -> Self {
     pub fn max_width(mut self, w: Pixels) -> Self {
     pub fn on_click(mut self, f: impl Fn(&SharedString, &mut Window, &mut App) + 'static) -> Self {
+```
+
+### `BudgetBar`
+
+`kosmos::BudgetBar` · `crates/kosmos/src/components/budget_bar.rs`
+
+Spesa contro il suo tetto: nome a sinistra, «speso di tetto» a destra e la barra sotto, che avvisa da quattro quinti in su ed è d'errore al tetto. Spesa `None` = non misurata («—», traccia vuota); tetto `None` = nessun limite.
+
+```rust
+pub struct BudgetBar {
+}  // campi non pub omessi
+    pub fn new(label: impl Into<SharedString>, spent: Option<f64>, cap: Option<f64>) -> Self {
+    // Unità dopo l'ultimo numero («€», «kWh»).
+    pub fn unit(mut self, u: impl Into<SharedString>) -> Self {
+    // Cifre decimali (default 0).
+    pub fn decimals(mut self, d: usize) -> Self {
+    // Con un id la barra scorre al nuovo valore.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
 ```
 
 ### `Button`

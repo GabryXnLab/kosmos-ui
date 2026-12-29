@@ -16,6 +16,8 @@ doctest = false
 session-lock = ["dep:gpui_platform_linux", "dep:log"]
 # Ogni dito di una finestra prima del riconoscitore di GPUI (tastiera a schermo). Vuole la stessa copia.
 raw-touch = ["dep:gpui_platform_linux", "dep:log"]
+# Superfici che si spostano da aperte (`Expanding` con l'icona). Vuole la stessa copia.
+movable = ["dep:gpui_platform_linux"]
 # Solo per le prove di questo crate: lo scopo dei campi di kosmos contro il compositore di prova. Un'app accende
 # `text-content` di kosmos. Vuole la stessa copia.
 text-content = ["kosmos/text-content"]
