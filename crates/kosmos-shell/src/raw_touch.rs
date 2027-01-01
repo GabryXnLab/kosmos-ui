@@ -19,7 +19,7 @@
 use gpui_kit::{App, TouchEvent, Window};
 use gpui_platform_linux::raw_touch as platform;
 
-pub use platform::TouchRoute;
+pub use platform::{TouchRoute, event_time};
 
 /// Sends the touches that begin in `window` from now on to `listener`: a distinct id for each
 /// finger, positions in the window's logical pixels. A window has one listener, the last.

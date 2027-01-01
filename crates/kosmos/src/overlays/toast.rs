@@ -125,6 +125,7 @@ impl OverlayRoot {
         let shown: Vec<(u64, f32)> = self.toasts.iter().filter_map(|it| presence::sample(format!("kosmos-toast-{}", it.id), it.present, window, cx).map(|t| (it.id, t))).collect();
         self.toasts.retain(|it| shown.iter().any(|(id, _)| *id == it.id));
         let close_label = Labels::get(cx).common.close.clone();
+        let no_hover = crate::components::hover_off(window);
         let items = self.toasts.iter().zip(shown).map(|(it, (_, t))| {
             let id = it.id;
             let tone = it.toast.tone;
@@ -183,7 +184,7 @@ impl OverlayRoot {
                         .children(action.map(|a| div().pt(sp.s1).flex().child(a))),
                 )
                 .child(if dot {
-                    div().absolute().top_1().right_1().invisible().group_hover(group, |d| d.visible()).child(x).into_any_element()
+                    div().absolute().top_1().right_1().invisible().group_hover(group, |d| if !no_hover { d.visible() } else { d }).child(x).into_any_element()
                 } else {
                     x.into_any_element()
                 })

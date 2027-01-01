@@ -378,11 +378,12 @@ impl ThreePane {
             Side::Left => fit_sides(total, junctions, cm, ls.map(|s| SideSize { width: raw, ..s }), rs).0,
             Side::Right => fit_sides(total, junctions, cm, ls, rs.map(|s| SideSize { width: raw, ..s })).1,
         };
+        let no_hover = crate::components::hover_off(window);
         let spacer = || div().flex_none().w(min_gutter(cx)).h_full();
         let join = |which: Side, pane: &Option<SidePane>, cx: &App| -> Option<AnyElement> {
             let p = pane.as_ref()?;
             Some(if p.resize.is_some() && !p.collapsed {
-                handle(&id, which, &state, fit, self.on_resize_end.clone(), cx).into_any_element()
+                handle(&id, which, &state, fit, self.on_resize_end.clone(), no_hover, cx).into_any_element()
             } else {
                 spacer().into_any_element()
             })

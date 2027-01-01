@@ -680,8 +680,14 @@ impl WaylandWindowState {
         })
     }
 
+    /// The client draws shadows and rounded corners, so parts of the surface are transparent. Only
+    /// toplevels have a frame: layer, popup and lock surfaces are as opaque as their background.
+    fn has_client_frame(&self) -> bool {
+        self.decorations == WindowDecorations::Client && self.surface_state.toplevel().is_some()
+    }
+
     pub fn is_transparent(&self) -> bool {
-        self.decorations == WindowDecorations::Client
+        self.has_client_frame()
             || self.background_appearance != WindowBackgroundAppearance::Opaque
     }
 
@@ -1116,7 +1122,7 @@ impl WaylandWindowStatePtr {
         self.schedule_frame();
     }
 
-    fn update_ime_enabled(&self) {
+    pub(crate) fn update_ime_enabled(&self) {
         let mut state = self.state.borrow_mut();
         if !state.active {
             return;
@@ -1507,10 +1513,14 @@ impl WaylandWindowStatePtr {
                 } else {
                     drop(state);
                 }
+                // A surface the compositor hides and shows again on the same
+                // output already has the right buffer: a forced draw here lands
+                // on the first frame of its opening movement. Scale changes
+                // redraw through `rescale`.
                 if display_changed {
                     self.report_display_changed();
+                    self.request_redraw();
                 }
-                self.request_redraw();
             }
             wl_surface::Event::Leave { output } => {
                 state.outputs.remove(&output.id());
@@ -1529,10 +1539,14 @@ impl WaylandWindowStatePtr {
                 } else {
                     drop(state);
                 }
+                // A surface the compositor hides and shows again on the same
+                // output already has the right buffer: a forced draw here lands
+                // on the first frame of its opening movement. Scale changes
+                // redraw through `rescale`.
                 if display_changed {
                     self.report_display_changed();
+                    self.request_redraw();
                 }
-                self.request_redraw();
             }
             wl_surface::Event::PreferredBufferScale { factor } => {
                 // We use `WpFractionalScale` instead to set the scale if it's available
@@ -2293,8 +2307,8 @@ impl PlatformWindow for WaylandWindow {
 
     fn window_decorations(&self) -> Decorations {
         let state = self.borrow();
-        // Layer, popup and lock surfaces have no frame for anyone to draw. Only the answer changes:
-        // `state.decorations` stays `Client` for them, because it also keeps the surface transparent.
+        // Layer, popup and lock surfaces have no frame for anyone to draw. `state.decorations`
+        // stays `Client` for them.
         if state.surface_state.toplevel().is_none() {
             return Decorations::Server;
         }
@@ -2579,7 +2593,7 @@ fn update_window(mut state: RefMut<WaylandWindowState>) {
     // Client decorations include transparent shadows and antialiased corners,
     // so don't promise the compositor an opaque region.
     if state.background_appearance == WindowBackgroundAppearance::Opaque
-        && state.decorations == WindowDecorations::Server
+        && !state.has_client_frame()
     {
         region.add(
             area.origin.x,

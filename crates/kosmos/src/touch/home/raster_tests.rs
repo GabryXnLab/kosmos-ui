@@ -71,3 +71,18 @@ fn cover_fills_and_centres() {
     assert_eq!((c.w, c.h), (20, 20));
     assert!((c.px[10][0] - 0.5).abs() < 0.03 && c.px[0][0] > 0.36);
 }
+
+/// La scorciatoia per l'interno non toglie luce né bordo: vale solo dove i due sono già zero.
+#[test]
+fn inside_the_glass_light_and_border_are_zero() {
+    let shape = Shape::new(200., 90., 40., 4.);
+    for line in [1., 2., 3.] {
+        for (x, y) in (0..200).flat_map(|x| (0..90).map(move |y| (x as f32 + 0.5, y as f32 + 0.5))) {
+            let d = shape.distance(x, y);
+            if d < -(2. * line + 1.) {
+                assert!(d + line + 0.5 <= 0.);
+                assert!(shape.distance(x, y - line) + line + 0.5 <= 0., "{x},{y} linea {line}");
+            }
+        }
+    }
+}

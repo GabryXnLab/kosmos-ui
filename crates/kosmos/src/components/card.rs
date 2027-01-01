@@ -168,11 +168,12 @@ impl RenderOnce for Card {
             (Some(id), Some((rest, over))) => {
                 let group = SharedString::from(format!("card-swap-{id}"));
                 let (g1, g2) = (group.clone(), group.clone());
+                let no_hover = super::hover_off(window);
                 kids.push(
                     div()
                         .relative()
-                        .child(div().group_hover(g1, |d| d.invisible()).child(rest))
-                        .child(div().absolute().top_0().left_0().right_0().bottom_0().invisible().group_hover(g2, |d| d.visible()).child(over))
+                        .child(div().group_hover(g1, |d| if !no_hover { d.invisible() } else { d }).child(rest))
+                        .child(div().absolute().top_0().left_0().right_0().bottom_0().invisible().group_hover(g2, |d| if !no_hover { d.visible() } else { d }).child(over))
                         .into_any_element(),
                 );
                 Some(group)

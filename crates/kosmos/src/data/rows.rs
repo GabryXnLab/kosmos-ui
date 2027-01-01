@@ -209,6 +209,7 @@ impl DataTable {
                 };
                 let mut hovers: std::collections::VecDeque<_> =
                     keys.iter().map(|key| crate::components::hover_level(&ElementId::from(("kosmos-row", *key)), window, cx)).collect();
+                let no_hover = crate::components::hover_off(window);
                 let g = state.read(cx).delegate();
                 let selection = this.read(cx).selection.clone();
                 let decimal = crate::Labels::get(cx).decimal;
@@ -278,7 +279,7 @@ impl DataTable {
                                     .pl(sp.s2)
                                     .bg(if sel { raised } else { hover_bg })
                                     .invisible()
-                                    .group_hover(group, |st| st.visible())
+                                    .group_hover(group, |st| if !no_hover { st.visible() } else { st })
                                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                     .children(actions(key)),
                             );

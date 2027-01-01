@@ -2210,6 +2210,12 @@ impl Dispatch<wl_touch::WlTouch, ()> for WaylandClientStatePtr {
         _: &Connection,
         _: &QueueHandle<Self>,
     ) {
+        let time = match &event {
+            wl_touch::Event::Down { time, .. }
+            | wl_touch::Event::Motion { time, .. }
+            | wl_touch::Event::Up { time, .. } => Some(Duration::from_millis(u64::from(*time))),
+            _ => None,
+        };
         let client = this.get_client();
         let mut state = client.borrow_mut();
         let events: SmallVec<[(WaylandWindowStatePtr, TouchEvent); 2]> = match event {
@@ -2241,9 +2247,11 @@ impl Dispatch<wl_touch::WlTouch, ()> for WaylandClientStatePtr {
             _ => return,
         };
         drop(state);
+        super::raw_touch::set_event_time(time);
         for (window, event) in events {
             window.handle_input(PlatformInput::Touch(event));
         }
+        super::raw_touch::set_event_time(None);
     }
 }
 
@@ -2510,9 +2518,12 @@ impl Dispatch<zwp_text_input_v3::ZwpTextInputV3, ()> for WaylandClientStatePtr {
         let mut state = client.borrow_mut();
         match event {
             zwp_text_input_v3::Event::Enter { .. } => {
+                state.ime_enabled = None;
                 let window = state.keyboard_focused_window.clone();
                 drop(state);
-                this.enable_ime(window.map(|on| on.text_content()).unwrap_or_default());
+                if let Some(window) = window {
+                    window.update_ime_enabled();
+                }
             }
             zwp_text_input_v3::Event::Leave { .. } => {
                 drop(state);

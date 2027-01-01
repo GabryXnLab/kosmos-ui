@@ -48,6 +48,7 @@ pub use data_view::{DataView, FilterChip, apply_filters, text_matches};
 pub use boxes::{Cover, Frame, Inset, Layer, Spacer};
 pub use extent::Extent;
 pub use scroll::{Reel, Scroll};
+pub(crate) use scroll::FocusedField;
 pub use safe_area::{SafeArea, safe_insets, set_safe_insets};
 pub use flex::{Cluster, Row, Stack};
 pub use flow::{Center, Sidebar, Switcher, sidebar_stacked, switcher_stacked};

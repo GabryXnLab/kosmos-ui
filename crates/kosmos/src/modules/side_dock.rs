@@ -122,6 +122,7 @@ impl RenderOnce for SideDock {
                 }
             }) as super::three_pane_resize::OnResizeEnd
         });
+        let no_hover = crate::components::hover_off(window);
         div()
             .id(self.id.clone())
             .relative()
@@ -135,7 +136,7 @@ impl RenderOnce for SideDock {
             .border_color(p.line)
             .when(!s.card_shadow, |d| d.border_color(p.line))
             .child(measure(&state))
-            .child(handle(&self.id, Side::Right, &state, fit, on_end, cx))
+            .child(handle(&self.id, Side::Right, &state, fit, on_end, no_hover, cx))
             .child(div().flex_1().min_w_0().h_full().overflow_hidden().children(self.content))
             .into_any_element()
     }

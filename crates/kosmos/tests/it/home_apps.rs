@@ -16,13 +16,17 @@ pub(crate) fn art() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(ART)
 }
 
+/// La colonna della griglia che contiene le icone: l'icona la riempie in larghezza.
+const COLUMN: f32 = 110.;
+
 struct Icons(Rc<Cell<usize>>);
 
 impl Render for Icons {
     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
         let clicks = self.0.clone();
         div()
-            .size_full()
+            .w(px(COLUMN))
+            .h_full()
             .flex()
             .flex_col()
             .items_start()
@@ -62,7 +66,7 @@ fn check(cx: &mut TestAppContext, width: f32, icon: f32, gap: f32, line: f32, do
     let (_, nodes) = open(cx, width, Rc::default());
     let close = |a: gpui_kit::Pixels, b: f32| (f32::from(a) - b).abs() <= 1.;
     let cell = &named(&nodes, "B").bounds.size;
-    assert!(close(cell.width, icon + 4.) && close(cell.height, 4. + icon + gap + line), "{width}: {cell:?}");
+    assert!(close(cell.width, COLUMN) && close(cell.height, 4. + icon + gap + line), "{width}: {cell:?}");
     let docked = &named(&nodes, "D").bounds.size;
     assert!(close(docked.width, dock) && close(docked.height, dock), "{width}: {docked:?}");
 }

@@ -1,8 +1,8 @@
 [workspace]
 resolver = "3"
 members = ["crates/kosmos", "crates/kosmos-scene-core", "crates/kosmos-shell"]
-# Copia di un crate pubblicato per chi la sceglie con [patch.crates-io] (patches/README.md): il workspace non la usa.
-exclude = ["patches/gpui_platform_linux"]
+# Copie di crate pubblicati per chi le sceglie con [patch.crates-io] (patches/README.md): il workspace non le usa.
+exclude = ["patches/gpui_platform_linux", "patches/gpui_renderer_wgpu"]
 
 [workspace.package]
 version = "2.0.0-alpha.20"

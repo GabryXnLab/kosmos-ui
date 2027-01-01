@@ -4,7 +4,7 @@ use gpui_kit::*;
 use crate::TypeStyled;
 use super::interact::Control;
 use super::{IconSource, OnClick, Spinner, icon, mix, tooltip};
-use crate::{DangerStyle, HoverStyle, Kosmos};
+use crate::{DangerStyle, HoverStyle, Kosmos, TypeRole};
 use crate::inspect::Role;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -36,6 +36,8 @@ pub struct Button {
     shortcut: Option<SharedString>,
     badge: Option<SharedString>,
     wrap: bool,
+    role: Option<TypeRole>,
+    flush: bool,
     on_click: Option<OnClick>,
     style: StyleRefinement,
 }
@@ -54,6 +56,8 @@ impl Button {
             shortcut: None,
             badge: None,
             wrap: false,
+            role: None,
+            flush: false,
             on_click: None,
             style: StyleRefinement::default(),
         }
@@ -124,6 +128,18 @@ impl Button {
         self
     }
 
+    /// Corpo dell'etichetta diverso da quello della taglia: una riga da leggere e non solo da premere.
+    pub fn role_size(mut self, r: TypeRole) -> Self {
+        self.role = Some(r);
+        self
+    }
+
+    /// Etichetta a filo, senza margine ai lati: un ghost in colonna con altri testi si allinea a loro.
+    pub fn flush(mut self) -> Self {
+        self.flush = true;
+        self
+    }
+
     pub fn on_click(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.on_click = Some(Box::new(f));
         self
@@ -160,6 +176,8 @@ impl RenderOnce for Button {
             ButtonSize::Md => (s.control_h, k.theme.type_scale.body),
             ButtonSize::Lg => (s.control_h_lg, k.theme.type_scale.body),
         };
+        let text = self.role.map_or(text, |r| k.theme.type_scale.style(r));
+        let pad_x = if self.flush { Pixels::ZERO } else { h * c.button_pad_x };
         let pressed_bg = match self.variant {
             ButtonVariant::Primary => p.press_of(p.primary, p.surface),
             ButtonVariant::Danger if filled_danger => p.press_of(p.err, p.surface),
@@ -185,7 +203,7 @@ impl RenderOnce for Button {
                 .flex_none()
                 .gap(sp.s2)
                 .map(|d| if wrap { d.min_h(h).w_full().py(sp.s2).justify_start() } else { d.h(h) })
-                .px(if beside && !wrap { (h * c.button_pad_x - (spin_px + sp.s2) / 2.).max(Pixels::ZERO) } else { h * c.button_pad_x })
+                .px(if beside && !wrap { (pad_x - (spin_px + sp.s2) / 2.).max(Pixels::ZERO) } else { pad_x })
                 .rounded(radius)
                 // Bordo sempre (trasparente dove la variante non ne ha): tutte le varianti hanno la stessa altezza e larghezza.
                 .border_1()

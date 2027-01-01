@@ -8,7 +8,8 @@ use gpui_kit::{
     AnyElement, Bounds, Context, InputEvent, IntoElement, Modifiers, MouseButton, Pixels, Render, TestAppContext, TouchEvent, TouchId, TouchPhase,
     VisualTestContext, Window, div, point, px, size,
 };
-use kosmos::{BottomSheet, Button, IconName, PageView, PullToRefresh, SwipeAction, SwipeRow, install, presets, tour_anchor, tour_anchor_bounds};
+use kosmos::touch::TouchSlider;
+use kosmos::{BottomSheet, Button, IconName, PageView, PullToRefresh, Scroll, SliderState, SwipeAction, SwipeRow, install, presets, tour_anchor, tour_anchor_bounds};
 
 type Build = Rc<dyn Fn(&mut Window, &mut Context<Vista>) -> AnyElement>;
 
@@ -255,4 +256,29 @@ fn tirare_aggiorna_solo_oltre_la_soglia(cx: &mut TestAppContext) {
     striscia(&mut vcx, (100., 600.), (100., 300.));
     striscia(&mut vcx, (100., 300.), (100., 450.));
     assert_eq!(n.get(), 1);
+}
+
+/// Una striscia partita da un cursore: verticale scorre la pagina e lascia il valore, orizzontale muove il valore e non la pagina.
+#[gpui_kit::test]
+fn il_cursore_lascia_lo_scorrimento_verticale(cx: &mut TestAppContext) {
+    let slider = cx.new(|_| SliderState::new());
+    let s = slider.clone();
+    let mut vcx = apri(cx, true, move |_, _| {
+        let colonna = Scroll::new("pagina").fill().child(tour_anchor("cima", div().h(px(400.)).flex_none())).child(TouchSlider::new(&s).id("tinta").label("Tinta"));
+        div().w_full().h(px(600.)).child(colonna.child(div().h(px(900.)).flex_none())).into_any_element()
+    });
+    let valore = |vcx: &mut VisualTestContext| vcx.read(|cx| slider.read(cx).value().end());
+    let cima = |vcx: &mut VisualTestContext| segno(vcx, "cima").expect("cima").top();
+    let y = f32::from(segno(&mut vcx, "cima").expect("cima").bottom()) + 28.;
+    striscia(&mut vcx, (200., y), (202., y - 100.));
+    assert_eq!(valore(&mut vcx), 0., "verticale: il valore non cambia");
+    assert!(cima(&mut vcx) <= px(-90.), "verticale: la pagina scorre, {:?}", cima(&mut vcx));
+
+    let (prima, y) = (cima(&mut vcx), f32::from(segno(&mut vcx, "cima").expect("cima").bottom()) + 28.);
+    striscia(&mut vcx, (100., y), (250., y + 3.));
+    let v = valore(&mut vcx);
+    assert!((50. ..80.).contains(&v), "orizzontale: il valore segue il dito, {v}");
+    assert_eq!(cima(&mut vcx), prima, "orizzontale: la pagina resta");
+    tocca(&mut vcx, 100., y);
+    assert!(valore(&mut vcx) < 40., "un tocco porta il valore lì: {}", valore(&mut vcx));
 }

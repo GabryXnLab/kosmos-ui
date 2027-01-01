@@ -7,7 +7,11 @@
 //! events. An on-screen keyboard needs each finger as it lands. Without a listener nothing
 //! changes. Everything here belongs to the thread that runs the GPUI application.
 
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+    time::Duration,
+};
 
 use gpui::{TouchEvent, TouchId, TouchPhase, WindowId};
 
@@ -51,6 +55,21 @@ struct RawTouch {
 
 thread_local! {
     static RAW_TOUCH: RefCell<RawTouch> = RefCell::default();
+    static EVENT_TIME: Cell<Option<Duration>> = const { Cell::new(None) };
+}
+
+/// When the finger did what is being delivered now, on the compositor's clock (only differences
+/// mean something). Also set while GPUI's elements get the click of a tap, with or without a
+/// listener. `None` outside a touch, and for a cancelled one.
+///
+/// A busy application gets touches late and close together: time a gesture with this, not with
+/// the moment it is handled.
+pub fn event_time() -> Option<Duration> {
+    EVENT_TIME.get()
+}
+
+pub(super) fn set_event_time(time: Option<Duration>) {
+    EVENT_TIME.set(time);
 }
 
 /// Sends the touches that begin in `window` from now on to `callback`, replacing its previous

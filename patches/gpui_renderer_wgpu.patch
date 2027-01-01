@@ -1,0 +1,1035 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 6d39194..b63bb52 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -139,6 +139,12 @@ version = "1.10"
+ version = "0.8.2"
+ features = ["html_reports"]
+ 
++# For the headless renderer in tests; upstream gets it from its workspace.
++[dev-dependencies.gpui]
++version = "=0.3.0"
++features = ["test-support"]
++default-features = false
++
+ [dev-dependencies.image]
+ version = "0.25.1"
+ features = [
+diff --git a/src/cosmic_text_system.rs b/src/cosmic_text_system.rs
+index cbd6475..d29d52e 100644
+--- a/src/cosmic_text_system.rs
++++ b/src/cosmic_text_system.rs
+@@ -1195,7 +1195,8 @@ fn has_color_glyphs(db: &cosmic_text::fontdb::Database, id: cosmic_text::fontdb:
+     .unwrap_or(false)
+ }
+ 
+-#[cfg(test)]
++// Off: the published crate lacks the fonts these tests include.
++#[cfg(all(test, any()))]
+ mod tests {
+     use super::*;
+ 
+diff --git a/src/shaders.wgsl b/src/shaders.wgsl
+index 8dd2d02..37308c9 100644
+--- a/src/shaders.wgsl
++++ b/src/shaders.wgsl
+@@ -104,6 +104,8 @@ const M_PI_F: f32 = 3.1415926;
+ const GRAYSCALE_FACTORS: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
+ 
+ const SIMPLE_PRIMITIVE_FLAG: u32 = 0x80000000u;
++// The fragment shader needs more of the quad's record than its varyings carry.
++const QUAD_RECORD_FLAG: u32 = 0x40000000u;
+ 
+ struct Bounds {
+     origin: vec2<f32>,
+@@ -433,6 +435,70 @@ fn dither_offset(position: vec2<f32>) -> f32 {
+     return (f32(threshold) + 0.5) * (1.0 / 8.0) - 1.0;
+ }
+ 
++// The line `gradient_color` evaluates at a point: dot(position - bounds center, line.xy) + line.z.
++fn gradient_line(background: Background, bounds: Bounds) -> vec3<f32> {
++    // -90 degrees to match the CSS gradient angle.
++    let radians = (background.gradient_angle_or_pattern_height % 360.0 - 90.0)
++        * M_PI_F / 180.0;
++    var direction = vec2<f32>(cos(radians), sin(radians));
++
++    // Expand the short side to be the same as the long side
++    if (bounds.size.x > bounds.size.y) {
++        direction.y *= bounds.size.y / bounds.size.x;
++    } else {
++        direction.x *= bounds.size.x / bounds.size.y;
++    }
++
++    let extent = select(bounds.size.y, bounds.size.x, abs(direction.x) > abs(direction.y));
++    let direction_length = length(direction);
++    let span = background.colors[1].percentage - background.colors[0].percentage;
++    // The half-extent term is exactly half of `extent`, so the
++    // position-independent part reduces to this.
++    let offset = 0.5 - background.colors[0].percentage;
++
++    var gradient = vec3<f32>(0.0);
++    if (direction_length != 0.0 && extent != 0.0) {
++        if (span == 0.0) {
++            const STEP: f32 = 1e30;
++            gradient = vec3<f32>(direction / (direction_length * extent) * STEP, offset * STEP);
++        } else {
++            gradient = vec3<f32>(direction / (direction_length * extent * span), offset / span);
++        }
++    }
++    return gradient;
++}
++
++// Third gradient color space, after `linearize_close_stops`: the stops are already linear.
++const LINEAR_STOPS: u32 = 2u;
++
++// Between sRGB stops this close, interpolating linear values stays within half an 8-bit level of the curve,
++// and spares a `pow` at every pixel. Returns the color space `gradient_color` is to use.
++fn linearize_close_stops(prepared: ptr<function, PreparedBackground>, color_space: u32) -> u32 {
++    let spread = abs((*prepared).color1.rgb - (*prepared).color0.rgb);
++    if (color_space != 0u || max(spread.r, max(spread.g, spread.b)) >= 0.06) {
++        return color_space;
++    }
++    (*prepared).color0 = srgba_to_linear((*prepared).color0);
++    (*prepared).color1 = srgba_to_linear((*prepared).color1);
++    return LINEAR_STOPS;
++}
++
++fn gradient_color(prepared: PreparedBackground, line: vec3<f32>, center: vec2<f32>, color_space: u32,
++    position: vec2<f32>) -> vec4<f32> {
++    let t = saturate(dot(position - center, line.xy) + line.z);
++    var color = mix(prepared.color0, prepared.color1, t);
++    if (color_space == 1u) {
++        color = oklab_to_linear_srgb(color);
++    } else if (color_space == 0u) {
++        color = srgba_to_linear(color);
++    }
++
++    // Dither to reduce banding in gradients (especially dark/alpha).
++    let dither = dither_offset(position);
++    color = vec4<f32>(color.rgb + dither * 1.0 / 255.0, color.a + dither * 1.5 / 255.0);
++    return color;
++}
++
+ fn background_color(prepared: PreparedBackground, background: Background, bounds: Bounds,
+     position: vec2<f32>) -> vec4<f32> {
+     var color = prepared.color0;
+@@ -442,47 +508,8 @@ fn background_color(prepared: PreparedBackground, background: Background, bounds
+ 
+     switch (prepared.tag) {
+         case 1u: {
+-            // -90 degrees to match the CSS gradient angle.
+-            let radians = (background.gradient_angle_or_pattern_height % 360.0 - 90.0)
+-                * M_PI_F / 180.0;
+-            var direction = vec2<f32>(cos(radians), sin(radians));
+-
+-            // Expand the short side to be the same as the long side
+-            if (bounds.size.x > bounds.size.y) {
+-                direction.y *= bounds.size.y / bounds.size.x;
+-            } else {
+-                direction.x *= bounds.size.x / bounds.size.y;
+-            }
+-
+-            let extent = select(bounds.size.y, bounds.size.x, abs(direction.x) > abs(direction.y));
+-            let direction_length = length(direction);
+-            let span = background.colors[1].percentage - background.colors[0].percentage;
+-            // The half-extent term is exactly half of `extent`, so the
+-            // position-independent part reduces to this.
+-            let offset = 0.5 - background.colors[0].percentage;
+-
+-            // t = dot(position - center, gradient.xy) + gradient.z
+-            var gradient = vec3<f32>(0.0);
+-            if (direction_length != 0.0 && extent != 0.0) {
+-                if (span == 0.0) {
+-                    const STEP: f32 = 1e30;
+-                    gradient = vec3<f32>(direction / (direction_length * extent) * STEP, offset * STEP);
+-                } else {
+-                    gradient = vec3<f32>(direction / (direction_length * extent * span), offset / span);
+-                }
+-            }
+-            let center = bounds.origin + bounds.size * 0.5;
+-            let t = saturate(dot(position - center, gradient.xy) + gradient.z);
+-            color = mix(prepared.color0, prepared.color1, t);
+-            if (background.color_space == 1u) {
+-                color = oklab_to_linear_srgb(color);
+-            } else {
+-                color = srgba_to_linear(color);
+-            }
+-
+-            // Dither to reduce banding in gradients (especially dark/alpha).
+-            let dither = dither_offset(position);
+-            color = vec4<f32>(color.rgb + dither * 1.0 / 255.0, color.a + dither * 1.5 / 255.0);
++            let gradient = gradient_line(background, bounds);
++            color = gradient_color(prepared, gradient, bounds.origin + bounds.size * 0.5, background.color_space, position);
+         }
+         case 2u: {
+             // pattern slash
+@@ -551,12 +578,52 @@ fn quad_depth(quad_id: u32) -> f32 {
+     return saturate(f32(quad_id + 1u) * globals.depth_scale);
+ }
+ 
+-// Opaque rectangles are drawn by the opaque pass instead of the quad pass.
+-fn is_opaque_rectangle(quad: Quad) -> bool {
+-    return quad.background.tag == 0u
+-        && quad.background.solid.a >= 1.0
+-        && !has_rounded_corners(quad.corner_radii)
+-        && !has_border(quad.border_widths);
++// The opaque pass draws these quads: whole when they are plain rectangles, otherwise only `opaque_interior`.
++fn has_opaque_background(quad: Quad) -> bool {
++    // The depth buffer has 16 bits: past this many quads neighbors would share a depth, so none is drawn opaque.
++    if (globals.quad_count >= 32768u) {
++        return false;
++    }
++    let background = quad.background;
++    let solid = background.tag == 0u && background.solid.a >= 1.0;
++    let gradient = background.tag == 1u && min(background.colors[0].color.a, background.colors[1].color.a) >= 1.0;
++    return solid || gradient;
++}
++
++// The part of the quad that neither borders nor corners touch, where `fs_quad` returns the bare background. The quad
++// pass gives the quad the same depth, so there it only shades the rim.
++fn opaque_interior(quad: Quad) -> Bounds {
++    if (!is_shaped(quad)) {
++        return quad.bounds;
++    }
++    let radii = quad.corner_radii;
++    let widths = quad.border_widths;
++    let radius = max(max(radii.top_left, radii.top_right), max(radii.bottom_right, radii.bottom_left));
++    // One more pixel for antialiasing.
++    let rim = max(max(widths.top, widths.right), max(widths.bottom, widths.left)) + 1.0;
++    // The corner of the inscribed square stays inside the inner arc.
++    let inset = max(rim, radius - max(radius - rim, 0.0) * 0.70710678);
++    return Bounds(quad.bounds.origin + inset, max(quad.bounds.size - 2.0 * inset, vec2<f32>(0.0)));
++}
++
++// One of the four rectangles that hold the rim of a border around nothing: top and bottom take the rounded corners, left
++// and right the straight sides between them. Everything inside is the quad's transparent background, so nothing is lost.
++fn rim_strip(quad: Quad, strip: u32) -> Bounds {
++    let widths = quad.border_widths;
++    let bounds = quad.bounds;
++    let half = min(bounds.size.x, bounds.size.y) * 0.5;
++    // One more pixel for antialiasing.
++    let side = min(max(max(widths.top, widths.right), max(widths.bottom, widths.left)) + 1.0, half);
++    let radii = quad.corner_radii;
++    let top = clamp(max(radii.top_left, radii.top_right), side, half);
++    let bottom = clamp(max(radii.bottom_right, radii.bottom_left), side, half);
++    if (strip < 2u) {
++        let height = select(top, bottom, strip == 1u);
++        let y = bounds.origin.y + select(0.0, bounds.size.y - bottom, strip == 1u);
++        return Bounds(vec2<f32>(bounds.origin.x, y), vec2<f32>(bounds.size.x, height));
++    }
++    let x = bounds.origin.x + select(0.0, bounds.size.x - side, strip == 3u);
++    return Bounds(vec2<f32>(x, bounds.origin.y + top), vec2<f32>(side, bounds.size.y - top - bottom));
+ }
+ 
+ struct QuadVarying {
+@@ -567,43 +634,97 @@ struct QuadVarying {
+     @location(2) @interpolate(flat) background_color0: vec4<f32>,
+     @location(3) @interpolate(flat) background_color1: vec4<f32>,
+     @location(4) @interpolate(flat) background_tag: u32,
++    // `gradient_line` of a gradient background, then its color space.
++    @location(5) @interpolate(flat) gradient: vec4<f32>,
++    @location(6) @interpolate(flat) quad_bounds: vec4<f32>,
++    @location(7) @interpolate(flat) corner_radii: vec4<f32>,
++    @location(8) @interpolate(flat) border_widths: vec4<f32>,
+ }
+ 
+ @vertex
+ fn vs_quad(@builtin(vertex_index) vertex_id: u32, @builtin(instance_index) instance_id: u32) -> QuadVarying {
+-    let quad = load_quad(instance_id);
+-
+     var out = QuadVarying();
+-    if (is_opaque_rectangle(quad)) {
++    let coverage = load_quad_coverage(instance_id);
++    if (has_opaque_background(coverage) && !is_shaped(coverage)) {
+         out.position = CULLED_POSITION;
+         return out;
+     }
++    let quad = load_quad(instance_id);
+ 
+-    let unit_vertex = vec2<f32>(f32(vertex_id & 1u), 0.5 * f32(vertex_id & 2u));
+-    let clipped = clip_to_mask(unit_vertex, quad.bounds, quad.content_mask);
++    var corner = vertex_id;
++    var area = quad.bounds;
++    // Vertices 4 to 27 are the rim alone (`is_hollow` in the renderer): six per strip, the first and the last repeated
++    // to join the strips with empty triangles.
++    if (vertex_id >= 4u) {
++        let vertex = vertex_id - 4u;
++        area = rim_strip(quad, vertex / 6u);
++        corner = clamp(vertex % 6u, 1u, 4u) - 1u;
++    }
++    let unit_vertex = vec2<f32>(f32(corner & 1u), 0.5 * f32(corner & 2u));
++    let clipped = clip_to_mask(unit_vertex, area, quad.content_mask);
+     out.position = to_device_position_impl(clipped.position);
+     out.position.z = quad_depth(instance_id);
+ 
+     out.border_color = hsla_to_rgba(quad.border_color);
+     let simple = !is_shaped(quad) && quad.background.tag == 0u;
+-    out.quad_id = instance_id | select(0u, SIMPLE_PRIMITIVE_FLAG, simple);
+-    let background = prepare_background(quad.background);
++    let needs_record = quad.background.tag > 1u || (quad.border_style == 1u && has_border(quad.border_widths));
++    out.quad_id = instance_id | select(0u, SIMPLE_PRIMITIVE_FLAG, simple) | select(0u, QUAD_RECORD_FLAG, needs_record);
++    out.quad_bounds = vec4<f32>(quad.bounds.origin, quad.bounds.size);
++    let radii = quad.corner_radii;
++    out.corner_radii = vec4<f32>(radii.top_left, radii.top_right, radii.bottom_right, radii.bottom_left);
++    let widths = quad.border_widths;
++    out.border_widths = vec4<f32>(widths.top, widths.right, widths.bottom, widths.left);
++    var background = prepare_background(quad.background);
++    if (background.tag == 1u) {
++        let color_space = linearize_close_stops(&background, quad.background.color_space);
++        out.gradient = vec4<f32>(gradient_line(quad.background, quad.bounds), f32(color_space));
++    }
+     out.background_color0 = background.color0;
+     out.background_color1 = background.color1;
+     out.background_tag = background.tag;
+     return out;
+ }
+ 
++// Two entry points for one body: what needs the record (dashes, patterns) makes the program large enough to slow
++// every pixel it shades on small GPUs, so runs of quads without it get a program that leaves it out.
+ @fragment
+ fn fs_quad(input: QuadVarying) -> @location(0) vec4<f32> {
++    return shade_quad(input, true);
++}
++
++@fragment
++fn fs_plain_quad(input: QuadVarying) -> @location(0) vec4<f32> {
++    return shade_quad(input, false);
++}
++
++fn shade_quad(input: QuadVarying, reads_record: bool) -> vec4<f32> {
+     if ((input.quad_id & SIMPLE_PRIMITIVE_FLAG) != 0u) {
+         return blend_color(input.background_color0, 1.0);
+     }
+ 
+-    let quad = load_quad(input.quad_id);
++    // Reading the record costs many texel fetches per pixel where instances live in a texture.
++    var quad = Quad();
++    if (reads_record && (input.quad_id & QUAD_RECORD_FLAG) != 0u) {
++        quad = load_quad(input.quad_id & ~QUAD_RECORD_FLAG);
++    } else {
++        quad.bounds = Bounds(input.quad_bounds.xy, input.quad_bounds.zw);
++        let radii = input.corner_radii;
++        quad.corner_radii = Corners(radii.x, radii.y, radii.z, radii.w);
++        let widths = input.border_widths;
++        quad.border_widths = Edges(widths.x, widths.y, widths.z, widths.w);
++    }
+     let prepared = PreparedBackground(input.background_color0, input.background_color1,
+         input.background_tag);
+-    let background = background_color(prepared, quad.background, quad.bounds, input.position.xy);
++    var background = prepared.color0;
++    if (prepared.tag == 1u) {
++        background = gradient_color(prepared, input.gradient.xyz, quad.bounds.origin + quad.bounds.size * 0.5,
++            u32(input.gradient.w), input.position.xy);
++    } else if (reads_record && prepared.tag > 1u) {
++        background = background_color(prepared, quad.background, quad.bounds, input.position.xy);
++    }
++    if (all(input.border_widths == vec4<f32>(0.0)) && all(input.corner_radii == vec4<f32>(0.0))) {
++        return blend_color(background, 1.0);
++    }
+     let unrounded = !has_rounded_corners(quad.corner_radii);
+ 
+     let size = quad.bounds.size;
+@@ -708,7 +829,7 @@ fn fs_quad(input: QuadVarying) -> @location(0) vec4<f32> {
+         var border_color = input.border_color;
+ 
+         // Dashed border logic when border_style == 1
+-        if (quad.border_style == 1) {
++        if (reads_record && quad.border_style == 1) {
+             // Position along the perimeter in "dash space", where each dash
+             // period has length 1
+             var t = 0.0;
+@@ -965,31 +1086,46 @@ fn fmod(a: f32, b: f32) -> f32 {
+ 
+ struct OpaqueQuadVarying {
+     @builtin(position) position: vec4<f32>,
+-    @location(0) @interpolate(flat) color: vec4<f32>,
++    @location(0) @interpolate(flat) color0: vec4<f32>,
++    @location(1) @interpolate(flat) color1: vec4<f32>,
++    @location(2) @interpolate(flat) gradient: vec4<f32>,
++    // Center of the gradient; z is 1 for a gradient.
++    @location(3) @interpolate(flat) center: vec3<f32>,
+ }
+ 
+ @vertex
+ fn vs_opaque_quad(@builtin(vertex_index) vertex_id: u32, @builtin(instance_index) instance_id: u32) -> OpaqueQuadVarying {
+     let quad_id = globals.quad_count - 1u - instance_id;
+-    let quad = load_quad(quad_id);
+-
+     var out = OpaqueQuadVarying();
+-    if (!is_opaque_rectangle(quad)) {
++    if (!has_opaque_background(load_quad_coverage(quad_id))) {
+         out.position = CULLED_POSITION;
+         return out;
+     }
++    let quad = load_quad(quad_id);
+ 
+     let unit_vertex = vec2<f32>(f32(vertex_id & 1u), 0.5 * f32(vertex_id & 2u));
+-    let clipped = clip_to_mask(unit_vertex, quad.bounds, quad.content_mask);
++    let clipped = clip_to_mask(unit_vertex, opaque_interior(quad), quad.content_mask);
+     out.position = to_device_position_impl(clipped.position);
+     out.position.z = quad_depth(quad_id);
+-    out.color = blend_color(hsla_to_rgba(quad.background.solid), 1.0);
++    var background = prepare_background(quad.background);
++    if (background.tag == 1u) {
++        let color_space = linearize_close_stops(&background, quad.background.color_space);
++        out.gradient = vec4<f32>(gradient_line(quad.background, quad.bounds), f32(color_space));
++        out.center = vec3<f32>(quad.bounds.origin + quad.bounds.size * 0.5, 1.0);
++    }
++    out.color0 = background.color0;
++    out.color1 = background.color1;
+     return out;
+ }
+ 
+ @fragment
+ fn fs_opaque_quad(input: OpaqueQuadVarying) -> @location(0) vec4<f32> {
+-    return input.color;
++    if (input.center.z == 0.0) {
++        return input.color0;
++    }
++    let color = gradient_color(PreparedBackground(input.color0, input.color1, 1u), input.gradient.xyz,
++        input.center.xy, u32(input.gradient.w), input.position.xy);
++    return vec4<f32>(color.rgb, 1.0);
+ }
+ 
+ // --- shadows --- //
+@@ -1020,6 +1156,8 @@ struct ShadowVarying {
+     @location(3) @interpolate(flat) blur_r1: vec4<f32>,
+     @location(4) @interpolate(flat) blur_exponent: vec4<f32>,
+     @location(5) @interpolate(flat) blur_scale: vec4<f32>,
++    // Center of the blurred shape; z is 1 for a blurred drop shadow, which needs nothing else from the record.
++    @location(6) @interpolate(flat) drop_center: vec3<f32>,
+ }
+ 
+ struct PreparedBlurredRoundedRect {
+@@ -1102,11 +1240,20 @@ fn vs_shadow(@builtin(vertex_index) vertex_id: u32, @builtin(instance_index) ins
+     out.blur_r1 = blur.r1;
+     out.blur_exponent = blur.exponent;
+     out.blur_scale = blur.scale;
++    let drop = shadow.inset == 0u && shadow.blur_radius != 0.0;
++    out.drop_center = vec3<f32>(shadow.shape_bounds.origin + shadow.shape_bounds.size / 2.0, select(0.0, 1.0, drop));
+     return out;
+ }
+ 
+ @fragment
+ fn fs_shadow(input: ShadowVarying) -> @location(0) vec4<f32> {
++    // Reading the record costs seven texel fetches per pixel where instances live in a texture.
++    if (input.drop_center.z > 0.0) {
++        let drop_blur = PreparedBlurredRoundedRect(input.blur_shape, input.blur_r1,
++                                                   input.blur_exponent, input.blur_scale);
++        return blend_color(input.color, blurred_rounded_rect(input.position.xy - input.drop_center.xy, drop_blur));
++    }
++
+     let shadow = load_shadow(input.shadow_id);
+ 
+     var alpha: f32;
+diff --git a/src/shaders_storage.wgsl b/src/shaders_storage.wgsl
+index 08d3169..6c86351 100644
+--- a/src/shaders_storage.wgsl
++++ b/src/shaders_storage.wgsl
+@@ -15,6 +15,10 @@ fn load_quad(instance_id: u32) -> Quad {
+     return b_quads[instance_id];
+ }
+ 
++fn load_quad_coverage(instance_id: u32) -> Quad {
++    return b_quads[instance_id];
++}
++
+ fn load_shadow(instance_id: u32) -> Shadow {
+     return b_shadows[instance_id];
+ }
+diff --git a/src/shaders_webgl.wgsl b/src/shaders_webgl.wgsl
+index 66f9595..cdc47fc 100644
+--- a/src/shaders_webgl.wgsl
++++ b/src/shaders_webgl.wgsl
+@@ -190,19 +190,50 @@ fn load_quad(instance_id: u32) -> Quad {
+     );
+ }
+ 
++// Only what decides whether a pass draws the quad at all: its background's kind and alpha, corners and borders.
++fn load_quad_coverage(instance_id: u32) -> Quad {
++    let first_texel_index = instance_id * 10u;
++    let width = textureDimensions(t_instances).x;
++    var quad = Quad();
++    quad.background.tag = fetch_instance_texel(first_texel_index + 2u, width).z;
++    quad.background.solid.a = bitcast<f32>(fetch_instance_texel(first_texel_index + 3u, width).w);
++    quad.background.colors[0].color.a = bitcast<f32>(fetch_instance_texel(first_texel_index + 5u, width).x);
++    quad.background.colors[1].color.a = bitcast<f32>(fetch_instance_texel(first_texel_index + 6u, width).y);
++    let radii = bitcast<vec4<f32>>(fetch_instance_texel(first_texel_index + 8u, width));
++    quad.corner_radii = Corners(radii.x, radii.y, radii.z, radii.w);
++    let widths = bitcast<vec4<f32>>(fetch_instance_texel(first_texel_index + 9u, width));
++    quad.border_widths = Edges(widths.x, widths.y, widths.z, widths.w);
++    return quad;
++}
++
+ fn load_shadow(instance_id: u32) -> Shadow {
+-    var cursor = instance_cursor(instance_id * 28u);
++    let first_texel_index = instance_id * 7u;
++    let width = textureDimensions(t_instances).x;
++    let t0 = fetch_instance_texel(first_texel_index + 0u, width);
++    let t1 = fetch_instance_texel(first_texel_index + 1u, width);
++    let t2 = fetch_instance_texel(first_texel_index + 2u, width);
++    let t3 = fetch_instance_texel(first_texel_index + 3u, width);
++    let t4 = fetch_instance_texel(first_texel_index + 4u, width);
++    let t5 = fetch_instance_texel(first_texel_index + 5u, width);
++    let t6 = fetch_instance_texel(first_texel_index + 6u, width);
++    let v0 = bitcast<vec4<f32>>(t0);
++    let v1 = bitcast<vec4<f32>>(t1);
++    let v2 = bitcast<vec4<f32>>(t2);
++    let v3 = bitcast<vec4<f32>>(t3);
++    let v4 = bitcast<vec4<f32>>(t4);
++    let v5 = bitcast<vec4<f32>>(t5);
++    let v6 = bitcast<vec4<f32>>(t6);
+     return Shadow(
+-        read_word(&cursor),
+-        read_f32(&cursor),
+-        read_bounds(&cursor),
+-        read_corners(&cursor),
+-        read_bounds(&cursor),
+-        read_hsla(&cursor),
+-        read_bounds(&cursor),
+-        read_corners(&cursor),
+-        read_word(&cursor),
+-        read_word(&cursor),
++        t0.x,
++        v0.y,
++        Bounds(v0.zw, v1.xy),
++        Corners(v1.z, v1.w, v2.x, v2.y),
++        Bounds(v2.zw, v3.xy),
++        Hsla(v3.z, v3.w, v4.x, v4.y),
++        Bounds(v4.zw, v5.xy),
++        Corners(v5.z, v5.w, v6.x, v6.y),
++        t6.z,
++        t6.w,
+     );
+ }
+ 
+@@ -246,41 +277,84 @@ fn load_path_paint(index: u32) -> PathPaint {
+ }
+ 
+ fn load_underline(instance_id: u32) -> Underline {
+-    var cursor = instance_cursor(instance_id * 16u);
++    let first_texel_index = instance_id * 4u;
++    let width = textureDimensions(t_instances).x;
++    let t0 = fetch_instance_texel(first_texel_index + 0u, width);
++    let t1 = fetch_instance_texel(first_texel_index + 1u, width);
++    let t2 = fetch_instance_texel(first_texel_index + 2u, width);
++    let t3 = fetch_instance_texel(first_texel_index + 3u, width);
++    let v0 = bitcast<vec4<f32>>(t0);
++    let v1 = bitcast<vec4<f32>>(t1);
++    let v2 = bitcast<vec4<f32>>(t2);
++    let v3 = bitcast<vec4<f32>>(t3);
+     return Underline(
+-        read_word(&cursor),
+-        read_word(&cursor),
+-        read_bounds(&cursor),
+-        read_bounds(&cursor),
+-        read_hsla(&cursor),
+-        read_f32(&cursor),
+-        read_word(&cursor),
++        t0.x,
++        t0.y,
++        Bounds(v0.zw, v1.xy),
++        Bounds(v1.zw, v2.xy),
++        Hsla(v2.z, v2.w, v3.x, v3.y),
++        v3.z,
++        t3.w,
+     );
+ }
+ 
+ fn load_mono_sprite(instance_id: u32) -> MonochromeSprite {
+-    var cursor = instance_cursor(instance_id * 28u);
++    let first_texel_index = instance_id * 7u;
++    let width = textureDimensions(t_instances).x;
++    let t0 = fetch_instance_texel(first_texel_index + 0u, width);
++    let t1 = fetch_instance_texel(first_texel_index + 1u, width);
++    let t2 = fetch_instance_texel(first_texel_index + 2u, width);
++    let t3 = fetch_instance_texel(first_texel_index + 3u, width);
++    let t4 = fetch_instance_texel(first_texel_index + 4u, width);
++    let t5 = fetch_instance_texel(first_texel_index + 5u, width);
++    let t6 = fetch_instance_texel(first_texel_index + 6u, width);
++    let v2 = bitcast<vec4<f32>>(t2);
++    let v3 = bitcast<vec4<f32>>(t3);
++    let v4 = bitcast<vec4<f32>>(t4);
++    let v5 = bitcast<vec4<f32>>(t5);
++    let v6 = bitcast<vec4<f32>>(t6);
+     return MonochromeSprite(
+-        read_word(&cursor),
+-        read_word(&cursor),
+-        read_atlas_tile(&cursor),
+-        read_bounds(&cursor),
+-        read_bounds(&cursor),
+-        read_hsla(&cursor),
+-        read_transformation(&cursor),
++        t0.x,
++        t0.y,
++        AtlasTile(
++            AtlasTextureId(t0.z, t0.w),
++            t1.x,
++            t1.y,
++            AtlasBounds(bitcast<vec2<i32>>(t1.zw), bitcast<vec2<i32>>(t2.xy)),
++        ),
++        Bounds(v2.zw, v3.xy),
++        Bounds(v3.zw, v4.xy),
++        Hsla(v4.z, v4.w, v5.x, v5.y),
++        TransformationMatrix(mat2x2<f32>(v5.zw, v6.xy), v6.zw),
+     );
+ }
+ 
+ fn load_poly_sprite(instance_id: u32) -> PolychromeSprite {
+-    var cursor = instance_cursor(instance_id * 24u);
++    let first_texel_index = instance_id * 6u;
++    let width = textureDimensions(t_instances).x;
++    let t0 = fetch_instance_texel(first_texel_index + 0u, width);
++    let t1 = fetch_instance_texel(first_texel_index + 1u, width);
++    let t2 = fetch_instance_texel(first_texel_index + 2u, width);
++    let t3 = fetch_instance_texel(first_texel_index + 3u, width);
++    let t4 = fetch_instance_texel(first_texel_index + 4u, width);
++    let t5 = fetch_instance_texel(first_texel_index + 5u, width);
++    let v2 = bitcast<vec4<f32>>(t2);
++    let v3 = bitcast<vec4<f32>>(t3);
++    let v4 = bitcast<vec4<f32>>(t4);
++    let v5 = bitcast<vec4<f32>>(t5);
+     return PolychromeSprite(
+-        read_word(&cursor),
+-        read_word(&cursor),
+-        read_atlas_tile(&cursor),
+-        read_word(&cursor),
+-        read_f32(&cursor),
+-        read_bounds(&cursor),
+-        read_bounds(&cursor),
+-        read_corners(&cursor),
++        t0.x,
++        t0.y,
++        AtlasTile(
++            AtlasTextureId(t0.z, t0.w),
++            t1.x,
++            t1.y,
++            AtlasBounds(bitcast<vec2<i32>>(t1.zw), bitcast<vec2<i32>>(t2.xy)),
++        ),
++        t2.z,
++        v2.w,
++        Bounds(v3.xy, v3.zw),
++        Bounds(v4.xy, v4.zw),
++        Corners(v5.x, v5.y, v5.z, v5.w),
+     );
+ }
+diff --git a/src/wgpu_context.rs b/src/wgpu_context.rs
+index a8642f8..c64091a 100644
+--- a/src/wgpu_context.rs
++++ b/src/wgpu_context.rs
+@@ -19,6 +19,7 @@ pub struct WgpuContext {
+     dual_source_blending: bool,
+     color_texture_format: wgpu::TextureFormat,
+     errors: Arc<DeviceErrorState>,
++    pub(crate) pipeline_cache: Arc<crate::wgpu_renderer::PipelineCache>,
+ }
+ 
+ /// Errors reported by wgpu's device-wide callbacks.
+@@ -207,7 +208,7 @@ impl WgpuContext {
+         not(target_family = "wasm"),
+         any(test, feature = "bench-support", feature = "test-support")
+     ))]
+-    fn create_headless() -> anyhow::Result<(Self, wgpu::TextureFormat)> {
++    pub(crate) fn create_headless() -> anyhow::Result<(Self, wgpu::TextureFormat)> {
+         let instance = Self::instance(None);
+         let device_id_filter = Self::device_id_filter();
+         let (adapter, device, queue, dual_source_blending, color_texture_format, target_format) =
+@@ -319,6 +320,7 @@ impl WgpuContext {
+             dual_source_blending,
+             color_texture_format,
+             errors,
++            pipeline_cache: Default::default(),
+         }
+     }
+ 
+@@ -430,6 +432,7 @@ impl WgpuContext {
+             dual_source_blending,
+             color_texture_format,
+             errors,
++            pipeline_cache: Default::default(),
+         };
+         Ok(PreparedWebGraphics { context, surface })
+     }
+diff --git a/src/wgpu_renderer.rs b/src/wgpu_renderer.rs
+index b25f2f4..febfd65 100644
+--- a/src/wgpu_renderer.rs
++++ b/src/wgpu_renderer.rs
+@@ -3,7 +3,7 @@ use anyhow::{Context as _, Result};
+ use bytemuck::{Pod, Zeroable};
+ use gpui::{
+     AtlasTextureId, Bounds, DevicePixels, GpuSpecs, PaintedPath, PrimitiveBatch, ScaledPixels,
+-    Scene, Size, get_gamma_correction_ratios, quad_depth, quad_depth_scale,
++    BorderStyle, Quad, Scene, Size, get_gamma_correction_ratios, quad_depth, quad_depth_scale,
+ };
+ use gpui_util::collections::FxHashMap;
+ use log::warn;
+@@ -70,7 +70,7 @@ struct GlobalParams {
+     pad: u32,
+ }
+ 
+-const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth32Float;
++const DEPTH_FORMAT: wgpu::TextureFormat = wgpu::TextureFormat::Depth16Unorm;
+ 
+ struct DepthTexture {
+     texture: wgpu::Texture,
+@@ -122,8 +122,10 @@ pub struct WgpuSurfaceConfig {
+     pub preferred_present_mode: Option<wgpu::PresentMode>,
+ }
+ 
++#[derive(Clone)]
+ struct WgpuPipelines {
+     quads: wgpu::RenderPipeline,
++    plain_quads: wgpu::RenderPipeline,
+     opaque_quads: wgpu::RenderPipeline,
+     shadows: wgpu::RenderPipeline,
+     path_tiles: wgpu::RenderPipeline,
+@@ -136,6 +138,62 @@ struct WgpuPipelines {
+     premultiplied_alpha: bool,
+ }
+ 
++/// What every renderer of a [`WgpuContext`] builds identically, built once per device: on the GL
++/// backend each new shader module is a new program, compiled and linked again. It lives in the
++/// context, so a lost device takes it along.
++#[derive(Default)]
++pub(crate) struct PipelineCache(parking_lot::Mutex<PipelineCacheState>);
++
++#[derive(Default)]
++struct PipelineCacheState {
++    layouts: Option<WgpuBindGroupLayouts>,
++    /// The main and, with dual source blending, the subpixel module.
++    shaders: Option<(wgpu::ShaderModule, Option<wgpu::ShaderModule>)>,
++    /// By surface format and premultiplied alpha, all that pipelines of one device vary on.
++    pipelines: FxHashMap<(wgpu::TextureFormat, bool), WgpuPipelines>,
++}
++
++impl PipelineCache {
++    fn get(
++        &self,
++        device: &wgpu::Device,
++        surface_format: wgpu::TextureFormat,
++        alpha_mode: wgpu::CompositeAlphaMode,
++        dual_source_blending: bool,
++        uses_texture_instance_data: bool,
++    ) -> (WgpuBindGroupLayouts, WgpuPipelines) {
++        let mut state = self.0.lock();
++        let PipelineCacheState {
++            layouts,
++            shaders,
++            pipelines,
++        } = &mut *state;
++        let layouts = layouts.get_or_insert_with(|| {
++            WgpuRendererCore::create_bind_group_layouts(device, uses_texture_instance_data)
++        });
++        let shaders = shaders.get_or_insert_with(|| {
++            WgpuRendererCore::create_shader_modules(
++                device,
++                dual_source_blending,
++                uses_texture_instance_data,
++            )
++        });
++        let premultiplied = alpha_mode == wgpu::CompositeAlphaMode::PreMultiplied;
++        let pipelines = pipelines
++            .entry((surface_format, premultiplied))
++            .or_insert_with(|| {
++                WgpuRendererCore::create_pipelines(
++                    device,
++                    layouts,
++                    shaders,
++                    surface_format,
++                    alpha_mode,
++                )
++            });
++        (layouts.clone(), pipelines.clone())
++    }
++}
++
+ /// One frame allocation of instance data, ready to bind.
+ struct InstanceBinding {
+     bind_group: wgpu::BindGroup,
+@@ -170,6 +228,7 @@ struct InstanceBindings {
+     polychrome_sprites: InstanceBinding,
+ }
+ 
++#[derive(Clone)]
+ struct WgpuBindGroupLayouts {
+     globals: wgpu::BindGroupLayout,
+     instances: wgpu::BindGroupLayout,
+@@ -213,6 +272,7 @@ struct CachedTextureBindGroup {
+ 
+ struct WgpuRendererCore {
+     resources: WgpuResources,
++    pipeline_cache: Arc<PipelineCache>,
+     atlas: Arc<WgpuAtlas>,
+     gamma_offset: u64,
+     instance_data_capacity: u64,
+@@ -724,14 +784,11 @@ impl WgpuRendererCore {
+         )
+     }
+ 
+-    fn create_pipelines(
++    fn create_shader_modules(
+         device: &wgpu::Device,
+-        layouts: &WgpuBindGroupLayouts,
+-        surface_format: wgpu::TextureFormat,
+-        alpha_mode: wgpu::CompositeAlphaMode,
+         dual_source_blending: bool,
+         uses_texture_instance_data: bool,
+-    ) -> WgpuPipelines {
++    ) -> (wgpu::ShaderModule, Option<wgpu::ShaderModule>) {
+         // Diagnostic guard: verify the device actually has
+         // DUAL_SOURCE_BLENDING. We have a crash report (ZED-5G1) where a
+         // feature mismatch caused a wgpu-hal abort, but we haven't
+@@ -773,6 +830,16 @@ impl WgpuRendererCore {
+             None
+         };
+ 
++        (shader_module, subpixel_shader_module)
++    }
++
++    fn create_pipelines(
++        device: &wgpu::Device,
++        layouts: &WgpuBindGroupLayouts,
++        (shader_module, subpixel_shader_module): &(wgpu::ShaderModule, Option<wgpu::ShaderModule>),
++        surface_format: wgpu::TextureFormat,
++        alpha_mode: wgpu::CompositeAlphaMode,
++    ) -> WgpuPipelines {
+         let premultiplied_alpha = alpha_mode == wgpu::CompositeAlphaMode::PreMultiplied;
+         let blend_mode = if premultiplied_alpha {
+             wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING
+@@ -851,7 +918,20 @@ impl WgpuRendererCore {
+             wgpu::PrimitiveTopology::TriangleStrip,
+             &[Some(color_target.clone())],
+             false,
+-            &shader_module,
++            shader_module,
++        );
++
++        let plain_quads = create_pipeline(
++            "plain_quads",
++            "vs_quad",
++            "fs_plain_quad",
++            &layouts.globals,
++            &layouts.instances,
++            None,
++            wgpu::PrimitiveTopology::TriangleStrip,
++            &[Some(color_target.clone())],
++            false,
++            shader_module,
+         );
+ 
+         let opaque_quads = create_pipeline(
+@@ -868,7 +948,7 @@ impl WgpuRendererCore {
+                 write_mask: wgpu::ColorWrites::ALL,
+             })],
+             true,
+-            &shader_module,
++            shader_module,
+         );
+ 
+         let shadows = create_pipeline(
+@@ -881,7 +961,7 @@ impl WgpuRendererCore {
+             wgpu::PrimitiveTopology::TriangleStrip,
+             &[Some(color_target.clone())],
+             false,
+-            &shader_module,
++            shader_module,
+         );
+ 
+         let path_tiles = create_pipeline(
+@@ -894,7 +974,7 @@ impl WgpuRendererCore {
+             wgpu::PrimitiveTopology::TriangleStrip,
+             &[Some(color_target.clone())],
+             false,
+-            &shader_module,
++            shader_module,
+         );
+ 
+         let underlines = create_pipeline(
+@@ -907,7 +987,7 @@ impl WgpuRendererCore {
+             wgpu::PrimitiveTopology::TriangleStrip,
+             &[Some(color_target.clone())],
+             false,
+-            &shader_module,
++            shader_module,
+         );
+ 
+         let mono_sprites = create_pipeline(
+@@ -920,7 +1000,7 @@ impl WgpuRendererCore {
+             wgpu::PrimitiveTopology::TriangleStrip,
+             &[Some(color_target.clone())],
+             false,
+-            &shader_module,
++            shader_module,
+         );
+ 
+         let subpixel_sprites = if let Some(subpixel_module) = &subpixel_shader_module {
+@@ -967,7 +1047,7 @@ impl WgpuRendererCore {
+             wgpu::PrimitiveTopology::TriangleStrip,
+             &[Some(color_target.clone())],
+             false,
+-            &shader_module,
++            shader_module,
+         );
+ 
+         let surfaces = create_pipeline(
+@@ -980,11 +1060,12 @@ impl WgpuRendererCore {
+             wgpu::PrimitiveTopology::TriangleStrip,
+             &[Some(color_target)],
+             false,
+-            &shader_module,
++            shader_module,
+         );
+ 
+         WgpuPipelines {
+             quads,
++            plain_quads,
+             opaque_quads,
+             shadows,
+             path_tiles,
+@@ -1188,11 +1269,8 @@ impl WgpuRendererCore {
+         let rendering_params = RenderingParameters::new();
+         let uses_texture_instance_data = context.uses_texture_instance_data();
+         let dual_source_blending = context.supports_dual_source_blending();
+-        let bind_group_layouts =
+-            Self::create_bind_group_layouts(&device, uses_texture_instance_data);
+-        let pipelines = Self::create_pipelines(
++        let (bind_group_layouts, pipelines) = context.pipeline_cache.get(
+             &device,
+-            &bind_group_layouts,
+             target_format,
+             alpha_mode,
+             dual_source_blending,
+@@ -1278,6 +1356,7 @@ impl WgpuRendererCore {
+         let max_texture_size = device.limits().max_texture_dimension_2d;
+ 
+         Self {
++            pipeline_cache: Arc::clone(&context.pipeline_cache),
+             resources: WgpuResources {
+                 device,
+                 queue,
+@@ -1319,9 +1398,8 @@ impl WgpuRendererCore {
+         surface_format: wgpu::TextureFormat,
+         alpha_mode: wgpu::CompositeAlphaMode,
+     ) {
+-        self.resources.pipelines = Self::create_pipelines(
++        (_, self.resources.pipelines) = self.pipeline_cache.get(
+             &self.resources.device,
+-            &self.resources.bind_group_layouts,
+             surface_format,
+             alpha_mode,
+             self.dual_source_blending,
+@@ -1493,12 +1571,21 @@ impl WgpuRendererCore {
+                 match batch {
+                     PrimitiveBatch::Quads(range) => {
+                         quad_cursor += range.len() as u32;
+-                        self.draw_instances(
+-                            &instance_bindings.quads,
+-                            &self.resources().pipelines.quads,
+-                            instance_range(range),
+-                            &mut pass,
+-                        )
++                        // In runs, not one draw per program: overlapping quads blend in scene order.
++                        let mut start = range.start;
++                        let kind = |quad: &Quad| (reads_record(quad), is_hollow(quad));
++                        for run in scene.quads[range].chunk_by(|a, b| kind(a) == kind(b)) {
++                            let pipelines = &self.resources().pipelines;
++                            self.draw_instance_strips(
++                                // `vs_quad` draws the rim alone with the vertices past the first four.
++                                if is_hollow(&run[0]) { 4..28 } else { 0..4 },
++                                &instance_bindings.quads,
++                                if reads_record(&run[0]) { &pipelines.quads } else { &pipelines.plain_quads },
++                                instance_range(start..start + run.len()),
++                                &mut pass,
++                            );
++                            start += run.len();
++                        }
+                     }
+                     PrimitiveBatch::Shadows(range) => self.draw_instances(
+                         &instance_bindings.shadows,
+@@ -1727,6 +1814,17 @@ impl WgpuRendererCore {
+         pipeline: &wgpu::RenderPipeline,
+         range: Range<u32>,
+         pass: &mut wgpu::RenderPass<'_>,
++    ) {
++        self.draw_instance_strips(0..4, instances, pipeline, range, pass);
++    }
++
++    fn draw_instance_strips(
++        &self,
++        vertices: Range<u32>,
++        instances: &InstanceBinding,
++        pipeline: &wgpu::RenderPipeline,
++        range: Range<u32>,
++        pass: &mut wgpu::RenderPass<'_>,
+     ) {
+         if range.is_empty() {
+             return;
+@@ -1734,7 +1832,7 @@ impl WgpuRendererCore {
+         pass.set_pipeline(pipeline);
+         pass.set_bind_group(1, &instances.bind_group, &[]);
+         pass.draw(
+-            0..4,
++            vertices,
+             instances.first_instance + range.start..instances.first_instance + range.end,
+         );
+     }
+@@ -2804,6 +2902,22 @@ trait FrameQueries {
+     fn pass_ending(&mut self, pass: &mut wgpu::RenderPass<'_>);
+ }
+ 
++/// A border around a transparent background, like the outline drawn over a card: its inside paints nothing.
++fn is_hollow(quad: &Quad) -> bool {
++    let widths = quad.border_widths;
++    quad.background.as_solid().is_some_and(|color| color.a == 0.0)
++        && [widths.top, widths.right, widths.bottom, widths.left].iter().any(|width| width.0 != 0.0)
++}
++
++/// Whether `fs_quad` needs the quad's whole record; matches `needs_record` in `vs_quad`.
++fn reads_record(quad: &Quad) -> bool {
++    // SAFETY: `Background` is `repr(C)` without uninitialized padding; its first word is the tag, private to GPUI.
++    let background = unsafe { WgpuRendererCore::instance_bytes(std::slice::from_ref(&quad.background)) };
++    let widths = quad.border_widths;
++    let has_border = [widths.top, widths.right, widths.bottom, widths.left].iter().any(|width| width.0 != 0.0);
++    bytemuck::cast_slice::<u8, u32>(background)[0] > 1 || (quad.border_style == BorderStyle::Dashed && has_border)
++}
++
+ fn instance_range(range: Range<usize>) -> Range<u32> {
+     range.start as u32..range.end as u32
+ }
+@@ -3255,4 +3369,36 @@ mod tests {
+             ]
+         );
+     }
++
++    /// Windows come and go, so a second renderer of the same device must not build pipelines
++    /// again. wgpu handles compare by identity.
++    #[cfg(target_os = "linux")]
++    #[test]
++    fn renderers_of_one_context_share_pipelines() -> anyhow::Result<()> {
++        // A context of its own: the headless renderer's is shared with the other tests.
++        let (context, format) = WgpuContext::create_headless()?;
++        let core = |alpha_mode| {
++            let atlas = Arc::new(WgpuAtlas::from_context(&context));
++            WgpuRendererCore::new(&context, atlas, format, alpha_mode)
++        };
++        let built = |core: &WgpuRendererCore| core.resources.pipelines.quads.clone();
++        let entries = || context.pipeline_cache.0.lock().pipelines.len();
++
++        let first = core(wgpu::CompositeAlphaMode::Opaque);
++        let second = core(wgpu::CompositeAlphaMode::Opaque);
++        assert_eq!(built(&first), built(&second));
++        assert_eq!(
++            first.resources.bind_group_layouts.globals,
++            second.resources.bind_group_layouts.globals
++        );
++        assert_eq!(entries(), 1);
++        drop((first, second));
++
++        let mut third = core(wgpu::CompositeAlphaMode::PreMultiplied);
++        assert_eq!(entries(), 2);
++        third.rebuild_pipelines(format, wgpu::CompositeAlphaMode::Opaque);
++        assert_eq!(built(&third), built(&core(wgpu::CompositeAlphaMode::Opaque)));
++        assert_eq!(entries(), 2);
++        Ok(())
++    }
+ }

@@ -1753,6 +1753,8 @@ Contenitore che rientra il contenuto dei margini sicuri della finestra. Si veste
 pub struct SafeArea {
 }  // campi non pub omessi
     pub fn new() -> Self {
+    // Riempie il genitore (`size_full`) disponendo i figli in colonna flessibile.
+    pub fn fill(mut self) -> Self {
 ```
 
 ### `SchemaEvent`

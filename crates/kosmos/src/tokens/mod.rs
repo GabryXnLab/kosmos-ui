@@ -33,6 +33,7 @@ pub use width::WidthClass;
 pub(crate) use width::SEARCH_MAX_W;
 pub use shape::{MIN_TARGET, RadiusStep, Shape};
 pub use space::{Space, Spacing};
+pub(crate) use type_scale::FIT_TEXT_LINE;
 pub use type_scale::{TypeRole, TypeScale, TypeStyle};
 
 use gpui_kit::{Hsla, Rgba, rgb, rgba, transparent_black};

@@ -51,6 +51,12 @@ impl SafeArea {
     pub fn new() -> Self {
         Self { base: div() }
     }
+
+    /// Riempie il genitore (`size_full`) disponendo i figli in colonna flessibile.
+    pub fn fill(mut self) -> Self {
+        self.base = self.base.size_full().flex().flex_col();
+        self
+    }
 }
 
 impl Default for SafeArea {

@@ -77,6 +77,8 @@ pub(crate) struct Lay {
     pub(crate) pin: Pin,
     pub(crate) inset: Spacing,
     pub(crate) indent: u8,
+    pub(crate) scroll_handle: Option<ScrollHandle>,
+    pub(crate) scroll_drag: Option<super::scroll::ScrollDrag>,
 }
 
 impl Lay {
@@ -102,6 +104,8 @@ impl Lay {
             pin: Pin::Fill,
             inset: Spacing::S0,
             indent: 0,
+            scroll_handle: None,
+            scroll_drag: None,
         }
     }
 
@@ -222,15 +226,28 @@ impl Element for Lay {
 
     fn request_layout(&mut self, id: Option<&GlobalElementId>, iid: Option<&InspectorElementId>, window: &mut Window, cx: &mut App) -> (LayoutId, Self::RequestLayoutState) {
         self.prepare(cx);
+        if self.kind == Kind::Scroll {
+            super::scroll::prepare_drag(self, window, cx);
+        }
         self.div.request_layout(id, iid, window, cx)
     }
 
     fn prepaint(&mut self, id: Option<&GlobalElementId>, iid: Option<&InspectorElementId>, bounds: Bounds<Pixels>, state: &mut Self::RequestLayoutState, window: &mut Window, cx: &mut App) -> Self::PrepaintState {
-        self.div.prepaint(id, iid, bounds, state, window, cx)
+        if let Some(drag) = &self.scroll_drag {
+            drag.reveal(bounds, window, cx);
+        }
+        let pre = self.div.prepaint(id, iid, bounds, state, window, cx);
+        if let Some(drag) = &mut self.scroll_drag {
+            drag.prepaint(bounds, window, cx);
+        }
+        pre
     }
 
     #[allow(clippy::too_many_arguments)]
     fn paint(&mut self, id: Option<&GlobalElementId>, iid: Option<&InspectorElementId>, bounds: Bounds<Pixels>, state: &mut Self::RequestLayoutState, pre: &mut Self::PrepaintState, window: &mut Window, cx: &mut App) {
+        if let Some(drag) = &self.scroll_drag {
+            drag.paint(window);
+        }
         self.div.paint(id, iid, bounds, state, pre, window, cx)
     }
 

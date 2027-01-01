@@ -15,7 +15,7 @@
 ## Famiglie
 
 - [component_colors](docs/catalogo/component_colors.md): 1 simboli
-- [components](docs/catalogo/components.md): 238 simboli
+- [components](docs/catalogo/components.md): 239 simboli
 - [data](docs/catalogo/data.md): 19 simboli
 - [dev_tokens](docs/catalogo/dev_tokens.md): 3 simboli
 - [fonts](docs/catalogo/fonts.md): 1 simboli
@@ -34,4 +34,4 @@
 - [system](docs/catalogo/system.md): 4 simboli
 - [theme](docs/catalogo/theme.md): 13 simboli
 - [tokens](docs/catalogo/tokens.md): 42 simboli
-- [touch](docs/catalogo/touch.md): 53 simboli
+- [touch](docs/catalogo/touch.md): 56 simboli
