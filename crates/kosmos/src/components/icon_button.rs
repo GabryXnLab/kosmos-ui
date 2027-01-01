@@ -18,12 +18,13 @@ pub struct IconButton {
     tip: Option<SharedString>,
     shortcut: Option<SharedString>,
     disabled: bool,
+    fill: bool,
     on_click: Option<OnClick>,
 }
 
 impl IconButton {
     pub fn new(id: impl Into<ElementId>, name: impl Into<IconSource>, label: impl Into<SharedString>) -> Self {
-        Self { id: id.into(), name: name.into(), label: label.into(), active: false, side: None, tip: None, shortcut: None, disabled: false, on_click: None }
+        Self { id: id.into(), name: name.into(), label: label.into(), active: false, side: None, tip: None, shortcut: None, disabled: false, fill: false, on_click: None }
     }
 
     /// Lato proprio al posto di quello del tema (`None` = quello del tema), per l'icona dentro un campo: almeno `min_target`, anello dentro il bottone.
@@ -61,6 +62,13 @@ impl IconButton {
         self
     }
 
+    /// Il bersaglio riempie lo spazio che il genitore gli dà (parti uguali fra fratelli, tutta l'altezza); cerchio e
+    /// icona restano della loro misura, al centro. Per le barre di navigazione.
+    pub fn fill(mut self) -> Self {
+        self.fill = true;
+        self
+    }
+
     pub fn on_click(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
         self.on_click = Some(Box::new(f));
         self
@@ -81,6 +89,11 @@ impl RenderOnce for IconButton {
         if self.side.is_some() {
             control = control.ring_inside(Pixels::ZERO);
         }
+        let (fill, small) = (self.fill, self.side.is_some());
+        if fill {
+            // La pressione la mostra il cerchio, non un velo grande quanto il bersaglio.
+            control = control.own_press();
+        }
         control
             .disabled(self.disabled)
             .selected(on)
@@ -88,13 +101,16 @@ impl RenderOnce for IconButton {
             .build(radius, window, cx, |lv, d| {
                 let dim = |c: Hsla| if lv.disabled { p.disabled_of(c, p.surface) } else { c };
                 let rest = if on { p.press } else { transparent_black() };
-                let bg = mix(rest, p.hover, if on || lv.disabled { 0. } else { lv.hover });
-                d.flex_none()
-                    .size(side)
-                    .rounded(radius)
-                    .bg(if on { dim(bg) } else { bg })
-                    .tooltip_show_delay(k.theme.motion.hover_open).tooltip(tooltip(tip, shortcut.as_deref()))
-                    .child(icon(name).size(if self.side.is_some() { s.icon_sm } else { s.icon }).color(dim(if on { p.fg } else { p.fg2 })))
+                let level = if fill { lv.hover.max(lv.press) } else { lv.hover };
+                let bg = mix(rest, p.hover, if on || lv.disabled { 0. } else { level });
+                let bg = if on { dim(bg) } else { bg };
+                let glyph = icon(name).size(if small { s.icon_sm } else { s.icon }).color(dim(if on { p.fg } else { p.fg2 }));
+                let d = d.tooltip_show_delay(k.theme.motion.hover_open).tooltip(tooltip(tip, shortcut.as_deref()));
+                if fill {
+                    d.flex_1().min_w_0().h_full().flex().items_center().justify_center().child(div().flex().flex_none().items_center().justify_center().size(side).rounded(radius).bg(bg).child(glyph))
+                } else {
+                    d.flex_none().size(side).rounded(radius).bg(bg).child(glyph)
+                }
             })
     }
 }

@@ -383,6 +383,19 @@ fn respiro_meets_aa_on_every_level() {
     assert_eq!((t.shape.dock_below, t.shape.compact_below, t.controls.min_target), (gpui_kit::px(600.), gpui_kit::px(600.), gpui_kit::px(48.)));
 }
 
+/// Tutte e otto le tinte delle icone app di respiro in chiaro usano glifo bianco con contrasto >= 4,5:1.
+#[test]
+fn respiro_light_app_icons_use_white_glyph_with_aa_contrast() {
+    let p = respiro().light;
+    for i in 0..8 {
+        let tone = p.series(i);
+        let (_, _, _, _, ink) = crate::tokens::app_grid::app_icon_tile_colors(tone);
+        let r = contrast(gpui_kit::white(), tone);
+        assert_eq!(ink, gpui_kit::white(), "respiro chiaro series[{i}] deve usare glifo bianco (W={r:.2})");
+        assert!(r >= 4.5, "respiro chiaro series[{i}] contrasto col bianco: {r:.2}");
+    }
+}
+
 #[test]
 fn recipe_builds_readable_themes_for_any_neutral() {
     for hue in (0..360).step_by(30) {

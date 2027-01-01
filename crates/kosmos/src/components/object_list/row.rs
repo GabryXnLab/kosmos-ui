@@ -364,11 +364,12 @@ impl RenderOnce for ObjectRow {
             _ => p.surface,
         };
         let ring = BoxShadow { color: p.accent.opacity(0.28), offset: point(Pixels::ZERO, Pixels::ZERO), blur_radius: Pixels::ZERO, spread_radius: s.bar, inset: false };
+        let no_hover = crate::components::hover_off(window);
         let kids = [
             edge.map(|c| div().absolute().left_0().top_0().bottom_0().w(s.bar).bg(c).into_any_element()),
             Some(marker(&mut self, &p, &s, hint, window, cx)),
             Some(body.into_any_element()),
-            trailing.map(|t| isolated(t).mt(-s.stroke).when(!visible, |d| d.opacity(0.)).group_hover(g, |s| s.opacity(1.)).into_any_element()),
+            trailing.map(|t| isolated(t).mt(-s.stroke).when(!visible, |d| d.opacity(0.)).group_hover(g, |s| if !no_hover { s.opacity(1.) } else { s }).into_any_element()),
         ]
         .into_iter()
         .flatten();

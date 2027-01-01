@@ -96,6 +96,7 @@ pub(crate) fn handle(
     state: &Entity<ResizeState>,
     fit: impl Fn(Side, f32, f32) -> f32 + 'static,
     on_end: Option<OnResizeEnd>,
+    no_hover: bool,
     cx: &App,
 ) -> impl IntoElement {
     let k = *Kosmos::get(cx);
@@ -146,7 +147,7 @@ pub(crate) fn handle(
         })
         .on_mouse_up(MouseButton::Left, move |_, w, cx| finish(&up, w, cx))
         .on_mouse_up_out(MouseButton::Left, move |_, w, cx| finish_out(&up_out, w, cx))
-        .child(div().w(hairline).h_full().group_hover(group, move |st| st.bg(p.accent).w(stroke)))
+        .child(div().w(hairline).h_full().group_hover(group, move |st| if !no_hover { st.bg(p.accent).w(stroke) } else { st }))
 }
 
 #[cfg(test)]

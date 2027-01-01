@@ -9,9 +9,9 @@
 //! closure (`.when(x, |d| d.on_click(f))`) e quello su un elemento tenuto in una variabile.
 
 /// I componenti Kosmos con un `on_*` di tocco: il nodo dell'ispettore lo dichiarano loro (un test li tiene allineati).
-pub const TOUCH_COMPONENTS: [&str; 22] = [
+pub const TOUCH_COMPONENTS: [&str; 23] = [
     "ActionTile", "ActivityPill", "AppIcon", "Breadcrumb", "Button", "Card", "Checkbox", "DialogAction", "DockItem", "IconButton", "LegendChip", "Link",
-    "ListRow", "MenuItemSpec", "MessageAction", "NavItem", "Notification", "OutputRow", "Pill", "SwipeAction", "Switch", "ThemeToggle",
+    "ListRow", "MenuItemSpec", "MessageAction", "NavItem", "Notification", "OutputRow", "PadKey", "Pill", "SwipeAction", "Switch", "ThemeToggle",
 ];
 
 /// Marcatore dell'eccezione; `code_lines` tiene le righe di commento che lo portano.

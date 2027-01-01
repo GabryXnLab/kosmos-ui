@@ -5,6 +5,7 @@ use gpui_kit::prelude::*;
 use gpui_kit::*;
 
 use super::hue_track::{color_at, segments};
+use super::slider_finger;
 use super::MIN_TARGET;
 use crate::components::interact::Control;
 use crate::components::{IconName, IconSource, OnClick, SliderState, Tone, TypeStyled, icon, mix};
@@ -348,6 +349,7 @@ impl RenderOnce for TouchSlider {
         let (state, label, icon_src, own) = (self.state.clone(), self.label.clone(), self.icon, self.style);
         let body_style = k.theme.type_scale.body;
         let id = self.id.unwrap_or_else(|| ElementId::NamedInteger("kosmos-touch-slider".into(), self.state.entity_id().as_u64()));
+        let finger = (!disabled).then(|| slider_finger::layer(&id, &self.state, window, cx));
 
         Control::new(id, self.label, Role::Slider)
             .own_press()
@@ -392,6 +394,7 @@ impl RenderOnce for TouchSlider {
                             .flex_1()
                             .min_w_0()
                             .items_center()
+                            .relative()
                             .h(MIN_TARGET)
                             .child(
                                 SliderTrack::new(&state)
@@ -421,7 +424,8 @@ impl RenderOnce for TouchSlider {
                                             })
                                             .child(thumb),
                                     ),
-                            ),
+                            )
+                            .children(finger),
                     )
                     .when_some(shown, |d, shown| {
                         d.child(

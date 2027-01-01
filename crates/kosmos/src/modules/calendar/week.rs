@@ -84,6 +84,7 @@ impl Calendar {
         let sp = k.theme.space;
         let (p, ty, s) = (*k.palette(), k.theme.type_scale, k.theme.shape);
         let (from, to) = self.hours;
+        let no_hover = crate::components::hover_off(window);
         let hh = self.hour_h();
         let monday = self.anchor.week_start();
         let days: Vec<CalDate> = (0..7).map(|i| monday.add_days(i)).collect();
@@ -193,7 +194,7 @@ impl Calendar {
                     .left(relative(lane.col as f32 / lane.cols as f32))
                     .w(relative(1. / lane.cols as f32))
                     .px(sp.s0_5)
-                    .child(self.event_card(i, r, h, live, lane.cols, cx)))
+                    .child(self.event_card(i, r, h, live, lane.cols, no_hover, cx)))
             }).collect();
             // L'evento preso o scelto si disegna per ultimo: sta sopra i vicini.
             cards.sort_by_key(|c| c.0);
@@ -328,7 +329,8 @@ impl Calendar {
         cx.notify();
     }
 
-    fn event_card(&self, i: usize, range: CalRange, h: f32, live: bool, cols: usize, cx: &mut Context<Self>) -> impl IntoElement {
+    #[allow(clippy::too_many_arguments)]
+    fn event_card(&self, i: usize, range: CalRange, h: f32, live: bool, cols: usize, no_hover: bool, cx: &mut Context<Self>) -> impl IntoElement {
         let k = *Kosmos::get(cx);
         let sp = k.theme.space;
         let grip_w = sp.s5;
@@ -353,7 +355,7 @@ impl Calendar {
                     cx.stop_propagation();
                     this.pointer_down_event(&id_resize, ev.position, ev.click_count, true, cx);
                 }))
-                .child(div().absolute().left_1_2().ml(-grip_w / 2.).bottom(sp.s0_5).w(grip_w).h(s.bar).rounded_full().bg(gpui_kit::transparent_black()).group_hover(group.clone(), move |x| x.bg(grip)))
+                .child(div().absolute().left_1_2().ml(-grip_w / 2.).bottom(sp.s0_5).w(grip_w).h(s.bar).rounded_full().bg(gpui_kit::transparent_black()).group_hover(group.clone(), move |x| if !no_hover { x.bg(grip) } else { x }))
         });
         paint(div().id(("cal-ev", i)).group(group), &l, s.r_sm, s.bar)
             .size_full()

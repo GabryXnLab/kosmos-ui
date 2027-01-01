@@ -2,6 +2,9 @@
 
 use gpui_kit::{FontWeight, Pixels, px};
 
+/// Interlinea di `FitText`, in volte il corpo: stretta, perché il testo riempie il riquadro.
+pub(crate) const FIT_TEXT_LINE: f32 = 1.2;
+
 /// Un gradino della scala: dimensione, interlinea, peso e tracking.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TypeStyle {

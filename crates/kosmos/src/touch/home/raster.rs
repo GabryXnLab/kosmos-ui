@@ -165,7 +165,7 @@ impl Shape {
 
 /// Margine attorno alla sagoma che contiene la sua ombra.
 pub(super) fn margin(drop: Drop, scale: f32) -> usize {
-    if drop.alpha <= 0. { 0 } else { ((drop.dy + 2.2 * drop.sigma - drop.shrink).max(0.) * scale).ceil() as usize }
+    if drop.alpha <= 0. { 0 } else { ((drop.dy + 3.0 * drop.sigma - drop.shrink).max(0.) * scale).ceil() as usize }
 }
 
 /// Ombra gaussiana di un rettangolo lungo un asse: quota coperta, per pixel.
@@ -215,6 +215,10 @@ pub(super) fn glass(w: usize, h: usize, st: &GlassStyle, scale: f32, under: Opti
     let line = scale.max(1.);
     compose(w, h, shape, st.drop, scale, |x, y, d| {
         let c = under.map_or(([0.; 3], 0.), |f| (f(x, y), 1.));
+        // All'interno, quasi tutta la superficie, luce e bordo valgono zero (`distance` cambia al più di `line` su `line` pixel).
+        if d < -(2. * line + 1.) {
+            return stack(c, tint);
+        }
         // Luce dall'alto: la stessa sagoma scesa di un filo, dove non copre più.
         let lit = (shape.distance(x, y - line) + line + 0.5).clamp(0., 1.);
         let edge = (d + line + 0.5).clamp(0., 1.);

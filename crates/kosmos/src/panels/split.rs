@@ -177,6 +177,7 @@ impl RenderOnce for Split {
         };
 
         let line = div().flex_none().bg(p.line).when(horizontal, |d| d.w(hairline).h_full()).when(!horizontal, |d| d.h(hairline).w_full());
+        let no_hover = crate::components::hover_off(window);
         let grip = {
             let state = state.clone();
             let drag_id = id.clone();
@@ -223,9 +224,11 @@ impl RenderOnce for Split {
                         .on_mouse_up_out(MouseButton::Left, move |_, window, cx| finish_resize(&up_out, &f_out, true, window, cx))
                 })
                 .child(
-                    line.group_hover("split-grip", move |st| {
+                    line.group_hover("split-grip", move |st| if !no_hover {
                         let st = st.bg(p.accent);
                         if horizontal { st.w(stroke) } else { st.h(stroke) }
+                    } else {
+                        st
                     }),
                 )
         };

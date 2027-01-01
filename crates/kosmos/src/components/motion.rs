@@ -73,6 +73,11 @@ impl Tween {
     }
 }
 
+/// Vero quando l'hover va spento: ultimo input da dito o puntatore mai mosso (GPUI lo dà in `(0,0)`).
+pub(crate) fn hover_off(window: &Window) -> bool {
+    window.last_input_was_touch() || window.mouse_position() == Point::default()
+}
+
 /// Livello di hover (0-1) dell'elemento `id`: va in `motion.fast`. Restituisce il livello da usare
 /// nel colore e la funzione da agganciare a `on_hover`. A riposo non chiede fotogrammi; con il movimento
 /// ridotto del sistema il livello salta al valore finale.
@@ -81,8 +86,11 @@ pub fn hover_level(id: &ElementId, window: &mut Window, cx: &mut App) -> (f32, i
     let state = window.use_keyed_state(ElementId::NamedChild(id.clone().into(), "hover".into()), cx, |_, _| Tween::at(0.));
     let reduce = cx.reduce_motion();
     let t = *state.read(cx);
-    let level = if reduce { t.target } else { t.value(m.fast, Easing::EaseOut) };
-    if !reduce && t.running(m.fast) {
+    // Col dito il puntatore resta dove si è toccato: l'hover finirebbe solo al tocco successivo.
+    // Finché non si muove, GPUI lo dà in (0,0): non sta sopra chi occupa quell'angolo.
+    let off = hover_off(window);
+    let level = if off { 0. } else if reduce { t.target } else { t.value(m.fast, Easing::EaseOut) };
+    if !off && !reduce && t.running(m.fast) {
         window.request_animation_frame();
     }
     let on_hover = move |h: &bool, w: &mut Window, cx: &mut App| {

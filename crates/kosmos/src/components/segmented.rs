@@ -76,6 +76,8 @@ impl RenderOnce for Segmented {
                         let txt = |fg: Hsla, on: Hsla| if lv.disabled { p.disabled_text(fg, on) } else { fg };
                         d.flex()
                             .items_center()
+                            .justify_center()
+                            .min_w(c.min_target)
                             .px(sp.s3)
                             .h(if primary { s.control_h_xs } else { s.control_h_sm })
                             .rounded(inner)

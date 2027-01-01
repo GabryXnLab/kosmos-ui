@@ -25,6 +25,20 @@ use super::{OnClick, hover_level, press_level};
 use crate::Kosmos;
 use crate::inspect::{Inspect, Probe, Role};
 
+/// `true` se l'ultimo tasto è l'«indietro» di sistema (`XF86Back`): per GPUI è tastiera, ma non è navigazione a fuoco
+/// e l'anello non deve comparire.
+struct BackKey(bool);
+
+impl Global for BackKey {}
+
+pub(crate) fn watch_back_key(cx: &mut App) {
+    if cx.has_global::<BackKey>() {
+        return;
+    }
+    cx.set_global(BackKey(false));
+    cx.intercept_keystrokes(|e, _, cx| cx.global_mut::<BackKey>().0 = e.keystroke.key == "back").detach();
+}
+
 /// Lo stato da disegnare in questo fotogramma: livelli 0-1 già animati in `motion.fast`.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Levels {
@@ -57,6 +71,7 @@ pub(crate) struct Control {
     ring: Ring,
     ring_color: Option<Hsla>,
     own_press: bool,
+    keep_focus: bool,
     value: Option<SharedString>,
     name: Option<SharedString>,
     level: Option<u8>,
@@ -80,13 +95,19 @@ pub(crate) fn ring_edges(ring: Ring, out: Pixels) -> (Pixels, Pixels, Pixels) {
 
 impl Control {
     pub(crate) fn new(id: ElementId, label: SharedString, role: Role) -> Self {
-        Self { id, label, role, disabled: false, selected: false, busy: false, checked: None, on_click: None, take_focus: false, roving: false, ring: Ring::Outside, ring_color: None, own_press: false, value: None, name: None, level: None }
+        Self { id, label, role, disabled: false, selected: false, busy: false, checked: None, on_click: None, take_focus: false, roving: false, ring: Ring::Outside, ring_color: None, own_press: false, keep_focus: false, value: None, name: None, level: None }
     }
 
     /// Il controllo disegna da sé la pressione con `Levels::press` (fondo del bottone, colore del link, cursore dello slider):
     /// il nucleo non stende il suo velo.
     pub(crate) fn own_press(mut self) -> Self {
         self.own_press = true;
+        self
+    }
+
+    /// Toccarlo non sposta il focus: il tasto di un tastierino scrive nel campo che ce l'ha già.
+    pub(crate) fn keep_focus(mut self) -> Self {
+        self.keep_focus = true;
         self
     }
 
@@ -174,7 +195,7 @@ impl Control {
             handle.focus(window, cx);
         }
         let tab_stop = if self.roving { group::join(&handle, self.selected, disabled) } else { None };
-        let keyboard_focus = handle.is_focused(window) && window.last_input_was_keyboard();
+        let keyboard_focus = handle.is_focused(window) && window.last_input_was_keyboard() && !cx.try_global::<BackKey>().is_some_and(|b| b.0);
         let levels = Levels {
             hover: if inert { 0. } else if matches!(force, Some(ForcedState::Hover | ForcedState::Press)) { 1. } else { hover },
             press: if inert { 0. } else if force == Some(ForcedState::Press) { 1. } else { press },
@@ -232,6 +253,7 @@ impl Control {
         let on_click = self.on_click.take().filter(|_| !inert);
         let touch = (!inert).then(|| touch_press::layer(&self.id, set_press.clone(), window, cx));
         let (down, up, up_out, key_down, key_up) = (set_press.clone(), set_press.clone(), set_press.clone(), set_press.clone(), set_press);
+        let keep_focus = self.keep_focus;
         let base = Base::new(self.id.clone())
             .track_focus(&handle)
             .when_some(tab_stop, |b, stop| b.tab_stop(stop))
@@ -242,7 +264,12 @@ impl Control {
             .when(!inert, |d| {
                 d.cursor_pointer()
                     .on_hover(on_hover)
-                    .on_mouse_down(MouseButton::Left, move |_, w, cx| down(true, w, cx))
+                    .on_mouse_down(MouseButton::Left, move |_, w, cx| {
+                        if keep_focus {
+                            w.prevent_default();
+                        }
+                        down(true, w, cx)
+                    })
                     .on_mouse_up(MouseButton::Left, move |_, w, cx| up(false, w, cx))
                     .on_mouse_up_out(MouseButton::Left, move |_, w, cx| up_out(false, w, cx))
                     .on_key_down(move |e, w, cx| {
@@ -334,6 +361,33 @@ mod tests {
             let (top, side, bottom) = ring_edges(Ring::Inside { clear_bottom: px(2.) }, out);
             assert!(top <= px(0.) && side <= px(0.), "non sporge");
             assert_eq!(bottom, px(-2.), "sopra l'indicatore di 2 px");
+        }
+    }
+}
+
+#[cfg(test)]
+mod prove_back {
+    use super::{BackKey, watch_back_key};
+    use gpui_kit::{KeyDownEvent, Keystroke, Render, TestAppContext, VisualTestContext, div, prelude::*};
+
+    struct Vuota;
+
+    impl Render for Vuota {
+        fn render(&mut self, _: &mut gpui_kit::Window, _: &mut gpui_kit::Context<Self>) -> impl IntoElement {
+            div()
+        }
+    }
+
+    /// Per GPUI `XF86Back` è tastiera: senza questo segno l'anello si accenderebbe dopo «indietro».
+    #[gpui_kit::test]
+    fn solo_l_indietro_spegne_l_anello(cx: &mut TestAppContext) {
+        cx.update(watch_back_key);
+        let finestra = cx.add_window(|_, _| Vuota);
+        let mut vcx = VisualTestContext::from_window(finestra.into(), cx);
+        for (tasto, atteso) in [("back", true), ("tab", false)] {
+            let keystroke = Keystroke::parse(tasto).expect("tasto");
+            vcx.simulate_event(KeyDownEvent { keystroke, is_held: false, prefer_character_input: false });
+            assert_eq!(vcx.update(|_, cx| cx.global::<BackKey>().0), atteso, "{tasto}");
         }
     }
 }

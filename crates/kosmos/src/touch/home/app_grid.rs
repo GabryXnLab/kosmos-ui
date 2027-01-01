@@ -45,8 +45,8 @@ impl AppGrid {
 
 /// Righe per pagina e numero di pagine di `len` icone in `area`. Con più pagine i segni di [`PageView`] tolgono altezza,
 /// una riga di segni alla volta se vanno a capo.
-fn arrange(len: usize, area: Size<Pixels>, m: &AppMetrics) -> (usize, usize) {
-    let (cell, gap) = (f32::from(m.cell_height()), f32::from(m.row_gap));
+fn arrange_with(len: usize, area: Size<Pixels>, m: &AppMetrics, cell_height: Pixels) -> (usize, usize) {
+    let (cell, gap) = (f32::from(cell_height), f32::from(m.row_gap));
     let free = f32::from(area.height - m.pad_y * 2.);
     let fit = |h: f32| (((h + gap) / (cell + gap)).floor() as usize).max(1);
     let rows = fit(free);
@@ -66,9 +66,15 @@ fn arrange(len: usize, area: Size<Pixels>, m: &AppMetrics) -> (usize, usize) {
     }
 }
 
+#[cfg(test)]
+fn arrange(len: usize, area: Size<Pixels>, m: &AppMetrics) -> (usize, usize) {
+    arrange_with(len, area, m, m.cell_height())
+}
+
 impl RenderOnce for AppGrid {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let m = AppMetrics::of(WidthClass::of_window(window)).scaled(Kosmos::get(cx).text_scale);
+        let cell_h = if self.apps.iter().any(AppIcon::uses_two_lines) { m.cell_height() + m.label.line_height } else { m.cell_height() };
         // La misura del contenitore arriva dal disegno: prima non si sa quante righe stanno, e non si mostra nulla.
         let measured = window.use_keyed_state(ElementId::NamedChild(self.id.clone().into(), "size".into()), cx, |_, _| Size::<Pixels>::default());
         let area = *measured.read(cx);
@@ -90,7 +96,7 @@ impl RenderOnce for AppGrid {
             return root;
         }
 
-        let (rows, pages) = arrange(self.apps.len(), area, &m);
+        let (rows, pages) = arrange_with(self.apps.len(), area, &m, cell_h);
         let shown = if pages > 1 { rows } else { self.apps.len().div_ceil(m.columns) };
         let (id, apps) = (self.id.clone(), self.apps);
         let view = PageView::new(ElementId::NamedChild(self.id.into(), "pages".into()), pages, self.page, move |page, _, _| {
@@ -106,7 +112,7 @@ impl RenderOnce for AppGrid {
                 .py(m.pad_y)
                 .children((0..shown).map(|row| {
                     // Anche i posti vuoti: le celle restano uguali.
-                    div().flex().flex_none().w_full().h(m.cell_height()).gap(m.col_gap).children((0..m.columns).map(|column| {
+                    div().flex().flex_none().w_full().h(cell_h).gap(m.col_gap).children((0..m.columns).map(|column| {
                         div().flex_1().min_w_0().flex().flex_col().children(apps.get(first + row * m.columns + column).cloned())
                     }))
                 }))

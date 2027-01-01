@@ -150,6 +150,7 @@ impl RenderOnce for CheckList {
             .child(all);
         let on_toggle = self.on_toggle;
         let more_label = Labels::get(cx).object_list.more.clone();
+        let no_hover = super::hover_off(window);
         let rows: Vec<AnyElement> = self
             .rows
             .into_iter()
@@ -193,7 +194,7 @@ impl RenderOnce for CheckList {
                                     .flex_none()
                                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                                     .opacity(0.)
-                                    .group_hover(group, |d| d.opacity(1.))
+                                    .group_hover(group, |d| if !no_hover { d.opacity(1.) } else { d })
                                     .child(menu_button(SharedString::from(format!("{id}-menu-{i}")), (IconName::Ellipsis, more_label.clone()), move |m, w, cx| b(m, w, cx)))
                             }))
                             .child(glyph(&k, filled, r.checked, fill, edge, p.on_primary))

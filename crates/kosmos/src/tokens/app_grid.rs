@@ -4,17 +4,30 @@
 use gpui_kit::{FontWeight, Hsla, Pixels, black, px, white};
 
 use super::glass::Drop;
-use super::{Palette, TypeStyle, WidthClass};
+use super::{Palette, TypeStyle, WidthClass, contrast, mix};
 
 /// Sagoma dell'icona, sul lato 80 del disegno: esponente della superellisse (raggio metà lato), rientro del percorso
 /// dal quadrato e spessore del bordo, a cavallo del percorso.
 pub(crate) const APP_ICON_CURVE: f32 = 2.54;
 pub(crate) const APP_ICON_INSET: f32 = 1.5;
 pub(crate) const APP_ICON_RIM: f32 = 1.6;
+/// Rapporto fra lato del glifo centrato e lato dell'icona vettoriale (`AppIcon::glyph`).
+pub(crate) const APP_ICON_GLYPH_RATIO: f32 = 0.48;
 
 /// Fermate del bordo, dall'alto in basso: luce sopra, ombra sotto.
 pub(crate) fn app_icon_rim() -> [(f32, Hsla); 3] {
     [(0., white().opacity(0.48)), (0.45, white().opacity(0.10)), (1., black().opacity(0.22))]
+}
+
+/// Gradiente verticale luminoso (alto, centro, basso, riflesso zenitale) e inchiostro ad alto contrasto del glifo per
+/// un'icona piena derivata da `tone` (`Palette::series(i)`).
+pub(crate) fn app_icon_tile_colors(tone: Hsla) -> (Hsla, Hsla, Hsla, Hsla, Hsla) {
+    let top = mix(tone, white(), 0.24);
+    let mid = tone;
+    let bottom = mix(tone, black(), 0.28);
+    let sheen = white().opacity(0.22);
+    let ink = if contrast(white(), tone) >= contrast(black(), tone) { white() } else { black() };
+    (top, mid, bottom, sheen, ink)
 }
 
 /// Misure di [`crate::touch::AppIcon`] e della sua griglia per una classe di larghezza.
@@ -71,12 +84,14 @@ impl AppMetrics {
     }
 
     /// Le stesse misure col testo ingrandito `k` volte (scala dell'utente).
+    /// Il badge resta contenuto (`<= 1.25x`) per non coprire l'icona al 200%.
     pub(crate) fn scaled(mut self, k: f32) -> Self {
-        for t in [&mut self.label, &mut self.badge_text] {
-            t.size *= k;
-            t.line_height *= k;
-        }
-        self.badge *= k;
+        self.label.size *= k;
+        self.label.line_height *= k;
+        let badge_k = k.min(1.25);
+        self.badge_text.size *= badge_k;
+        self.badge_text.line_height *= badge_k;
+        self.badge *= badge_k;
         self
     }
 

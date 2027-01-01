@@ -1,6 +1,6 @@
 # Kosmos · touch
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 53 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 56 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `ActivityPill`
 
@@ -35,12 +35,14 @@ pub struct AppGrid {
 
 `kosmos::touch::AppIcon` · `crates/kosmos/src/touch/home/app_icon.rs`
 
-Icona di app: il disegno ritagliato nella sagoma, con bordo di luce e ombra, l'etichetta sotto e il distintivo. Misure dalla classe di larghezza della finestra ([`AppMetrics`]).  `art` è il percorso di un'immagine (PNG, SVG…) già risolto da chi la usa: un quadrato pieno, senza ritaglio né bordo, che mette Kosmos. Lettura, decodifica e composizione stanno in sottofondo; finché non sono pronte, e se il file non si legge, resta un tondo pieno.
+Icona di app: il disegno ritagliato nella sagoma, oppure una superellisse piena e illuminata con un glifo centrato, con bordo di luce e ombra, l'etichetta sotto e il distintivo. Misure dalla classe di larghezza della finestra ([`AppMetrics`]).  Con [`AppIcon::new`], `art` è il percorso di un'immagine (PNG, SVG…) già risolto da chi la usa: un quadrato pieno, senza ritaglio né bordo, che mette Kosmos. Lettura, decodifica e composizione stanno in sottofondo; finché non sono pronte, e se il file non si legge, resta un tondo pieno.  Con [`AppIcon::glyph`], la superellisse si tinge col gradiente di `Palette::series(series)`, senza alcuna scheda esterna: l'etichetta poggia direttamente sullo sfondo, centrata, su due righe fisse così le righe restano uguali.
 
 ```rust
 pub struct AppIcon {
 }  // campi non pub omessi
     pub fn new(id: impl Into<ElementId>, name: impl Into<SharedString>, art: impl Into<Arc<Path>>) -> Self {
+    // Icona vettoriale piena: superellisse saturata e illuminata da `Palette::series(series)` con glifo ad alto
+    pub fn glyph(id: impl Into<ElementId>, name: impl Into<SharedString>, icon: IconName, series: usize) -> Self {
     // Conteggio nel distintivo; 0 = nessun distintivo, oltre 99 si legge «99+».
     pub fn badge(mut self, n: u32) -> Self {
     // Nome accessibile per intero («Posta, 3 non lette»); senza, nome e conteggio.
@@ -477,13 +479,19 @@ pub struct NotificationCard {
     // Colore del glifo: `Palette::series(i)`.
     pub fn series(mut self, i: usize) -> Self {
     pub fn time(mut self, time: impl Into<SharedString>) -> Self {
+    // Conto alla rovescia in cifre tabulari grandi in alto a destra (timer, attività in corso).
+    pub fn countdown(mut self, value: impl Into<SharedString>) -> Self {
+    // Barra di avanzamento compatta (0..=1) sotto il testo, lontana dagli angoli curvi.
+    pub fn progress(mut self, value: Option<f32>) -> Self {
     // In grassetto, davanti al testo.
     pub fn title(mut self, title: impl Into<SharedString>) -> Self {
     pub fn body(mut self, body: impl Into<SharedString>) -> Self {
     // Righe oltre cui titolo e testo si troncano coi puntini.
     pub fn lines(mut self, lines: usize) -> Self {
     pub fn action(mut self, label: impl Into<SharedString>, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
-    // Contenuto nascosto (schermo bloccato): `placeholder`, dato dall'app, prende il posto di titolo e testo, e le
+    // Gruppo di notifiche: mostra un contorno arrotondato concentrico di scheda sottostante quando compresso e un
+    pub fn group(mut self, more: usize, expanded: bool, on_toggle: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+    // Contenuto nascosto (schermo bloccato): `placeholder`, dato dall'app, prende il posto di titolo e testo; azioni,
     pub fn hidden(mut self, placeholder: impl Into<SharedString>) -> Self {
     // Tocco sulla scheda, fuori dalle azioni.
     pub fn on_open(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
@@ -502,6 +510,41 @@ pub struct Outcome {
     pub event: Option<KeyboardEvent>,
     pub changed: bool,
 }  // campi non pub omessi
+```
+
+### `PadKey`
+
+`kosmos::PadKey` · `crates/kosmos/src/touch/pad_key.rs`
+
+Grande quanto il genitore, mai meno del bersaglio minimo. L'etichetta è anche il nome accessibile; con [`icon`](Self::icon) si vede l'icona e l'etichetta resta solo il nome.
+
+```rust
+pub struct PadKey {
+}  // campi non pub omessi
+    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+    pub fn icon(mut self, name: impl Into<IconSource>) -> Self {
+    pub fn tone(mut self, tone: PadTone) -> Self {
+    pub fn on_click(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+```
+
+### `PadTone`
+
+`kosmos::PadTone` · `crates/kosmos/src/touch/pad_key.rs`
+
+La famiglia del tasto.
+
+```rust
+pub enum PadTone {
+    /// Cifre: neutro, il più chiaro sul fondo.
+    #[default]
+    Plain,
+    /// Funzioni (azzera, parentesi, cancella): neutro più marcato, inchiostro secondario.
+    Muted,
+    /// Operatori: velo dell'accento e inchiostro d'accento.
+    Accent,
+    /// L'azione principale: pieno.
+    Filled,
+}
 ```
 
 ### `PageView`
@@ -532,6 +575,18 @@ Indice dell'arresto (`stops` crescenti) dove posarsi: il più vicino al punto in
 pub fn pick_stop(stops: &[f32], position: f32, velocity: f32) -> usize {
 ```
 
+### `PinDots`
+
+`kosmos::PinDots` · `crates/kosmos/src/touch/home/pin_pad.rs`
+
+I pallini del PIN: pieni per le cifre scritte, ad anello per i posti che mancano. Senza stato e senza cifre: chi lo usa gli dice solo quanti, e ne dà il nome a parole accanto.
+
+```rust
+pub struct PinDots {
+}  // campi non pub omessi
+    pub fn new(filled: usize, slots: usize) -> Self {
+```
+
 ### `PinPad`
 
 `kosmos::PinPad` · `crates/kosmos/src/touch/home/pin_pad.rs`
@@ -546,6 +601,18 @@ pub struct PinPad {
     pub fn on_digit(mut self, f: impl Fn(char, &mut Window, &mut App) + 'static) -> Self {
     // Mostra il tasto che cancella l'ultima cifra.
     pub fn on_delete(mut self, f: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+    // Il tasto di conferma, pieno dell'accento, a destra dello `0`: la cancellazione passa a sinistra. `name` è ciò che
+    pub fn on_confirm(
+        mut self,
+        name: impl Into<SharedString>,
+        f: impl Fn(&mut Window, &mut App) + 'static,
+    ) -> Self {
+    // Falso finché non c'è niente da cancellare: il tasto resta visibile e spento.
+    pub fn can_delete(mut self, yes: bool) -> Self {
+    // Falso finché il PIN è troppo corto: il tasto resta visibile, spento e senza accento.
+    pub fn can_confirm(mut self, yes: bool) -> Self {
+    // Tasti grandi, per chi mette il tastierino in basso sullo schermo di un dispositivo da tenere in mano.
+    pub fn large(mut self) -> Self {
     // Verifica in corso o attesa dopo troppi tentativi: i tasti restano visibili e non rispondono.
     pub fn disabled(mut self, disabled: bool) -> Self {
 ```
@@ -829,7 +896,7 @@ pub struct VelocityTracker {
 
 `kosmos::Wallpaper` · `crates/kosmos/src/touch/home/wallpaper.rs`
 
-Sfondo di schermata. Un'immagine o un gradiente: si crea una volta e si tiene nella vista (`clone` è economico).  La copia a misura di finestra e quella sfocata per le superfici traslucide si calcolano in sottofondo, e si rifanno solo se cambiano misura o tema: il disegno non le aspetta, e intanto mostra l'ultima pronta (la prima volta, la sorgente così com'è).
+Sfondo di schermata. Un'immagine, un gradiente o onde a strati: si crea una volta e si tiene nella vista (`clone` è economico).  Una sorgente più piccola della finestra si mostra così com'è, ingrandita dalla GPU. La copia a misura di finestra di una più grande, o da velare, e quella sfocata per le superfici traslucide si calcolano in sottofondo e si rifanno solo se cambiano misura o tema: il disegno non le aspetta, e intanto mostra l'ultima pronta (la prima volta, la sorgente).
 
 ```rust
 pub struct Wallpaper(Arc<Inner>);
@@ -837,4 +904,8 @@ pub struct Wallpaper(Arc<Inner>);
     pub fn image(image: Arc<RenderImage>) -> Self {
     // Gradiente in diagonale, dall'angolo in alto a sinistra, a fermate equidistanti.
     pub fn gradient(stops: impl IntoIterator<Item = Hsla>) -> Self {
+    // Sfondo a onde morbide sovrapposte derivato solo dai ruoli della [`Palette`]: punto caldo in alto, quattro creste
+    pub fn waves(p: &Palette) -> Self {
+    // Versione sfocata e leggermente arretrata dello stesso sfondo (cassetto, tendina, recenti): mantiene la firma
+    pub fn frosted(&self) -> Self {
 ```

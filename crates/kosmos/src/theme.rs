@@ -110,6 +110,7 @@ pub fn install(theme: Theme, dark: bool, cx: &mut App) {
     install_tooltip_timing(&theme, cx);
     crate::components::bind_reorder_keys(cx);
     crate::components::bind_board_keys(cx);
+    crate::components::watch_back_key(cx);
 }
 
 /// Un solo ritardo per tooltip e hover card: `Motion::hover_open` (apertura) e `hover_close` (tolleranza fra un innesco e il successivo).
@@ -125,6 +126,7 @@ pub fn install_tokens(theme: Theme, dark: bool, cx: &mut App) {
     install_tooltip_timing(&theme, cx);
     crate::components::bind_reorder_keys(cx);
     crate::components::bind_board_keys(cx);
+    crate::components::watch_back_key(cx);
 }
 
 /// Cambia aspetto a caldo e ridisegna la finestra.

@@ -1,6 +1,6 @@
 # Kosmos · components
 
-Generato da `scripts/catalogo.py`: non modificarlo a mano. 238 simboli; indice in [INDICE.md](INDICE.md).
+Generato da `scripts/catalogo.py`: non modificarlo a mano. 239 simboli; indice in [INDICE.md](INDICE.md).
 
 ### `Accordion`
 
@@ -248,6 +248,10 @@ pub struct Button {
     pub fn badge(mut self, text: impl Into<SharedString>) -> Self {
     // Etichetta lunga: il testo va a capo e il bottone cresce in altezza (`min_h`), a tutta larghezza, testo a sinistra.
     pub fn wrap(mut self, w: bool) -> Self {
+    // Corpo dell'etichetta diverso da quello della taglia: una riga da leggere e non solo da premere.
+    pub fn role_size(mut self, r: TypeRole) -> Self {
+    // Etichetta a filo, senza margine ai lati: un ghost in colonna con altri testi si allinea a loro.
+    pub fn flush(mut self) -> Self {
     pub fn on_click(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
 ```
 
@@ -1095,6 +1099,26 @@ Scelta in tre passi: tutte le etichette; solo quella del gruppo attivo; gruppi a
 pub fn fit(groups: &[Measure], active: Option<usize>, avail: f32, k: &Metrics) -> Fit {
 ```
 
+### `FitText`
+
+`kosmos::FitText` · `crates/kosmos/src/components/fit_text.rs`
+
+Riempie il riquadro del genitore, che ne decide larghezza e altezza: il corpo è il più grande che ci sta.  Di norma il testo sta in basso a destra, come un valore su uno schermo; [`centered`](Self::centered) lo mette al centro.
+
+```rust
+pub struct FitText {
+}  // campi non pub omessi
+    pub fn new(text: impl Into<SharedString>) -> Self {
+    // Nodo dell'ispettore con questo id e il testo intero.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+    pub fn ink(mut self, ink: Ink) -> Self {
+    // Colore di stato al posto del tono.
+    pub fn tone(mut self, tone: Tone) -> Self {
+    // Corpo massimo; senza, lo decide solo l'altezza del riquadro.
+    pub fn max(mut self, size: Pixels) -> Self {
+    pub fn centered(mut self) -> Self {
+```
+
 ### `flatten`
 
 `kosmos::components::tree::flatten` · `crates/kosmos/src/components/tree/flat.rs`
@@ -1362,6 +1386,8 @@ pub struct IconButton {
     pub fn enabled(self, e: bool) -> Self {
     // Spento: attenuato, senza hover né clic.
     pub fn disabled(mut self, d: bool) -> Self {
+    // Il bersaglio riempie lo spazio che il genitore gli dà (parti uguali fra fratelli, tutta l'altezza); cerchio e
+    pub fn fill(mut self) -> Self {
     pub fn on_click(mut self, f: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
 ```
 

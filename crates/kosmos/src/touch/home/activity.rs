@@ -69,16 +69,27 @@ impl RenderOnce for ActivityPill {
         let name = SharedString::from(format!("{}, {}", self.text, self.digits));
         let glass = ElementId::NamedChild(self.id.clone().into(), "glass".into());
         let (text, digits) = (self.text, self.digits);
+        let pill_h = m.height.min(MIN_TARGET - k.theme.space.s2);
+        let mut text_style = m.text;
+        // Anche col testo ingrandito al 200%, la pastiglia resta entro i 48 px della barra di stato.
+        let max_lh = pill_h - k.theme.space.s1_5;
+        if text_style.line_height > max_lh && f32::from(text_style.line_height) > 0. {
+            let ratio = f32::from(max_lh) / f32::from(text_style.line_height);
+            text_style.size *= ratio;
+            text_style.line_height = max_lh;
+        }
         Control::new(self.id, name.clone(), Role::Pill).named(name).own_press().activate(self.on_click).build(MIN_TARGET / 2., window, cx, move |lv, d| {
             let pill = GlassSurface::new(glass)
                 .kind(Glass::Pill)
                 .flex()
                 .items_center()
-                .h(m.height)
+                .h(pill_h)
+                .max_h(MIN_TARGET)
+                .overflow_hidden()
                 .px(m.side)
                 .gap(m.gap)
                 .text_color(p.fg)
-                .type_style(m.text, None)
+                .type_style(text_style, None)
                 .font_weight(FontWeight::MEDIUM)
                 .whitespace_nowrap()
                 .child(div().flex_none().size(m.dot).rounded_full().bg(p.accent))
@@ -86,7 +97,7 @@ impl RenderOnce for ActivityPill {
                 .child(mono_number(&digits, mono).tabular().font_weight(FontWeight::SEMIBOLD).text_color(p.accent))
                 // La pressione si vede sulla pastiglia, non sul bersaglio che la contiene.
                 .when(lv.press > 0., |g| g.child(div().absolute().inset_0().rounded_full().bg(p.press_veil(lv.press))));
-            d.flex().flex_none().items_center().justify_center().min_w(MIN_TARGET).min_h(MIN_TARGET).px(m.target_side).child(pill)
+            d.flex().flex_none().items_center().justify_center().min_w(MIN_TARGET).h(MIN_TARGET).max_h(MIN_TARGET).px(m.target_side).child(pill)
         })
     }
 }

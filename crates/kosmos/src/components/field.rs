@@ -12,6 +12,7 @@ use super::interact::focus_ring;
 use super::text_purpose::{TextContent, TextPurpose};
 use super::{IconButton, IconName, IconSource, icon, set_keyboard_target, use_example_visible};
 use crate::{Elevation, Kosmos, Labels};
+use crate::modules::FocusedField;
 use crate::inspect::{Inspect, Probe, Role};
 
 type UseExample = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -183,6 +184,10 @@ impl RenderOnce for Field {
             .when(self.tall, |d| d.shadow(p.shadow(Elevation::Card, s.card_shadow)))
             // Lo stesso anello dei controlli (nucleo), anche col focus dal mouse: in un campo il cursore di testo segue il focus.
             .when(focused, |d| d.child(focus_ring(&k, radius, self.invalid)))
+            .when(in_input, |d| {
+                let handle = self.state.read(cx).focus_handle(cx);
+                d.child(canvas(move |bounds, _, cx| cx.set_global(FocusedField(handle, bounds)), |_, _, _, _| {}).absolute().top_0().left_0().size_full())
+            })
             .when(self.tall && p.top_highlight.a > 0., |d| d.child(div().absolute().top_0().left(radius).right(radius).h(s.hairline).bg(p.top_highlight)))
             .border_1()
             .border_color(off(if self.invalid { p.err } else if focused { p.accent } else { p.line_strong }))

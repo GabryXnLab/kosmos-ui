@@ -22,7 +22,7 @@ pub use dock::HomeDock;
 pub use glass::GlassSurface;
 pub use lock_clock::LockClock;
 pub use notification_card::NotificationCard;
-pub use pin_pad::PinPad;
+pub use pin_pad::{PinDots, PinPad};
 pub use round_button::RoundButton;
 pub use search::SearchPill;
 pub use wallpaper::{Backdrop, Wallpaper};
